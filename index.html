@@ -181,6 +181,13 @@ nav button.on::before{content:'';position:absolute;top:0;width:24px;height:3px;b
 @media (min-width:768px){.fin-kpi4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .fin-row:last-child{border-bottom:0}
+.proc-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 2px;margin-top:8px;border-top:1px dashed var(--line)}
+.proc-bar::-webkit-scrollbar{display:none}
+.pbtn{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;padding:6px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+.pbtn.done{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.pbtn.cur{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(229,37,32,.25)}
+.est-box{margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--soft);border:1px solid rgba(229,37,32,.18);font-size:13px}
+.est-box b{color:var(--accent)}
 @media (max-width:520px){
   .cw-kpi{grid-template-columns:1fr}
   .qgrid{grid-template-columns:1fr}
@@ -357,6 +364,9 @@ import {
   increment
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
+import { PROC_STAGES } from './tm-procedure.js';
+const PROC_STAGE_IDS = new Set(PROC_STAGES.map(s => s.id));
+const stageLabelRu = id => { const st = PROC_STAGES.find(s => s.id === id); return st ? st.ru : 'Заявка'; };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -447,6 +457,7 @@ function getClientObjects(c) {
       name: String(o.name || (idx === 0 ? (c.pubProject || 'Основной объект') : `Объект ${idx + 1}`)).trim(),
       address: String(o.address !== undefined ? o.address : (idx === 0 ? (c.address || '') : '')).trim(),
       budget: Number(o.budget) > 0 ? Math.round(Number(o.budget) * 100) / 100 : 0,
+      stage: PROC_STAGE_IDS.has(o.stage) ? o.stage : '',
       msg: String(o.msg || '').trim(),
       pct: (o.pct !== undefined && o.pct !== '' && o.pct !== null && Number.isFinite(Number(o.pct))) ? Math.max(0, Math.min(100, Math.round(Number(o.pct)))) : null,
       items: Array.isArray(o.items) ? o.items.map(normObjItem).filter(x => x.name) : [],
@@ -461,12 +472,28 @@ function getClientObjects(c) {
     name: String(c.pubProject || c.address || 'Основной объект').trim(),
     address: String(c.address || '').trim(),
     budget: Number(c.budget) > 0 ? Math.round(Number(c.budget) * 100) / 100 : 0,
+    stage: PROC_STAGE_IDS.has(c.stage) ? c.stage : '',
     msg: String(c.pubMsg || '').trim(),
     pct,
     items: Array.isArray(c.items) ? c.items.map(normObjItem).filter(x => x.name) : [],
     services: Array.isArray(c.services) ? c.services.map(normObjSvc).filter(s => s.name) : [],
     payments: Array.isArray(c.payments) ? c.payments.map(normObjPay).filter(p => p.amount > 0) : []
   }];
+}
+function effObjStage(o, s) {
+  if (o && PROC_STAGE_IDS.has(o.stage)) return o.stage;
+  if (s.objTasks.length && s.doneCnt === s.objTasks.length && s.bal <= 0 && (s.objBudget > 0 || s.paidTotal > 0)) return 'done';
+  if (s.objTasks.length && s.doneCnt === s.objTasks.length) return 'handover';
+  if (s.objTasks.length) return 'work';
+  if (s.paidTotal > 0) return 'advance';
+  if (s.objBudget > 0 || s.allItems.length) return 'estimate';
+  return 'request';
+}
+function fmtEstRange(est) {
+  if (!est) return '';
+  const a = Math.round(Number(est.totalMin) || 0), b = Math.round(Number(est.totalMax) || 0);
+  if (!a && !b) return '';
+  return a === b ? `${a} ₼` : `${a}–${b} ₼`;
 }
 function tasksForObject(c, objId, tasksList = tasks) {
   const objs = getClientObjects(c);
@@ -802,11 +829,13 @@ async function buildPortalPayload(clientsList, tasksList, saltB64) {
         tp: CLI_PAY_TYPES[p.type] ? p.type : 'final',
         cm: p.note || ''
       })) : [];
+      const sumO = objSummary(c, o, tasksList);
       groups.get(n).push({
         name: c.name || '',
         phone: c.phone || '',
         addr: c.showAddress !== false ? (o.address || c.address || '') : '',
         proj: o.name || '',
+        stage: effObjStage(o, sumO),
         budget: Number(o.budget) > 0 ? Number(o.budget) : 0,
         msg: o.msg || '',
         pct: (typeof o.pct === 'number' && Number.isFinite(o.pct)) ? o.pct : null,
@@ -1623,6 +1652,15 @@ function clientWorkspaceHtml(c) {
         <div class="pbar-ok" style="width:${doneW.toFixed(1)}%"></div>
         <div class="pbar-pr" style="width:${progW.toFixed(1)}%"></div>
       </div>
+      <div class="proc-bar" role="group" aria-label="Этап процедуры">${(() => {
+        const curSt = effObjStage(obj, s);
+        const curIdx = Math.max(0, PROC_STAGES.findIndex(x => x.id === curSt));
+        return PROC_STAGES.map((st, idx) => {
+          const cls = idx < curIdx ? 'done' : (idx === curIdx ? 'cur' : '');
+          const mark = idx < curIdx ? '✓' : (idx + 1);
+          return `<button type="button" class="pbtn ${cls}" data-act="setobjstage" data-id="${c.id}" data-oid="${esc(obj.id)}" data-st="${esc(st.id)}" title="${esc(st.descRu)}"><span>${mark}</span><span>${esc(st.ru)}</span></button>`;
+        }).join('');
+      })()}</div>
     </div>
 
     <div class="cw-grid">
@@ -1742,7 +1780,7 @@ function clientsHtml() {
     const finLine = hasFin
       ? `<div class="meta">Бюджет: <b>${esc(fmtAzn0(fin.totalBudget))}</b> · Получено: <b style="color:var(--ok)">${esc(fmtAzn0(fin.paidTotal))}</b>${fin.bal > 0 ? ' · Остаток: <b style="color:var(--danger)">' + esc(fmtAzn0(fin.bal)) + '</b>' : ''}</div>`
       : '';
-    const objChips = fin.objs.map(o => `<span class="ochip">${esc(o.name)}</span>`).join('');
+    const objChips = fin.objs.map(o => `<span class="ochip">${esc(o.name)} · <span style="color:var(--muted);font-weight:500">${esc(stageLabelRu(effObjStage(o, objSummary(c, o))))}</span></span>`).join('');
     return `<div class="cl"><div class="main">
       <div class="head" data-act="openclient" data-id="${c.id}">
         <div class="ttl">${esc(c.name)}${balTag}</div>
@@ -1775,20 +1813,30 @@ function requestsHtml() {
     const accepted = r.status === 'accepted';
     const existing = r.clientId ? clients.find(c => c.id === r.clientId) : null;
     const badge = accepted ? '<span class="tag ok">Принята</span>' : '<span class="tag">Новая</span>';
+    const inspTag = r.needInspection ? '<span class="tag warn">Нужен осмотр</span>' : '';
     const langTag = r.lang ? `<span class="tag info">${esc(String(r.lang).toUpperCase())}</span>` : '';
+    const qLines = (r.quiz && Array.isArray(r.quiz.summaryLines)) ? r.quiz.summaryLines : [];
+    const estRange = fmtEstRange(r.estimate);
+    const estBox = estRange ? `<div class="est-box">Ориентировочная смета: <b>${esc(estRange)}</b>${r.estimate && (r.estimate.equipMax || r.estimate.workMax) ? `<div class="meta">Оборуд.: ${Math.round(r.estimate.equipMin||0)}–${Math.round(r.estimate.equipMax||0)} ₼ · Работы: ${Math.round(r.estimate.workMin||0)}–${Math.round(r.estimate.workMax||0)} ₼</div>` : ''}</div>` : '';
+    const kitIts = Array.isArray(r.items) ? r.items : [];
+    const kitHtml = kitIts.length ? `<div class="it-list">${kitIts.map(x => `<div class="it-row"><div><b>${esc(x.name)}</b> × ${Number(x.qty) || 1}</div><div>${x.price > 0 ? esc(fmtAzn(x.price * (x.qty || 1))) : ''}</div></div>`).join('')}</div>` : '';
     const acts = accepted && existing
-      ? `<button class="btn p" data-act="reqtask" data-id="${r.id}">Новая задача</button><button class="btn" data-act="editclient" data-id="${existing.id}">Клиент</button><button class="btn d" data-act="delreq" data-id="${r.id}">Удалить</button>`
+      ? `<button class="btn p" data-act="openclient" data-id="${existing.id}">Открыть клиента</button><button class="btn" data-act="reqtask" data-id="${r.id}">Новая задача</button><button class="btn d" data-act="delreq" data-id="${r.id}">Удалить</button>`
       : `<button class="btn p" data-act="accreq" data-id="${r.id}">Принять в клиенты</button><button class="btn d" data-act="delreq" data-id="${r.id}">Удалить</button>`;
     return `<div class="cl"><div class="main">
-      <div class="ttl">${esc(r.name || 'Без имени')}${badge}${langTag}</div>
+      <div class="ttl">${esc(r.name || 'Без имени')}${badge}${inspTag}${langTag}</div>
       ${dt ? `<div class="meta">${esc(dt)}</div>` : ''}
       ${r.phone ? `<div class="links meta"><a href="tel:${esc(tel(r.phone))}">${esc(r.phone)}</a></div>` : ''}
       <div class="kv">
         ${objs ? `<div><b>Объект:</b> ${esc(objs)}</div>` : ''}
-        ${role ? `<div><b>Статус:</b> ${esc(role)}</div>` : ''}
+        ${role && !qLines.length ? `<div><b>Статус:</b> ${esc(role)}</div>` : ''}
         ${svcs ? `<div><b>Услуги:</b> ${esc(svcs)}</div>` : ''}
         ${cats ? `<div><b>Задачи:</b> ${esc(cats)}</div>` : ''}
+        ${qLines.map(ql => `<div><b>${esc(ql.label || '')}:</b> ${esc(ql.value || '')}</div>`).join('')}
+        ${r.comment ? `<div><b>Комментарий:</b> ${esc(r.comment)}</div>` : ''}
       </div>
+      ${estBox}
+      ${kitHtml}
       <div class="row">${acts}</div>
     </div></div>`;
   }).join('');
@@ -1808,18 +1856,23 @@ function shopHtml() {
     return h + list.map(o => {
       const dt = o.created ? new Date(o.created).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
       const linked = o.status === 'linked';
-      const badge = linked ? '<span class="tag ok">В задаче</span>' : '<span class="tag">Новый</span>';
+      const badge = linked ? '<span class="tag ok">Привязан</span>' : '<span class="tag">Новый</span>';
+      const inspTag = o.needInspection ? '<span class="tag warn">Нужен осмотр</span>' : '';
       const langTag = o.lang ? `<span class="tag info">${esc(String(o.lang).toUpperCase())}</span>` : '';
       const its = Array.isArray(o.items) ? o.items : [];
       const tot = Number(o.total) > 0 ? fmtAzn(o.total) : '';
+      const wLines = (o.wizard && Array.isArray(o.wizard.summaryLines)) ? o.wizard.summaryLines : [];
+      const estRange = fmtEstRange(o.estimate);
       return `<div class="cl"><div class="main">
-        <div class="ttl">${esc(o.name || 'Без имени')}${badge}${langTag}</div>
-        ${dt ? `<div class="meta">${esc(dt)}${tot ? ' · Итого: ' + esc(tot) : ''}</div>` : ''}
+        <div class="ttl">${esc(o.name || 'Без имени')}${badge}${inspTag}${langTag}</div>
+        ${dt ? `<div class="meta">${esc(dt)}${tot ? ' · Корзина: ' + esc(tot) : ''}</div>` : ''}
         ${o.phone ? `<div class="links meta"><a href="tel:${esc(tel(o.phone))}">${esc(o.phone)}</a></div>` : ''}
+        ${wLines.length ? `<div class="kv">${wLines.map(wl => `<div><b>${esc(wl.label || '')}:</b> ${esc(wl.value || '')}</div>`).join('')}</div>` : ''}
+        ${estRange ? `<div class="est-box">Ориентировочная смета: <b>${esc(estRange)}</b></div>` : ''}
         <div class="it-list">${its.map(x => `<div class="it-row"><div><b>${esc(x.name)}</b> × ${Number(x.qty) || 1}</div><div>${x.price > 0 ? esc(fmtAzn(x.price * (x.qty || 1))) : ''}</div></div>`).join('')}</div>
         ${o.comment ? `<div class="meta" style="white-space:pre-wrap;margin-top:4px">Комментарий: ${esc(o.comment)}</div>` : ''}
         <div class="row">
-          <button class="btn p" data-act="linkord" data-id="${o.id}">${linked ? 'Добавить ещё раз' : 'Привязать к задаче'}</button>
+          <button class="btn p" data-act="linkord" data-id="${o.id}">${linked ? 'Добавить ещё раз' : 'Привязать к объекту / задаче'}</button>
           <button class="btn d" data-act="delord" data-id="${o.id}">Удалить</button>
         </div>
       </div></div>`;
@@ -2258,6 +2311,7 @@ function openObjectModal(clientId, objId) {
       name: (f.name || '').trim() || 'Объект',
       address: (f.address || '').trim(),
       budget: (Number.isFinite(bRaw) && bRaw > 0) ? Math.round(bRaw * 100) / 100 : 0,
+      stage: existing ? (existing.stage || '') : 'request',
       msg: (f.msg || '').trim(),
       pct: pRaw === '' ? null : Math.max(0, Math.min(100, Math.round(Number(pRaw)))),
       items: existing ? existing.items : [],
@@ -3018,18 +3072,33 @@ async function acceptRequest(reqId) {
   if (!r || !user) return;
   const p9 = normPhone(r.phone);
   const existing = p9.length >= 7 ? clients.find(c => normPhone(c.phone) === p9) : null;
-  const noteBlock = reqNoteText(r);
+  const qLines = (r.quiz && Array.isArray(r.quiz.summaryLines)) ? r.quiz.summaryLines.map(q => `${q.label}: ${q.value}`) : [];
+  const estRange = fmtEstRange(r.estimate);
+  const extraLines = [
+    reqNoteText(r),
+    ...qLines,
+    estRange ? `Ориентировочная смета: ${estRange}` : '',
+    r.needInspection ? 'Требуется осмотр объекта' : '',
+    r.comment ? `Комментарий клиента: ${r.comment}` : ''
+  ].filter(Boolean);
+  const noteBlock = extraLines.join('\n');
   const firstObjName = fmtReqList(r.objects, REQ_OBJ, r.objectsOther) || 'Основной объект';
+  const initStage = r.needInspection ? 'inspect' : (estRange ? 'estimate' : 'request');
+  const reqItems = Array.isArray(r.items) ? r.items.map(x => normObjItem({ id: uid(), name: x.name, qty: x.qty, price: x.price, status: 'pending', eta: '' })).filter(x => x.name) : [];
   let cid;
   if (existing) {
     cid = existing.id;
     const mergedNote = [existing.note, noteBlock].filter(Boolean).join('\n---\n');
+    const curObjs = getClientObjects(existing);
+    if (reqItems.length && curObjs[0]) {
+      curObjs[0] = Object.assign({}, curObjs[0], { items: [...(curObjs[0].items || []), ...reqItems] });
+    }
     const updatedClient = Object.assign({}, existing, {
       name: existing.name || r.name || '',
       phone: existing.phone || r.phone || '',
       address: existing.address || '',
       note: mergedNote,
-      objects: getClientObjects(existing),
+      objects: curObjs,
       created: existing.created || Date.now()
     });
     delete updatedClient.id;
@@ -3047,7 +3116,7 @@ async function acceptRequest(reqId) {
       showAddress: true,
       showCal: true,
       showFin: true,
-      objects: [{ id: 'main', name: firstObjName, address: '', budget: 0, msg: '', pct: null, items: [], services: [], payments: [] }],
+      objects: [{ id: 'main', name: firstObjName, address: '', budget: 0, stage: initStage, msg: '', pct: null, items: reqItems, services: [], payments: [] }],
       services: [],
       payments: [],
       created: Date.now()
@@ -3167,6 +3236,13 @@ document.addEventListener('click', async e => {
   else if (a === 'selobj') { activeObjId = el.dataset.oid || ''; render(); }
   else if (a === 'addobj') openObjectModal(id, null);
   else if (a === 'editobj') openObjectModal(id, el.dataset.oid || '');
+  else if (a === 'setobjstage') {
+    const cur = clients.find(x => x.id === id);
+    const oid = el.dataset.oid, st = el.dataset.st;
+    if (!cur || !PROC_STAGE_IDS.has(st)) return;
+    const nextObjs = getClientObjects(cur).map(o => o.id === oid ? Object.assign({}, o, { stage: st }) : o);
+    await saveClientObjects(id, nextObjs, 'Этап обновлён: ' + stageLabelRu(st));
+  }
   else if (a === 'mergedups') { await mergeDuplicateClients(); }
   else if (a === 'cchat') {
     const c = clients.find(x => x.id === id);

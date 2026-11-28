@@ -143,6 +143,12 @@ input[type=tel]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3
 #cabBody .panel .sub-its .sub-it{padding:11px 0;border-bottom:1px solid var(--line)}
 #cabBody .panel .sub-its .sub-it:last-child{border-bottom:0}
 #cabBody .panel>.kpi3+.bar-wrap{margin-top:12px}
+.proc-steps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.proc-steps::-webkit-scrollbar{display:none}
+.pstep{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:600;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.pstep.done{background:var(--gbg);border-color:transparent;color:var(--ok)}
+.pstep.cur{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(229,37,32,.22)}
+.proc-desc{font-size:12.5px;color:var(--muted);margin-top:8px}
 @media (min-width:768px){#cabBody .nav-tabs{top:84px;max-width:560px;margin-inline:0}}
 
 /* Master message banner */
@@ -648,6 +654,8 @@ body.auth-mode header,body.auth-mode main{position:relative;z-index:2}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, increment } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
+import { PROC_STAGES } from './tm-procedure.js';
+const PROC_STAGE_IDS = new Set(PROC_STAGES.map(s => s.id));
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -723,6 +731,7 @@ const I18N = {
     tabPay: 'Оплата',
     allDone: 'Все работы выполнены 🎉',
     budgetParts: 'Из чего состоит бюджет',
+    stageCardTitle: 'Этап работы',
     chatTitle: 'Чат с мастером',
     chatPh: 'Напишите сообщение…',
     chatSend: 'Отправить',
@@ -846,6 +855,7 @@ const I18N = {
     tabPay: 'Ödəniş',
     allDone: 'Bütün işlər icra edilib 🎉',
     budgetParts: 'Büdcənin tərkibi',
+    stageCardTitle: 'İşin mərhələsi',
     chatTitle: 'Usta ilə çat',
     chatPh: 'Mesaj yazın…',
     chatSend: 'Göndər',
@@ -1171,6 +1181,43 @@ function leftLabel(left) {
   return left > 0 ? L.kpiDebt : (left < 0 ? L.kpiOver : L.kpiZero);
 }
 
+function resolveObjStage(c, m) {
+  if (c && PROC_STAGE_IDS.has(c.stage)) return c.stage;
+  const bal = Math.round((m.objBudget - m.fin.paidTotal) * 100) / 100;
+  if (m.total && m.done.length === m.total && bal <= 0 && (m.objBudget > 0 || m.fin.paidTotal > 0)) return 'done';
+  if (m.total && m.done.length === m.total) return 'handover';
+  if (m.total) return 'work';
+  if (m.fin.paidTotal > 0) return 'advance';
+  if (m.objBudget > 0 || m.allItems.length) return 'estimate';
+  return 'request';
+}
+
+function stageInfo(stageId) {
+  const st = PROC_STAGES.find(s => s.id === stageId) || PROC_STAGES[0];
+  return {
+    id: st.id,
+    idx: Math.max(0, PROC_STAGES.findIndex(s => s.id === st.id)),
+    label: lang === 'ru' ? st.ru : st.az,
+    desc: lang === 'ru' ? st.descRu : st.descAz
+  };
+}
+
+function procStageCardHtml(c, m) {
+  const L = I18N[lang];
+  const cur = stageInfo(resolveObjStage(c, m));
+  const steps = PROC_STAGES.map((st, idx) => {
+    const cls = idx < cur.idx ? 'done' : (idx === cur.idx ? 'cur' : '');
+    const mark = idx < cur.idx ? '✓' : (idx + 1);
+    const lb = lang === 'ru' ? st.ru : st.az;
+    return `<span class="pstep ${cls}"><span>${mark}</span><span>${esc(lb)}</span></span>`;
+  }).join('');
+  return `<section class="panel span2">
+    <h2>${esc(L.stageCardTitle)}<span class="pill" style="background:var(--soft);color:var(--accent)">${esc(cur.label)}</span></h2>
+    <div class="proc-steps" aria-label="${esc(L.stageCardTitle)}">${steps}</div>
+    ${cur.desc ? `<div class="proc-desc">${esc(cur.desc)}</div>` : ''}
+  </section>`;
+}
+
 function moneyKpiHtml(m) {
   const L = I18N[lang];
   const mo = objMoney(m);
@@ -1212,6 +1259,7 @@ function renderCabinet() {
     const cardsHtml = list.map((x, i) => {
       const m = getObjMetrics(x);
       const mo = objMoney(m);
+      const st = stageInfo(resolveObjStage(x, m));
       const title = x.proj || x.name || (L.objDef + ' #' + (i + 1));
       return `<button type="button" class="ocard" data-open-obj="${i}">
         <div class="ocard-top">
@@ -1219,6 +1267,7 @@ function renderCabinet() {
           <div class="ocard-main">
             <div class="ocard-title">${esc(title)}</div>
             ${x.addr ? `<div class="ocard-addr">${esc(x.addr)}</div>` : ''}
+            <div style="margin-top:5px"><span class="badge info" style="margin-left:0">${esc(st.label)}</span></div>
           </div>
           <span class="ocard-go" aria-hidden="true">›</span>
         </div>
@@ -1304,6 +1353,7 @@ function renderCabinet() {
       const featured = m.inProg.length ? m.inProg.slice(0, 2) : m.todo.slice(0, 1);
       if (c.msg) html += `<div class="msg-banner"><b>${esc(L.masterNote)}</b>${esc(c.msg)}</div>`;
       html += '<div class="det-grid">';
+      html += procStageCardHtml(c, m);
       html += `<section class="panel">
         <h2>${esc(L.progressTitle)}<span class="pill">${m.done.length} / ${m.total}</span></h2>
         <div class="prog-box">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Müştəri qeydiyyatı — Techmaster</title>
+<title>Müştəri müraciəti — Techmaster</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -11,12 +11,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0c0f16">
 <style>
-:root{--accent:#f03e38;--accent2:#c81914;--ok:#10c988;--blue:#60a5fa;--text:#f3f5f9;--muted:rgba(255,255,255,.62);--line:rgba(255,255,255,.13);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--accent:#f03e38;--accent2:#c81914;--ok:#10c988;--ok-bg:rgba(16,201,136,.14);--blue:#60a5fa;--blue-bg:rgba(96,165,250,.14);--text:#f3f5f9;--muted:rgba(255,255,255,.64);--line:rgba(255,255,255,.13);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-x:clip}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100dvh;background:#0c0f16;color:var(--text);font:15px/1.45 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;padding:0 14px 36px;max-width:680px;margin-inline:auto;overflow-x:clip}
+body{margin:0;min-height:100dvh;background:#0c0f16;color:var(--text);font:15px/1.45 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;padding:0 14px 36px;max-width:740px;margin-inline:auto;overflow-x:clip}
 
 /* Animated Tech Background (iOS-safe SMIL + GPU orbs) */
 .reg-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 15% 15%,rgba(229,37,32,.22),transparent 65%),radial-gradient(ellipse 75% 65% at 88% 82%,rgba(37,99,235,.18),transparent 65%),linear-gradient(155deg,#0b0e15 0%,#141520 48%,#0f0d14 100%)}
@@ -29,48 +29,107 @@ body{margin:0;min-height:100dvh;background:#0c0f16;color:var(--text);font:15px/1
 @-webkit-keyframes orbF2{0%,100%{-webkit-transform:translate3d(0,0,0) scale(1)}50%{-webkit-transform:translate3d(-50px,-38px,0) scale(1.1)}}
 @keyframes orbF2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-50px,-38px,0) scale(1.1)}}
 
-/* Floating minimal top bar: logo + AZ/RU only */
+/* Top Bar */
 header,main{position:relative;z-index:2}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 8px}
-.logo{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#f03e38,#c81914);color:#fff;box-shadow:0 4px 14px rgba(229,37,32,.34);text-decoration:none;flex:none}
-.logo svg{width:25px;height:25px;display:block}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 8px}
+.logo{display:inline-flex;align-items:center;gap:9px;color:#fff;text-decoration:none;flex:none}
+.logo-ico{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#f03e38,#c81914);color:#fff;box-shadow:0 4px 14px rgba(229,37,32,.34);flex:none}
+.logo-ico svg{width:24px;height:24px;display:block}
+.logo-txt{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.logo-txt small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.hdr-r{display:flex;align-items:center;gap:8px;flex:none}
+.call-cta{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:18px;background:var(--ok-bg);border:1px solid rgba(16,201,136,.35);color:#34d399;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;transition:filter .15s}
+.call-cta svg{width:15px;height:15px;flex:none}
+.call-cta-num{display:none}
 .lang{display:flex;border:1px solid rgba(255,255,255,.15);border-radius:20px;overflow:hidden;background:rgba(20,24,35,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);flex:none;padding:2px}
-.lang button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:rgba(255,255,255,.72);padding:5px 10px;border-radius:16px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.lang button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:rgba(255,255,255,.72);padding:5px 9px;border-radius:16px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .lang button.on{background:var(--accent);color:#fff}
 .flag{width:16px;height:11px;display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 
-/* Centered frosted glass stage */
-.reg-stage{min-height:calc(100dvh - 100px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 16px}
-.reg-card{position:relative;width:100%;max-width:560px;background:rgba(20,24,35,.76);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:22px;padding:24px 20px 22px;box-shadow:0 24px 64px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}
+/* Frosted Glass Stage */
+.reg-stage{min-height:calc(100dvh - 100px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 18px}
+.reg-card{position:relative;width:100%;max-width:620px;background:rgba(20,24,35,.78);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:22px;padding:22px 18px 20px;box-shadow:0 24px 64px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}
 .reg-card::before{content:'';position:absolute;left:18%;right:18%;top:0;height:2px;background:linear-gradient(90deg,transparent,#f03e38,transparent);opacity:.9}
 .reg-body{will-change:transform,opacity}
-.reg-body.in-next{-webkit-animation:stepInNext .3s cubic-bezier(.22,.9,.32,1) both;animation:stepInNext .3s cubic-bezier(.22,.9,.32,1) both}
-.reg-body.in-prev{-webkit-animation:stepInPrev .3s cubic-bezier(.22,.9,.32,1) both;animation:stepInPrev .3s cubic-bezier(.22,.9,.32,1) both}
+.reg-body.in-next{-webkit-animation:stepInNext .28s cubic-bezier(.22,.9,.32,1) both;animation:stepInNext .28s cubic-bezier(.22,.9,.32,1) both}
+.reg-body.in-prev{-webkit-animation:stepInPrev .28s cubic-bezier(.22,.9,.32,1) both;animation:stepInPrev .28s cubic-bezier(.22,.9,.32,1) both}
 @-webkit-keyframes stepInNext{from{opacity:0;-webkit-transform:translate3d(18px,0,0)}to{opacity:1;-webkit-transform:translate3d(0,0,0)}}
 @keyframes stepInNext{from{opacity:0;transform:translate3d(18px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @-webkit-keyframes stepInPrev{from{opacity:0;-webkit-transform:translate3d(-18px,0,0)}to{opacity:1;-webkit-transform:translate3d(0,0,0)}}
 @keyframes stepInPrev{from{opacity:0;transform:translate3d(-18px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 
-/* Segmented 5-step progress indicator */
-.seg-prog{display:flex;align-items:center;gap:6px;margin-bottom:20px}
-.seg-bar{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+/* Progress Bar */
+.seg-prog{display:flex;align-items:center;gap:5px;margin-bottom:18px}
+.seg-bar{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
 .seg-bar.done{background:var(--accent)}
 .seg-bar.cur{background:linear-gradient(90deg,#f03e38,#ff7670);box-shadow:0 0 10px rgba(240,62,56,.55)}
-.seg-lbl{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.55);margin-left:6px;white-space:nowrap}
+.seg-lbl{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.58);margin-left:6px;white-space:nowrap}
 
-/* Step header emblem + title */
-.step-emblem{width:56px;height:56px;margin:0 auto 12px;border-radius:16px;background:linear-gradient(135deg,#f03e38,#b81410);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(229,37,32,.38)}
+/* Step Emblem & Headings */
+.step-emblem{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,#f03e38,#b81410);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(229,37,32,.36)}
 .step-emblem svg{width:32px;height:32px;display:block}
-h2{margin:0 0 4px;font-size:20px;font-weight:700;text-align:center;color:#fff;line-height:1.28}
-.hint{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.4}
+h2{margin:0 0 4px;font-size:19.5px;font-weight:700;text-align:center;color:#fff;line-height:1.28}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.4}
 
-/* Form fields */
-label.fld{display:block;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.56);margin:14px 0 7px}
-input.g-inp{width:100%;height:46px;font:inherit;font-size:15.5px;color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);border-radius:12px;padding:0 14px;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
-input.g-inp::placeholder{color:rgba(255,255,255,.35)}
-input.g-inp:focus{border-color:#f03e38;background:rgba(240,62,56,.11);box-shadow:0 0 0 3px rgba(240,62,56,.26)}
+/* Step 1 Blocks */
+.sec-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.62);margin:14px 0 8px}
+.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cat-card{position:relative;display:flex;align-items:flex-start;gap:9px;text-align:left;padding:10px 10px;border:1.5px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(255,255,255,.05);color:#fff;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
+.cat-card:active{transform:scale(.985)}
+.cat-card.on{background:rgba(240,62,56,.18);border-color:#f03e38;box-shadow:0 4px 16px rgba(229,37,32,.2)}
+.cat-ico{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.08);color:#ff847f;display:flex;align-items:center;justify-content:center;flex:none}
+.cat-card.on .cat-ico{background:#f03e38;color:#fff}
+.cat-ico svg{width:18px;height:18px;display:block}
+.cat-txt{min-width:0;flex:1}
+.cat-t{font-size:13px;font-weight:600;line-height:1.25}
+.cat-d{font-size:11px;color:rgba(255,255,255,.55);line-height:1.25;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* +994 prefix + Operator dropdown + 7 glowing dark glass digit boxes */
+.pill-row{display:flex;flex-wrap:wrap;gap:7px}
+.pill-btn{border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.055);color:#fff;border-radius:11px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .14s}
+.pill-btn.on{background:rgba(240,62,56,.2);border-color:#f03e38;color:#fff;box-shadow:0 3px 12px rgba(229,37,32,.22)}
+
+/* Clarifying Question Options */
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:11px;width:100%;text-align:left;padding:12px 13px;border:1.5px solid rgba(255,255,255,.14);border-radius:13px;background:rgba(255,255,255,.055);color:#fff;font:inherit;cursor:pointer;user-select:none;transition:all .15s ease;-webkit-animation:optIn .26s cubic-bezier(.22,.9,.32,1) both;animation:optIn .26s cubic-bezier(.22,.9,.32,1) both;-webkit-animation-delay:calc(var(--i,0) * 26ms);animation-delay:calc(var(--i,0) * 26ms)}
+@-webkit-keyframes optIn{from{opacity:0;-webkit-transform:translate3d(0,8px,0)}to{opacity:1;-webkit-transform:translate3d(0,0,0)}}
+@keyframes optIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.opt.on{background:rgba(240,62,56,.18);border-color:#f03e38;box-shadow:0 4px 16px rgba(229,37,32,.2)}
+.opt-l{flex:1;min-width:0}
+.opt-t{font-size:14px;font-weight:600;line-height:1.32;color:#fff}
+.opt-d{display:block;font-size:12px;font-weight:400;color:rgba(255,255,255,.6);margin-top:2px;line-height:1.35}
+.opt-r{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;flex:none;white-space:nowrap}
+.opt.on .opt-r{background:#f03e38}
+.q-note{margin-top:12px;padding:10px 12px;border-radius:11px;background:var(--blue-bg);border-left:3px solid var(--blue);font-size:12.5px;color:rgba(255,255,255,.88);line-height:1.4}
+.unsure-row{margin-top:10px;display:flex;justify-content:center}
+.unsure-btn{border:1px dashed rgba(255,255,255,.26);background:rgba(255,255,255,.04);color:rgba(255,255,255,.82);border-radius:10px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.unsure-btn:hover{border-color:#f03e38;background:rgba(240,62,56,.1)}
+
+/* Estimate & Kit Preview */
+.pill-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.stag{font-size:12px;font-weight:600;padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff}
+.stag b{color:rgba(255,255,255,.55);font-weight:500;margin-right:4px}
+.est-box{border:1px solid rgba(240,62,56,.35);background:linear-gradient(155deg,rgba(240,62,56,.13),rgba(255,255,255,.04));border-radius:16px;padding:14px;margin-bottom:14px}
+.est-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:13.5px;color:rgba(255,255,255,.84)}
+.est-row.tot{margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16);font-size:16.5px;font-weight:700;color:#fff}
+.est-row.tot .est-v{color:#34d399}
+.est-disc{margin-top:8px;font-size:12px;color:rgba(255,255,255,.68);line-height:1.4}
+.kit-box{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:14px;padding:12px 13px;margin-bottom:10px}
+.kit-hd{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.6);margin-bottom:8px}
+.kit-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
+.kit-row:first-of-type{border-top:0}
+.kit-n{flex:1;min-width:0;color:#fff;font-weight:500}
+.kit-n small{display:block;font-size:11.5px;color:rgba(255,255,255,.52)}
+.kit-p{flex:none;font-weight:600;color:rgba(255,255,255,.9);white-space:nowrap}
+
+/* Inputs & Phone Boxes */
+label.fld{display:block;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.56);margin:13px 0 6px}
+input.g-inp,textarea.g-inp{width:100%;font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 14px;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
+input.g-inp{height:46px;padding:0 14px}
+textarea.g-inp{min-height:76px;resize:vertical}
+input.g-inp::placeholder,textarea.g-inp::placeholder{color:rgba(255,255,255,.35)}
+input.g-inp:focus,textarea.g-inp:focus{border-color:#f03e38;background:rgba(240,62,56,.11);box-shadow:0 0 0 3px rgba(240,62,56,.26)}
+.other-wrap{margin-top:9px}
+
 .ph-top{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 .ph-prefix{flex:none;display:inline-flex;align-items:center;gap:6px;padding:0 13px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:15.5px}
 .ph-op-sel{flex:1;height:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;outline:none;transition:border-color .15s,box-shadow .15s}
@@ -90,70 +149,68 @@ input.g-inp:focus{border-color:#f03e38;background:rgba(240,62,56,.11);box-shadow
 @-webkit-keyframes dPop{0%{-webkit-transform:scale(1)}50%{-webkit-transform:scale(1.1)}100%{-webkit-transform:scale(1)}}
 @keyframes dPop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
 
-/* Glass Option Cards */
-.opts{display:flex;flex-direction:column;gap:9px;margin-top:4px}
-.opt{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1.5px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.055);cursor:pointer;user-select:none;transition:all .15s ease;-webkit-animation:optIn .28s cubic-bezier(.22,.9,.32,1) both;animation:optIn .28s cubic-bezier(.22,.9,.32,1) both;-webkit-animation-delay:calc(var(--i,0) * 28ms);animation-delay:calc(var(--i,0) * 28ms)}
-@-webkit-keyframes optIn{from{opacity:0;-webkit-transform:translate3d(0,8px,0)}to{opacity:1;-webkit-transform:translate3d(0,0,0)}}
-@keyframes optIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-.opt.on{background:rgba(240,62,56,.18);border-color:#f03e38;box-shadow:0 4px 16px rgba(229,37,32,.2)}
-.opt input{position:absolute;opacity:0;pointer-events:none}
-.opt-chk{width:20px;height:20px;flex:none;margin-top:1px;border-radius:6px;border:1.8px solid rgba(255,255,255,.35);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:transparent;transition:all .15s}
-.opt-chk.rad{border-radius:50%}
-.opt.on .opt-chk{background:#f03e38;border-color:#f03e38;color:#fff}
-.opt-t{font-size:14.5px;font-weight:600;line-height:1.35;color:#fff}
-.opt-d{display:block;font-size:12.5px;font-weight:400;color:rgba(255,255,255,.6);margin-top:2px}
-.other-wrap{margin-top:10px}
+.chk-row{display:flex;align-items:center;gap:10px;margin-top:13px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);cursor:pointer;font-size:13.5px;font-weight:600}
+.chk-row input{width:18px;height:18px;accent-color:#f03e38;flex:none;cursor:pointer}
 
-.err{color:#ff6b6b;font-size:13px;font-weight:500;text-align:center;margin-top:12px;min-height:18px}
-.nav-row{display:flex;gap:10px;margin-top:14px}
-.btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;height:46px;padding:0 16px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
-.btn.p{background:linear-gradient(135deg,#f03e38,#d61c17);border-color:transparent;color:#fff;flex:1;box-shadow:0 6px 18px rgba(229,37,32,.34)}
+.err{color:#ff6b6b;font-size:13px;font-weight:500;text-align:center;margin-top:11px;min-height:18px}
+.nav-row{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
+.btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;height:46px;padding:0 15px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.btn.p{background:linear-gradient(135deg,#f03e38,#d61c17);border-color:transparent;color:#fff;flex:1;min-width:160px;box-shadow:0 6px 18px rgba(229,37,32,.34)}
+.btn.ok{background:rgba(16,201,136,.16);border-color:rgba(16,201,136,.42);color:#34d399}
 .btn:disabled{opacity:.5;cursor:default}
 
-.card-foot{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:center;align-items:center;gap:12px;font-size:13px;color:rgba(255,255,255,.45)}
-.card-foot a{color:#ff6b66;text-decoration:none;font-weight:600}
+.card-foot{margin-top:16px;padding-top:13px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:rgba(255,255,255,.45)}
+.card-foot a{color:#ff7b76;text-decoration:none;font-weight:600}
+.card-foot a.tel-link{color:#34d399}
 .card-foot a:hover{text-decoration:underline}
 
-/* Submitting overlay & Success screen */
+/* Submitting overlay & Confirmation Roadmap */
 .reg-ov{position:absolute;inset:0;z-index:5;background:rgba(15,19,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 .reg-ov svg{width:64px;height:64px;display:block}
-.ok-icon{width:64px;height:64px;margin:0 auto 12px}
+.ok-icon{width:64px;height:64px;margin:0 auto 10px}
 .ok-icon svg{width:64px;height:64px;display:block}
-.sum{margin-top:16px;border-top:1px solid rgba(255,255,255,.12)}
-.sum-row{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+.req-badge{display:inline-block;margin:6px auto 10px;padding:4px 11px;border-radius:20px;background:rgba(16,201,136,.16);border:1px solid rgba(16,201,136,.35);color:#34d399;font-size:12px;font-weight:700;letter-spacing:.04em}
+.sum{margin-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.sum-row{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13.5px}
 .sum-k{font-size:11px;font-weight:600;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.04em}
 .sum-v{font-weight:600;color:#fff}
 
-/* Responsive */
+.roadmap{margin-top:16px;padding:13px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11)}
+.roadmap-t{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.6);margin-bottom:10px}
+.rm-list{display:flex;flex-direction:column;gap:7px}
+.rm-step{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:rgba(255,255,255,.55)}
+.rm-step.active{color:#fff}
+.rm-dot{width:20px;height:20px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);margin-top:1px}
+.rm-step.active .rm-dot{background:var(--ok);color:#0b0e15}
+.rm-b{font-weight:600;color:inherit}
+.rm-d{display:block;font-size:11.5px;color:rgba(255,255,255,.45)}
+.rm-step.active .rm-d{color:rgba(255,255,255,.74)}
+
 @media (max-width:420px){
   body{padding:0 10px 30px;font-size:14.5px}
-  .reg-card{padding:20px 14px 18px;border-radius:18px}
-  h2{font-size:18.5px}
+  .reg-card{padding:18px 13px 16px;border-radius:18px}
+  h2{font-size:18px}
+  .cat-grid{grid-template-columns:1fr}
   .digits-row{gap:4px}
   .d-sep{width:4px}
   .digits-row input.dbox{height:45px;font-size:18.5px;border-radius:10px}
 }
+@media (min-width:540px){
+  .call-cta-num{display:inline}
+}
 @media (hover:hover){
-  .btn:not(:disabled):hover{filter:brightness(1.08)}
-  .opt:not(.on):hover{border-color:rgba(240,62,56,.5);background:rgba(255,255,255,.085)}
+  .btn:not(:disabled):hover,.call-cta:hover{filter:brightness(1.08)}
+  .cat-card:not(.on):hover,.pill-btn:not(.on):hover,.opt:not(.on):hover{border-color:rgba(240,62,56,.5);background:rgba(255,255,255,.09)}
 }
 @media (min-width:680px){
-  body{max-width:860px;padding:6px 24px 48px}
-  .reg-card{max-width:620px;padding:30px 30px 26px}
-  h2{font-size:22px}
-  .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body{max-width:880px;padding:6px 24px 48px}
+  .reg-card{max-width:660px;padding:28px 28px 24px}
+  h2{font-size:21px}
+  .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .opts.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .opt{height:100%}
   .sum-row{flex-direction:row;justify-content:space-between;align-items:baseline;gap:16px}
   .sum-v{text-align:right}
-}
-@media (min-width:1920px){
-  body{max-width:1040px;font-size:16.5px}
-  .reg-card{max-width:720px;padding:36px 36px 30px}
-  .digits-row input.dbox{height:56px;font-size:23px}
-}
-@media (min-width:2400px){
-  body{max-width:1200px;font-size:18px}
-  .reg-card{max-width:780px}
 }
 </style>
 <!-- Google Tag Manager -->
@@ -183,9 +240,6 @@ input.g-inp:focus{border-color:#f03e38;background:rgba(240,62,56,.11);box-shadow
       <circle cx="600" cy="400" r="290" stroke-dasharray="18 22" opacity="0.42">
         <animateTransform attributeName="transform" type="rotate" from="360 600 400" to="0 600 400" dur="54s" repeatCount="indefinite"/>
       </circle>
-      <circle cx="600" cy="400" r="430" stroke-dasharray="6 18" opacity="0.3">
-        <animateTransform attributeName="transform" type="rotate" from="0 600 400" to="360 600 400" dur="76s" repeatCount="indefinite"/>
-      </circle>
     </g>
     <g stroke="#f03e38" stroke-width="1.4" opacity="0.55">
       <path d="M-40 160 L260 160 L340 240 L600 240" stroke-dasharray="8 14">
@@ -203,34 +257,31 @@ input.g-inp:focus{border-color:#f03e38;background:rgba(240,62,56,.11);box-shadow
         <animate attributeName="stroke-dashoffset" from="0" to="132" dur="5.6s" repeatCount="indefinite"/>
       </path>
     </g>
-    <g fill="#f03e38">
-      <circle cx="260" cy="160" r="4"><animate attributeName="opacity" values="0.35;1;0.35" dur="2.6s" repeatCount="indefinite"/></circle>
-      <circle cx="260" cy="160" r="4" fill="none" stroke="#f03e38" stroke-width="1.4"><animate attributeName="r" values="4;22" dur="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.75;0" dur="3.2s" repeatCount="indefinite"/></circle>
-      <circle cx="920" cy="620" r="4"><animate attributeName="opacity" values="0.35;1;0.35" dur="2.9s" repeatCount="indefinite"/></circle>
-      <circle cx="920" cy="620" r="4" fill="none" stroke="#f03e38" stroke-width="1.4"><animate attributeName="r" values="4;24" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="3.6s" repeatCount="indefinite"/></circle>
-    </g>
-    <g fill="#60a5fa">
-      <circle cx="960" cy="190" r="3.5"><animate attributeName="opacity" values="0.3;0.95;0.3" dur="3.1s" repeatCount="indefinite"/></circle>
-      <circle cx="960" cy="190" r="3.5" fill="none" stroke="#60a5fa" stroke-width="1.3"><animate attributeName="r" values="4;20" dur="3.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.65;0" dur="3.8s" repeatCount="indefinite"/></circle>
-      <circle cx="220" cy="640" r="3.5"><animate attributeName="opacity" values="0.3;0.95;0.3" dur="2.7s" repeatCount="indefinite"/></circle>
-      <circle cx="220" cy="640" r="3.5" fill="none" stroke="#60a5fa" stroke-width="1.3"><animate attributeName="r" values="4;20" dur="3.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.65;0" dur="3.4s" repeatCount="indefinite"/></circle>
-    </g>
   </svg>
 </div>
 
 <header>
-  <a class="logo" href="client.html" aria-label="Techmaster">
-    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16.09 6.35 L16.57 2.33 L23.43 2.33 L23.91 6.35 A14.2 14.2 0 0 1 29.86 9.79 L33.58 8.19 L37.02 14.14 L33.78 16.56 A14.2 14.2 0 0 1 33.78 23.44 L37.02 25.86 L33.58 31.81 L29.86 30.21 A14.2 14.2 0 0 1 23.91 33.65 L23.43 37.67 L16.57 37.67 L16.09 33.65 A14.2 14.2 0 0 1 10.14 30.21 L6.42 31.81 L2.98 25.86 L6.22 23.44 A14.2 14.2 0 0 1 6.22 16.56 L2.98 14.14 L6.42 8.19 L10.14 9.79 A14.2 14.2 0 0 1 16.09 6.35 Z"/><circle cx="20" cy="20" r="8.8"/><path d="M20 20V14.2M20 20l4.2 2.4"/></svg>
+  <a class="logo" id="hdrLogo" href="client.html" aria-label="Techmaster — Şəxsi kabinet" title="Techmaster — Şəxsi kabinet">
+    <span class="logo-ico" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.09 6.35 L16.57 2.33 L23.43 2.33 L23.91 6.35 A14.2 14.2 0 0 1 29.86 9.79 L33.58 8.19 L37.02 14.14 L33.78 16.56 A14.2 14.2 0 0 1 33.78 23.44 L37.02 25.86 L33.58 31.81 L29.86 30.21 A14.2 14.2 0 0 1 23.91 33.65 L23.43 37.67 L16.57 37.67 L16.09 33.65 A14.2 14.2 0 0 1 10.14 30.21 L6.42 31.81 L2.98 25.86 L6.22 23.44 A14.2 14.2 0 0 1 6.22 16.56 L2.98 14.14 L6.42 8.19 L10.14 9.79 A14.2 14.2 0 0 1 16.09 6.35 Z"/><circle cx="20" cy="20" r="8.8"/><path d="M20 20V14.2M20 20l4.2 2.4"/></svg>
+    </span>
+    <span class="logo-txt">Techmaster<small id="hdrSub">IT Solutions</small></span>
   </a>
-  <div class="lang" role="group" aria-label="Language">
-    <button type="button" data-lang="az" id="btn-az">
-      <svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#00b5e2"/><rect y="4" width="18" height="4" fill="#ef3340"/><rect y="8" width="18" height="4" fill="#509e2f"/><circle cx="8.7" cy="6" r="1.45" fill="#ffffff"/><circle cx="9.15" cy="6" r="1.15" fill="#ef3340"/><circle cx="10.4" cy="6" r=".48" fill="#ffffff"/></svg>
-      <span>AZ</span>
-    </button>
-    <button type="button" data-lang="ru" id="btn-ru">
-      <svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ffffff"/><rect y="4" width="18" height="4" fill="#0039a6"/><rect y="8" width="18" height="4" fill="#d52b1e"/></svg>
-      <span>RU</span>
-    </button>
+  <div class="hdr-r">
+    <a class="call-cta" id="hdrCall" href="tel:+994774668190" aria-label="Ustaya zəng et: +994 77 466 81 90" title="Ustaya zəng et">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="call-cta-num">+994 77 466 81 90</span>
+    </a>
+    <div class="lang" id="langGrp" role="group" aria-label="Dil seçimi">
+      <button type="button" data-lang="az" id="btn-az">
+        <svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#00b5e2"/><rect y="4" width="18" height="4" fill="#ef3340"/><rect y="8" width="18" height="4" fill="#509e2f"/><circle cx="8.7" cy="6" r="1.45" fill="#ffffff"/><circle cx="9.15" cy="6" r="1.15" fill="#ef3340"/><circle cx="10.4" cy="6" r=".48" fill="#ffffff"/></svg>
+        <span>AZ</span>
+      </button>
+      <button type="button" data-lang="ru" id="btn-ru">
+        <svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#ffffff"/><rect y="4" width="18" height="4" fill="#0039a6"/><rect y="8" width="18" height="4" fill="#d52b1e"/></svg>
+        <span>RU</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -238,8 +289,15 @@ input.g-inp:focus{border-color:#f03e38;background:rgba(240,62,56,.11);box-shadow
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getFirestore, doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js';
+import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js';
 import { firebaseConfig } from './firebase-config.js';
+import {
+  MASTER_PHONE, MASTER_PHONE_DISPLAY, OP_CODES, OP_NAMES,
+  PROC_STAGES, SHOP_CATS, OBJECT_TYPES, SERVICE_INTENTS,
+  getTaskQuestions, mapObjectTypeToWizObj, doesNeedInspection,
+  computeEstimate, getLang, setLang,
+  loadClientDraft, saveClientDraft, clearClientDraft
+} from './tm-procedure.js';
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -248,173 +306,215 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
-const OP_CODES = ['50', '51', '55', '99', '70', '77', '10'];
-const OP_NAMES = { '50': '050 · Azercell', '51': '051 · Azercell', '55': '055 · Bakcell', '99': '099 · Bakcell', '70': '070 · Nar', '77': '077 · Nar', '10': '010 · Azercell' };
-
 const I18N = {
-  ru: {
-    pageTitle: 'Регистрация',
-    back: 'Назад',
-    next: 'Далее',
-    submit: 'Отправить заявку',
-    sending: 'Отправляем заявку…',
-    multiHint: 'Можно выбрать несколько вариантов',
-    singleHint: 'Выберите один вариант',
-    otherLabel: 'Другое',
-    otherOp: 'Другой код…',
-    step1Title: 'Регистрация',
-    nameLabel: 'Имя и фамилия',
-    namePh: 'Например, Эльчин Мамедов',
-    phoneLabel: 'Мобильный номер',
-    step2Title: 'Какой у вас объект?',
-    step2OtherPh: 'Укажите тип объекта',
-    step3Title: 'Кем вы являетесь по объекту?',
-    step3OtherPh: 'Укажите вашу роль',
-    step4Title: 'Какие услуги вам нужны?',
-    step4OtherPh: 'Опишите нужную услугу',
-    step5Title: 'Тип планируемых задач',
-    step5OtherPh: 'Укажите планируемые задачи',
-    errName: 'Введите имя и фамилию (минимум 2 символа).',
-    errOp: 'Укажите 2 цифры кода оператора.',
-    errPhone: 'Введите все 7 цифр мобильного номера.',
-    errPickOne: 'Выберите хотя бы один вариант.',
-    errPickRole: 'Выберите один из вариантов.',
-    errOther: 'Заполните поле для варианта «Другое».',
-    errSend: 'Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз.',
-    doneTitle: 'Заявка отправлена',
-    doneText: name => `Спасибо, ${name}! Ваши данные получены. Мы свяжемся с вами в ближайшее время.`,
-    sumName: 'Имя и фамилия',
-    sumPhone: 'Телефон',
-    sumObjects: 'Объект',
-    sumRole: 'Статус',
-    sumServices: 'Услуги',
-    sumCategories: 'Задачи',
-    newReq: 'Новая заявка',
-    goCab: 'Личный кабинет',
-    goShop: 'Магазин',
-    objects: [
-      { id: 'flat', t: 'Квартира' },
-      { id: 'house', t: 'Частный дом' },
-      { id: 'office', t: 'Офис' },
-      { id: 'enterprise', t: 'Предприятие' },
-      { id: 'other', t: 'Другое' }
-    ],
-    roles: [
-      { id: 'owner', t: 'Собственник' },
-      { id: 'foreman', t: 'Прораб' },
-      { id: 'master', t: 'Мастер' },
-      { id: 'builder', t: 'Представитель строительной организации' },
-      { id: 'other', t: 'Другое' }
-    ],
-    services: [
-      { id: 'inspect', t: 'Осмотр / консультация' },
-      { id: 'buy', t: 'Покупка оборудования' },
-      { id: 'install', t: 'Установка оборудования' },
-      { id: 'setup', t: 'Настройка оборудования' },
-      { id: 'other', t: 'Другое' }
-    ],
-    categories: [
-      { id: 'security', t: 'Системы безопасности', d: 'Видеонаблюдение, СКУД, сигнализации' },
-      { id: 'network', t: 'Сетевые решения', d: 'Проводные и беспроводные сети' },
-      { id: 'smarthome', t: 'Решения по умному дому' },
-      { id: 'av', t: 'Аудио-видео системы' },
-      { id: 'other', t: 'Другое' }
-    ]
-  },
   az: {
-    pageTitle: 'Qeydiyyat',
+    pageTitle: 'Müştəri müraciəti',
+    logoTitle: 'Techmaster — Şəxsi kabinet',
+    langAria: 'Dil seçimi',
+    callMaster: 'Ustaya zəng et',
+    callMasterAria: `Ustaya zəng et: ${MASTER_PHONE_DISPLAY}`,
+    opAria: 'Operator kodu',
+    digitAria: i => `Mobil nömrənin ${i}-ci rəqəmi`,
     back: 'Geri',
     next: 'İrəli',
+    showEst: 'Təxmini hesablamanı göstər',
     submit: 'Müraciəti göndər',
     sending: 'Müraciət göndərilir…',
-    multiHint: 'Bir neçə variant seçə bilərsiniz',
-    singleHint: 'Bir variant seçin',
-    otherLabel: 'Digər',
-    otherOp: 'Digər kod…',
-    step1Title: 'Qeydiyyat',
+    step1Title: 'Hansı sistem və ya xidmət lazımdır?',
+    step1Hint: 'Əvvəlcə tapşırığı seçin — dərhal təxmini qiymət və uyğun dəsti hesablayaq.',
+    lblTask: '1. Tapşırıq / sistem növü',
+    otherTaskTitle: 'Digər / fərdi konsultasiya',
+    otherTaskDesc: 'Fərdi layihə, köçürmə və ya xüsusi tələb',
+    otherTaskPh: 'Lazım olan işi qısa yazın…',
+    lblObj: '2. Obyektin növü',
+    objOtherPh: 'Obyektin növünü yazın…',
+    lblIntent: '3. Xidmət formatı',
+    unsureBtn: 'Bilmirəm — baxış zamanı dəqiqləşsin',
+    textPlaceholder: 'Məsələn, məqsədi və əlavə tələbləri yazın…',
+    estTitle: 'Təxmini hesablama və tövsiyə edilən dəst',
+    estHint: 'Cavablarınıza əsasən ilkin smeta diapazonu hesablandı.',
+    estEquip: 'Əsas avadanlıq',
+    estAcc: 'Materiallar və aksesuarlar',
+    estWork: 'Quraşdırma və sazlama',
+    estBuyOnly: 'Yalnız avadanlıq (montajsız)',
+    estTotal: 'Təxmini yekun',
+    estAfterInspect: 'Dəqiq smeta baxışdan sonra',
+    estOtherNote: 'Fərdi sorğularda dəqiq qiymət və avadanlıq siyahısı ustanın yerində baxışından sonra müəyyən edilir.',
+    estDisclaimer: 'Təxmini qiymətdir — dəqiq smeta obyektə baxışdan sonra təsdiqlənir.',
+    kitHeader: 'İlkin tövsiyə edilən tərkib',
+    btnSendToMaster: 'Müraciəti ustaya göndər',
+    btnGoShop: 'Mağazada seç / al →',
+    contactTitle: 'Əlaqə məlumatları',
+    contactHint: 'Usta sizinlə əlaqə saxlasın və baxış / sifarişi təsdiqləsin.',
     nameLabel: 'Ad və soyad',
     namePh: 'Məsələn, Elçin Məmmədov',
     phoneLabel: 'Mobil nömrə',
-    step2Title: 'Obyektinizin növü nədir?',
-    step2OtherPh: 'Obyektin növünü yazın',
-    step3Title: 'Obyekt üzrə statusunuz',
-    step3OtherPh: 'Statusunuzu yazın',
-    step4Title: 'Hansı xidmətlərə ehtiyacınız var?',
-    step4OtherPh: 'Lazım olan xidməti yazın',
-    step5Title: 'Planlaşdırılan işlərin növü',
-    step5OtherPh: 'Planlaşdırılan işləri yazın',
+    otherOp: 'Digər kod…',
+    commentLabel: 'Ünvan və ya əlavə qeyd (istəyə bağlı)',
+    commentPh: 'Məsələn, Bakı, Nəsimi r., baxış üçün rahat vaxt…',
+    inspectLabel: 'Ustanın obyektə baxışı lazımdır',
+    errTask: 'Zəhmət olmasa tapşırıq növünü seçin.',
+    errObj: 'Obyekt növünü seçin.',
+    errIntent: 'Xidmət formatını seçin.',
+    errOpt: 'Variantlardan birini seçin.',
+    errOther: 'Zəhmət olmasa sahəni doldurun.',
+    errCams: 'Dəqiq kamera sayını daxil edin (məsələn, 80).',
     errName: 'Ad və soyadınızı daxil edin (ən azı 2 simvol).',
     errOp: 'Operator kodunun 2 rəqəmini qeyd edin.',
     errPhone: 'Mobil nömrənin 7 rəqəmini tam daxil edin.',
-    errPickOne: 'Ən azı bir variant seçin.',
-    errPickRole: 'Variantlardan birini seçin.',
-    errOther: '«Digər» variantı üçün sahəni doldurun.',
     errSend: 'Müraciəti göndərmək mümkün olmadı. İnternet bağlantısını yoxlayın və yenidən cəhd edin.',
-    doneTitle: 'Müraciətiniz göndərildi',
-    doneText: name => `Təşəkkür edirik, ${name}! Məlumatlarınız qəbul edildi. Tezliklə sizinlə əlaqə saxlayacağıq.`,
+    doneTitle: 'Müraciətiniz qəbul edildi',
+    doneText: name => `Təşəkkür edirik, ${name}! Bütün parametrlər və ilkin hesablama ustaya göndərildi.`,
+    sumReqId: 'Müraciət №',
     sumName: 'Ad və soyad',
     sumPhone: 'Telefon',
-    sumObjects: 'Obyekt',
-    sumRole: 'Status',
-    sumServices: 'Xidmətlər',
-    sumCategories: 'İşlərin növü',
+    sumTask: 'Tapşırıq',
+    sumObj: 'Obyekt',
+    sumIntent: 'Format',
+    sumEst: 'İlkin qiymət',
+    roadmapTitle: 'Sonrakı addımlar (prosedur)',
     newReq: 'Yeni müraciət',
+    goShop: 'Mağazada aç',
     goCab: 'Şəxsi kabinet',
-    goShop: 'Mağaza',
-    objects: [
-      { id: 'flat', t: 'Mənzil' },
-      { id: 'house', t: 'Fərdi yaşayış evi' },
-      { id: 'office', t: 'Ofis' },
-      { id: 'enterprise', t: 'Müəssisə' },
-      { id: 'other', t: 'Digər' }
-    ],
-    roles: [
-      { id: 'owner', t: 'Mülkiyyətçi' },
-      { id: 'foreman', t: 'Prorab (iş icraçısı)' },
-      { id: 'master', t: 'Usta' },
-      { id: 'builder', t: 'Tikinti şirkətinin nümayəndəsi' },
-      { id: 'other', t: 'Digər' }
-    ],
-    services: [
-      { id: 'inspect', t: 'Baxış / konsultasiya' },
-      { id: 'buy', t: 'Avadanlığın alınması' },
-      { id: 'install', t: 'Avadanlığın quraşdırılması' },
-      { id: 'setup', t: 'Avadanlığın tənzimlənməsi' },
-      { id: 'other', t: 'Digər' }
-    ],
-    categories: [
-      { id: 'security', t: 'Təhlükəsizlik sistemləri', d: 'Videomüşahidə, girişə nəzarət (SKUD), siqnalizasiya' },
-      { id: 'network', t: 'Şəbəkə həlləri', d: 'Naqilli və simsiz şəbəkələr' },
-      { id: 'smarthome', t: '«Ağıllı ev» həlləri' },
-      { id: 'av', t: 'Audio-video sistemlər' },
-      { id: 'other', t: 'Digər' }
-    ]
+    catHit: 'Kataloqdan',
+    approxTag: '~təxmini'
+  },
+  ru: {
+    pageTitle: 'Заявка клиента',
+    logoTitle: 'Techmaster — Личный кабинет',
+    langAria: 'Выбор языка',
+    callMaster: 'Позвонить мастеру',
+    callMasterAria: `Позвонить мастеру: ${MASTER_PHONE_DISPLAY}`,
+    opAria: 'Код оператора',
+    digitAria: i => `Цифра ${i} мобильного номера`,
+    back: 'Назад',
+    next: 'Далее',
+    showEst: 'Показать ориентировочный расчёт',
+    submit: 'Отправить заявку',
+    sending: 'Отправляем заявку…',
+    step1Title: 'Какая система или услуга вам нужна?',
+    step1Hint: 'Выберите задачу — сразу рассчитаем ориентировочную стоимость и комплект.',
+    lblTask: '1. Задача / тип системы',
+    otherTaskTitle: 'Другое / консультация',
+    otherTaskDesc: 'Индивидуальный проект, перенос или особая задача',
+    otherTaskPh: 'Кратко опишите нужную задачу…',
+    lblObj: '2. Тип объекта',
+    objOtherPh: 'Укажите тип объекта…',
+    lblIntent: '3. Формат услуги',
+    unsureBtn: 'Не знаю — определить при осмотре',
+    textPlaceholder: 'Например, опишите задачу и основные пожелания…',
+    estTitle: 'Ориентировочный расчёт и комплект',
+    estHint: 'На основе ваших ответов рассчитан предварительный диапазон стоимости.',
+    estEquip: 'Основное оборудование',
+    estAcc: 'Материалы и аксессуары',
+    estWork: 'Монтаж и настройка',
+    estBuyOnly: 'Только покупка (без монтажа)',
+    estTotal: 'Ориентировочно итого',
+    estAfterInspect: 'Точная смета после осмотра',
+    estOtherNote: 'Для нестандартных задач точная смета и состав оборудования определяются после выезда мастера.',
+    estDisclaimer: 'Ориентировочная стоимость — точная смета после осмотра объекта.',
+    kitHeader: 'Предварительный состав комплекта',
+    btnSendToMaster: 'Отправить заявку мастеру',
+    btnGoShop: 'Выбрать / купить в магазине →',
+    contactTitle: 'Контактные данные',
+    contactHint: 'Мастер свяжется с вами для подтверждения осмотра или заказа.',
+    nameLabel: 'Имя и фамилия',
+    namePh: 'Например, Эльчин Мамедов',
+    phoneLabel: 'Мобильный номер',
+    otherOp: 'Другой код…',
+    commentLabel: 'Адрес или комментарий (необязательно)',
+    commentPh: 'Например, Баку, Насиминский р-н, удобное время для осмотра…',
+    inspectLabel: 'Нужен выезд мастера на осмотр',
+    errTask: 'Выберите тип задачи или системы.',
+    errObj: 'Выберите тип объекта.',
+    errIntent: 'Выберите формат услуги.',
+    errOpt: 'Выберите один из вариантов.',
+    errOther: 'Заполните текстовое поле.',
+    errCams: 'Укажите точное количество камер (например, 80).',
+    errName: 'Введите имя и фамилию (минимум 2 символа).',
+    errOp: 'Укажите 2 цифры кода оператора.',
+    errPhone: 'Введите все 7 цифр мобильного номера.',
+    errSend: 'Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз.',
+    doneTitle: 'Заявка отправлена',
+    doneText: name => `Спасибо, ${name}! Все параметры и предварительный расчёт переданы мастеру.`,
+    sumReqId: 'Заявка №',
+    sumName: 'Имя и фамилия',
+    sumPhone: 'Телефон',
+    sumTask: 'Задача',
+    sumObj: 'Объект',
+    sumIntent: 'Формат',
+    sumEst: 'Ориентир',
+    roadmapTitle: 'Дальнейшие шаги (процедура)',
+    newReq: 'Новая заявка',
+    goShop: 'Открыть в магазине',
+    goCab: 'Личный кабинет',
+    catHit: 'Из каталога',
+    approxTag: '~ориентир'
   }
 };
 
-let lang = 'az';
-
-const TOTAL = 5;
+let lang = getLang('az');
+let catalogItems = [];
 let step = 1;
 let stepDir = 'next';
 let done = false;
 let busy = false;
 let errMsg = '';
+let autoTimer = null;
+let lastSubmitted = null;
 
 const state = {
+  taskCat: '',
+  taskOther: '',
+  objectType: '',
+  objectOther: '',
+  serviceIntent: 'turnkey',
+  answers: {},
   name: '',
   opSel: '50',
   opCustom: '',
   num7: '',
-  objects: [],
-  objectsOther: '',
-  role: '',
-  roleOther: '',
-  services: [],
-  servicesOther: '',
-  categories: [],
-  categoriesOther: ''
+  comment: '',
+  needInspection: true,
+  inspectTouched: false
 };
+
+// Prefill name/phone if returning client draft exists
+const initDraft = loadClientDraft();
+if (initDraft) {
+  if (initDraft.name) state.name = initDraft.name;
+  if (initDraft.phone) {
+    const dig = String(initDraft.phone).replace(/\D/g, '');
+    if (dig.length >= 9) {
+      const last9 = dig.slice(-9);
+      const p2 = last9.slice(0, 2);
+      const p7 = last9.slice(2);
+      if (OP_CODES.includes(p2)) state.opSel = p2;
+      else { state.opSel = '__other'; state.opCustom = p2; }
+      state.num7 = p7;
+    }
+  }
+}
+
+function clearAutoTimer() {
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+}
+
+function getQuestions() {
+  return getTaskQuestions(state.taskCat || 'cctv', { skipObj: true });
+}
+
+function totalSteps() {
+  // Step 1 (task+obj+intent) + clarifying questions + Estimate + Contact
+  return 1 + getQuestions().length + 2;
+}
+
+function currentEstimate() {
+  return computeEstimate(state.taskCat || 'other', state.answers, catalogItems, lang, {
+    serviceIntent: state.serviceIntent,
+    objectType: state.objectType
+  });
+}
 
 function fmt7(d) {
   const s = String(d || '').replace(/\D/g, '').slice(0, 7);
@@ -431,58 +531,299 @@ function fullPhone() {
   return `+994 ${getOp()} ${fmt7(state.num7)}`;
 }
 
-function labelOf(list, id, otherText) {
-  if (id === 'other') return otherText ? `${I18N[lang].otherLabel}: ${otherText}` : I18N[lang].otherLabel;
-  const item = list.find(x => x.id === id);
-  return item ? item.t : id;
+function fmtRange(min, max) {
+  const a = Math.round(Number(min) || 0);
+  const b = Math.round(Number(max) || 0);
+  if (a === b) return `${a} ₼`;
+  return `${a} – ${b} ₼`;
 }
 
-function stepIconSvg(s) {
-  switch (s) {
-    case 1: // Static gear + rotating clock hands
-      return '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.09 6.35 L16.57 2.33 L23.43 2.33 L23.91 6.35 A14.2 14.2 0 0 1 29.86 9.79 L33.58 8.19 L37.02 14.14 L33.78 16.56 A14.2 14.2 0 0 1 33.78 23.44 L37.02 25.86 L33.58 31.81 L29.86 30.21 A14.2 14.2 0 0 1 23.91 33.65 L23.43 37.67 L16.57 37.67 L16.09 33.65 A14.2 14.2 0 0 1 10.14 30.21 L6.42 31.81 L2.98 25.86 L6.22 23.44 A14.2 14.2 0 0 1 6.22 16.56 L2.98 14.14 L6.42 8.19 L10.14 9.79 A14.2 14.2 0 0 1 16.09 6.35 Z"/><circle cx="20" cy="20" r="8.8"/><line x1="20" y1="20" x2="20" y2="13.6" stroke-width="1.9"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="4.5s" repeatCount="indefinite"/></line><line x1="20" y1="20" x2="24.2" y2="22.4" stroke-width="2.1"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="24s" repeatCount="indefinite"/></line><circle cx="20" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>';
-    case 2: // House + pulsing radar
+function catIconSvg(cat) {
+  switch (cat) {
+    case 'cctv':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l13-4 4 7-13 4z"/><path d="M16 11l3 1 1 3-3 1"/><path d="M6 15v5h5"/></svg>';
+    case 'intercom':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9.5" r="2.5"/><path d="M8.5 16.5h7"/></svg>';
+    case 'network':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/></svg>';
+    case 'alarm':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>';
+    case 'smarthome':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><circle cx="12" cy="14" r="2"/></svg>';
+    case 'electrical':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+    case 'monitors':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>';
+    case 'ups':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="11" rx="2"/><line x1="22" y1="11" x2="22" y2="14"/><path d="M11 10l-2 3h4l-2 3"/></svg>';
+    case 'audio':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1" fill="currentColor"/></svg>';
+    case 'barriers':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="5" height="10" rx="1"/><path d="M8 13l13-5"/><path d="M2 21h20"/></svg>';
+    case 'racks':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>';
+    default:
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><circle cx="12" cy="17" r=".8" fill="currentColor"/></svg>';
+  }
+}
+
+function wizAnimSvg(key) {
+  switch (key) {
+    case 'home':
       return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17L18 7l13 10"/><path d="M9 14.5V29h18V14.5"/><rect x="15" y="21" width="6" height="8" rx="1"/><circle cx="27" cy="9" r="2" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.25;1" dur="1.3s" repeatCount="indefinite"/></circle><circle cx="27" cy="9" r="2.5" stroke-width="1.6"><animate attributeName="r" values="2.5;7.5" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.9;0" dur="1.8s" repeatCount="indefinite"/></circle></svg>';
-    case 3: // Role / user badge
-      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="12" r="5"/><path d="M8 29c0-5.5 4.5-9 10-9s10 3.5 10 9"/><circle cx="28" cy="10" r="2.2" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.25;1" dur="1.5s" repeatCount="indefinite"/></circle></svg>';
-    case 4: // Services / setup
-      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><animateTransform attributeName="transform" type="rotate" values="-8 18 18; 8 18 18; -8 18 18" dur="2.6s" repeatCount="indefinite"/><path d="M22.5 8.5a6.5 6.5 0 0 0-8.2 8.2L7 24a2.4 2.4 0 0 0 3.4 3.4l7.3-7.3a6.5 6.5 0 0 0 8.2-8.2l-3.4 3.4-3.4-3.4 3.4-3.4z"/></g></svg>';
-    default: // Categories / security & network
+    case 'cam':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><animateTransform attributeName="transform" type="rotate" values="-10 10 18; 10 10 18; -10 10 18" dur="2.8s" repeatCount="indefinite"/><path d="M5 14l17-5 5 8-17 5z"/><path d="M23 17l4 1.2 1.2 3.8-4 1.2"/><circle cx="11" cy="15.5" r="1.7" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.15;1" dur="1s" repeatCount="indefinite"/></circle></g><path d="M10 22v7h8"/></svg>';
+    case 'signal':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="10" height="8" rx="2"/><rect x="23" y="12" width="10" height="8" rx="2"/><path d="M13 16h10" stroke-width="2.2" stroke-dasharray="3 3"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="1s" repeatCount="indefinite"/></path><circle cx="28" cy="16" r="1.5" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.2;1" dur="1.1s" repeatCount="indefinite"/></circle><path d="M28 24v4M24 28h8" stroke-width="1.8"/></svg>';
+    case 'focus':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(18 18)"><g><animateTransform attributeName="transform" type="scale" values="1;0.84;1" dur="2s" repeatCount="indefinite"/><path d="M-12 -6v-5h5M7 -11h5v5M12 6v5h-5M-7 11h-5v-5"/></g></g><circle cx="18" cy="18" r="5.5"/><circle cx="18" cy="18" r="2.2" fill="currentColor" stroke="none"><animate attributeName="r" values="1.8;3;1.8" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite"/></circle></svg>';
+    case 'hdd':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="24" height="28" rx="3.5"/><g><animateTransform attributeName="transform" type="rotate" from="0 18 16" to="360 18 16" dur="4s" repeatCount="indefinite"/><circle cx="18" cy="16" r="6.5" stroke-dasharray="11 5 16 5"/><circle cx="18" cy="16" r="2"/></g><line x1="11" y1="27" x2="18" y2="27"/><circle cx="24" cy="27" r="1.6" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.15;1" dur="0.9s" repeatCount="indefinite"/></circle></svg>';
+    case 'cable':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="10" r="3"/><circle cx="29" cy="26" r="3"/><path d="M10 10h9a4 4 0 0 1 4 4v8a4 4 0 0 0 3 4" stroke-width="2.2" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1.1s" repeatCount="indefinite"/></path></svg>';
+    case 'intercom':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="20" height="28" rx="4"/><circle cx="18" cy="14" r="3.5"/><circle cx="18" cy="14" r="3.5" stroke-width="1.5"><animate attributeName="r" values="3.5;7.5" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.8;0" dur="1.8s" repeatCount="indefinite"/></circle><rect x="14" y="24" width="8" height="3" rx="1.5" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.35;1" dur="1.4s" repeatCount="indefinite"/></rect></svg>';
+    case 'wifi':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 14a18 18 0 0 1 26 0"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.8s" begin="0.4s" repeatCount="indefinite"/></path><path d="M9.5 19a12 12 0 0 1 17 0"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.8s" begin="0.2s" repeatCount="indefinite"/></path><path d="M14 23.5a6 6 0 0 1 8 0"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.8s" begin="0s" repeatCount="indefinite"/></path><circle cx="18" cy="28" r="2.2" fill="currentColor" stroke="none"/></svg>';
+    case 'lock':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="16" width="22" height="15" rx="3"/><path d="M12 16v-4a6 6 0 0 1 12 0v4"><animateTransform attributeName="transform" type="translate" values="0 0; 0 -2; 0 0" dur="2.2s" repeatCount="indefinite"/></path><circle cx="18" cy="23.5" r="2.2" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/></circle></svg>';
+    case 'smart':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17L18 6l13 11"/><path d="M9 14.5V29h18V14.5"/><circle cx="18" cy="21" r="2.5" fill="currentColor" stroke="none"/><circle cx="18" cy="21" r="2.5" stroke-width="1.6"><animate attributeName="r" values="2.5;7" dur="1.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.9;0" dur="1.9s" repeatCount="indefinite"/></circle></svg>';
+    case 'bolt':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L8 20h9l-2 12 13-17h-9l1-11z"><animate attributeName="opacity" values="1;0.4;1" dur="1.3s" repeatCount="indefinite"/></path></svg>';
+    case 'monitor':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="28" height="19" rx="2.5"/><line x1="12" y1="30" x2="24" y2="30"/><line x1="18" y1="25" x2="18" y2="30"/><line x1="8" y1="11" x2="28" y2="11" stroke-width="1.5" opacity="0.7"><animate attributeName="y1" values="10;21;10" dur="2.4s" repeatCount="indefinite"/><animate attributeName="y2" values="10;21;10" dur="2.4s" repeatCount="indefinite"/></line></svg>';
+    case 'battery':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="25" height="16" rx="3"/><line x1="32" y1="15" x2="32" y2="21" stroke-width="2.5"/><rect x="8" y="14" width="4" height="8" rx="1" fill="currentColor" stroke="none"><animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="0s" repeatCount="indefinite"/></rect><rect x="14.5" y="14" width="4" height="8" rx="1" fill="currentColor" stroke="none"><animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="0.3s" repeatCount="indefinite"/></rect><rect x="21" y="14" width="4" height="8" rx="1" fill="currentColor" stroke="none"><animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="0.6s" repeatCount="indefinite"/></rect></svg>';
+    case 'audio':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="20" height="28" rx="3.5"/><circle cx="18" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="21" r="5.5"/><circle cx="18" cy="21" r="2.2" fill="currentColor" stroke="none"><animate attributeName="r" values="2;3.6;2" dur="1.2s" repeatCount="indefinite"/></circle></svg>';
+    case 'rack':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="26" height="26" rx="3"/><line x1="5" y1="13.5" x2="31" y2="13.5"/><line x1="5" y1="22.5" x2="31" y2="22.5"/><circle cx="10" cy="9.2" r="1.3" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.2;1" dur="1s" begin="0s" repeatCount="indefinite"/></circle><circle cx="10" cy="18" r="1.3" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.2;1" dur="1s" begin="0.35s" repeatCount="indefinite"/></circle><circle cx="10" cy="26.8" r="1.3" fill="currentColor" stroke="none"><animate attributeName="opacity" values="1;0.2;1" dur="1s" begin="0.7s" repeatCount="indefinite"/></circle></svg>';
+    case 'barrier':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="16" width="8" height="14" rx="1.5"/><line x1="2" y1="30" x2="34" y2="30"/><g><animateTransform attributeName="transform" type="rotate" values="0 12 19; -42 12 19; -42 12 19; 0 12 19" dur="3.4s" repeatCount="indefinite"/><line x1="12" y1="19" x2="32" y2="19" stroke-width="2.6"/></g></svg>';
+    case 'calc':
+      return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="22" height="28" rx="3"/><rect x="11" y="8" width="14" height="6" rx="1"/><circle cx="13" cy="19" r="1.3" fill="currentColor" stroke="none"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/></circle><circle cx="18" cy="19" r="1.3" fill="currentColor" stroke="none"/><circle cx="23" cy="19" r="1.3" fill="currentColor" stroke="none"/><circle cx="13" cy="25" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="25" r="1.3" fill="currentColor" stroke="none"/><circle cx="23" cy="25" r="1.3" fill="currentColor" stroke="none"/></svg>';
+    case 'contact':
+      return '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.09 6.35 L16.57 2.33 L23.43 2.33 L23.91 6.35 A14.2 14.2 0 0 1 29.86 9.79 L33.58 8.19 L37.02 14.14 L33.78 16.56 A14.2 14.2 0 0 1 33.78 23.44 L37.02 25.86 L33.58 31.81 L29.86 30.21 A14.2 14.2 0 0 1 23.91 33.65 L23.43 37.67 L16.57 37.67 L16.09 33.65 A14.2 14.2 0 0 1 10.14 30.21 L6.42 31.81 L2.98 25.86 L6.22 23.44 A14.2 14.2 0 0 1 6.22 16.56 L2.98 14.14 L6.42 8.19 L10.14 9.79 A14.2 14.2 0 0 1 16.09 6.35 Z"/><circle cx="20" cy="20" r="8.8"/><line x1="20" y1="20" x2="20" y2="13.6" stroke-width="1.9"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="4.5s" repeatCount="indefinite"/></line><circle cx="20" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>';
+    default:
       return '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><animateTransform attributeName="transform" type="translate" values="0 0; 0 -2.5; 0 0" dur="2.2s" repeatCount="indefinite"/><path d="M18 4l11 4.5v9c0 7.2-4.7 12.2-11 14.5-6.3-2.3-11-7.3-11-14.5v-9L18 4z"/><path d="M13.5 18l3 3 6.5-6.5" stroke-width="2.3"><animate attributeName="opacity" values="0.45;1;0.45" dur="1.8s" repeatCount="indefinite"/></path></g></svg>';
   }
 }
 
 function progressHtml() {
+  const total = totalSteps();
   let bars = '';
-  for (let i = 1; i <= TOTAL; i++) {
+  for (let i = 1; i <= total; i++) {
     const cls = i < step ? ' done' : (i === step ? ' cur' : '');
     bars += `<div class="seg-bar${cls}"></div>`;
   }
-  return `<div class="seg-prog">${bars}<span class="seg-lbl">${step} / ${TOTAL}</span></div>`;
-}
-
-function navButtonsHtml() {
-  const L = I18N[lang];
-  const nextText = step === TOTAL ? L.submit : L.next;
-  return `<div class="nav-row">
-    ${step > 1 ? `<button type="button" class="btn" id="prevBtn" ${busy ? 'disabled' : ''}>${esc(L.back)}</button>` : ''}
-    <button type="button" class="btn p" id="nextBtn" ${busy ? 'disabled' : ''}>${esc(nextText)}</button>
-  </div>`;
+  return `<div class="seg-prog">${bars}<span class="seg-lbl">${step} / ${total}</span></div>`;
 }
 
 function footLinksHtml() {
   const L = I18N[lang];
-  return `<div class="card-foot"><a href="client.html">${esc(L.goCab)}</a><span>·</span><a href="shop.html">${esc(L.goShop)}</a></div>`;
+  const shopHref = state.taskCat && state.taskCat !== 'other'
+    ? `shop.html?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`
+    : `shop.html?lang=${lang}`;
+  return `<div class="card-foot">
+    <a class="tel-link" href="tel:${MASTER_PHONE}">${esc(MASTER_PHONE_DISPLAY)}</a>
+    <span>·</span>
+    <a href="${shopHref}">${esc(L.goShop)}</a>
+    <span>·</span>
+    <a href="client.html">${esc(L.goCab)}</a>
+  </div>`;
 }
 
 function step1Html() {
   const L = I18N[lang];
+  const isRu = lang === 'ru';
+  const catCards = SHOP_CATS.map(c => {
+    const on = state.taskCat === c.id;
+    return `<button type="button" class="cat-card${on ? ' on' : ''}" data-cat="${c.id}">
+      <span class="cat-ico" aria-hidden="true">${catIconSvg(c.id)}</span>
+      <span class="cat-txt">
+        <span class="cat-t">${esc(isRu ? c.ru : c.az)}</span>
+        <span class="cat-d">${esc(isRu ? c.descRu : c.descAz)}</span>
+      </span>
+    </button>`;
+  }).join('') + `<button type="button" class="cat-card${state.taskCat === 'other' ? ' on' : ''}" data-cat="other">
+    <span class="cat-ico" aria-hidden="true">${catIconSvg('other')}</span>
+    <span class="cat-txt">
+      <span class="cat-t">${esc(L.otherTaskTitle)}</span>
+      <span class="cat-d">${esc(L.otherTaskDesc)}</span>
+    </span>
+  </button>`;
+
+  const objPills = OBJECT_TYPES.map(o => `<button type="button" class="pill-btn${state.objectType === o.id ? ' on' : ''}" data-obj="${o.id}">${esc(isRu ? o.ru : o.az)}</button>`).join('');
+  const intentCards = SERVICE_INTENTS.map((s, idx) => `<button type="button" class="opt${state.serviceIntent === s.id ? ' on' : ''}" style="--i:${idx}" data-intent="${s.id}">
+    <span class="opt-l">
+      <span class="opt-t">${esc(isRu ? s.ru : s.az)}</span>
+      <span class="opt-d">${esc(isRu ? s.descRu : s.descAz)}</span>
+    </span>
+  </button>`).join('');
+
+  return `
+    <div class="step-emblem" aria-hidden="true">${wizAnimSvg('shield')}</div>
+    <h2>${esc(L.step1Title)}</h2>
+    <p class="hint">${esc(L.step1Hint)}</p>
+    <div class="sec-lbl">${esc(L.lblTask)}</div>
+    <div class="cat-grid">${catCards}</div>
+    <div class="other-wrap" id="taskOtherWrap" ${state.taskCat === 'other' ? '' : 'hidden'}>
+      <input id="taskOtherInp" class="g-inp" type="text" maxlength="160" placeholder="${esc(L.otherTaskPh)}" value="${esc(state.taskOther)}">
+    </div>
+    <div class="sec-lbl">${esc(L.lblObj)}</div>
+    <div class="pill-row">${objPills}</div>
+    <div class="other-wrap" id="objOtherWrap" ${state.objectType === 'other' ? '' : 'hidden'}>
+      <input id="objOtherInp" class="g-inp" type="text" maxlength="160" placeholder="${esc(L.objOtherPh)}" value="${esc(state.objectOther)}">
+    </div>
+    <div class="sec-lbl">${esc(L.lblIntent)}</div>
+    <div class="opts">${intentCards}</div>
+    <div class="err" id="err">${esc(errMsg)}</div>
+    <div class="nav-row">
+      <button type="button" class="btn p" id="nextBtn">${esc(L.next)}</button>
+    </div>
+    ${footLinksHtml()}`;
+}
+
+function questionStepHtml(q) {
+  const L = I18N[lang];
+  const isRu = lang === 'ru';
+  const loc = q[isRu ? 'ru' : 'az'] || q.az;
+  const note = q.buildNote ? q.buildNote(state.answers, lang) : (loc.note || '');
+
+  if (q.type === 'text') {
+    const val = state.answers[q.k] || '';
+    return `
+      <div class="step-emblem" aria-hidden="true">${wizAnimSvg(q.ico || 'shield')}</div>
+      <h2>${esc(loc.t)}</h2>
+      <p class="hint">${esc(loc.h || '')}</p>
+      <textarea id="wizTextInp" class="g-inp" maxlength="600" placeholder="${esc(loc.ph || L.textPlaceholder)}">${esc(val)}</textarea>
+      <div class="err" id="err">${esc(errMsg)}</div>
+      <div class="nav-row">
+        <button type="button" class="btn" id="prevBtn">${esc(L.back)}</button>
+        <button type="button" class="btn p" id="nextBtn">${esc(L.showEst)}</button>
+      </div>
+      ${footLinksHtml()}`;
+  }
+
+  const opts = q.buildOpts ? q.buildOpts(state.answers, lang) : (loc.opts || []);
+  const curVal = state.answers[q.k] || '';
+  const otherKey = q.otherKey || (q.k + 'Other');
+  const curOther = state.answers[otherKey] || '';
+  const needsOther = (curVal === 'other' || curVal === '64+') && (loc.ph || q.isNumOther);
+  const hasUnsure = opts.some(o => ['unsure', 'specialist', 'measure', 'inspect', 'auto'].includes(o[0]));
+  const isLastQ = step === 1 + getQuestions().length;
+
+  return `
+    <div class="step-emblem" aria-hidden="true">${wizAnimSvg(q.ico || 'shield')}</div>
+    <h2>${esc(loc.t)}</h2>
+    <p class="hint">${esc(loc.h || '')}</p>
+    <div class="opts${q.cols2 ? ' cols2' : ''}">
+      ${opts.map((o, idx) => `<button type="button" class="opt${curVal === o[0] ? ' on' : ''}" style="--i:${idx}" data-wv="${esc(o[0])}">
+        <span class="opt-l">
+          <span class="opt-t">${esc(o[1])}</span>
+          ${o[2] ? `<span class="opt-d">${esc(o[2])}</span>` : ''}
+        </span>
+        ${o[3] ? `<span class="opt-r">${esc(o[3])}</span>` : ''}
+      </button>`).join('')}
+    </div>
+    ${needsOther ? `<div class="other-wrap">
+      <input id="wizOtherInp" class="g-inp" type="${q.isNumOther ? 'number' : 'text'}" ${q.isNumOther ? 'min="65" max="999" inputmode="numeric"' : 'maxlength="140"'} placeholder="${esc(loc.ph || '')}" value="${esc(curOther)}">
+    </div>` : ''}
+    ${!hasUnsure ? `<div class="unsure-row"><button type="button" class="unsure-btn" id="unsureBtn">${esc(L.unsureBtn)}</button></div>` : ''}
+    ${note ? `<div class="q-note">${esc(note)}</div>` : ''}
+    <div class="err" id="err">${esc(errMsg)}</div>
+    <div class="nav-row">
+      <button type="button" class="btn" id="prevBtn">${esc(L.back)}</button>
+      <button type="button" class="btn p" id="nextBtn">${esc(isLastQ ? L.showEst : L.next)}</button>
+    </div>
+    ${footLinksHtml()}`;
+}
+
+function saveDraftSnapshot(est) {
+  saveClientDraft({
+    lang,
+    taskCat: state.taskCat,
+    taskOther: state.taskCat === 'other' ? state.taskOther.trim() : '',
+    objectType: state.objectType,
+    objectOther: state.objectType === 'other' ? state.objectOther.trim() : '',
+    serviceIntent: state.serviceIntent,
+    answers: { ...state.answers },
+    estimate: est ? {
+      equipMin: est.equipMin, equipMax: est.equipMax,
+      accMin: est.accMin, accMax: est.accMax,
+      workMin: est.workMin, workMax: est.workMax,
+      totalMin: est.totalMin, totalMax: est.totalMax,
+      currency: 'AZN', isIndicative: true
+    } : null,
+    kitItems: est ? est.kitItems : [],
+    comment: state.comment.trim()
+  });
+}
+
+function estimateStepHtml() {
+  const L = I18N[lang];
+  const est = currentEstimate();
+  saveDraftSnapshot(est);
+  const isOther = state.taskCat === 'other';
+  const isBuy = state.serviceIntent === 'buy';
+
+  const summaryTags = est.summaryLines
+    .filter(x => x.value && x.value !== '—')
+    .map(x => `<span class="stag"><b>${esc(x.label)}:</b>${esc(x.value)}</span>`).join('');
+
+  const costHtml = isOther
+    ? `<div class="est-box">
+        <div class="est-row tot"><span>${esc(L.estTotal)}</span><span class="est-v">${esc(L.estAfterInspect)}</span></div>
+        <div class="est-disc">${esc(L.estOtherNote)}</div>
+      </div>`
+    : `<div class="est-box">
+        <div class="est-row"><span>${esc(L.estEquip)}</span><span class="est-v">${esc(fmtRange(est.equipMin, est.equipMax))}</span></div>
+        <div class="est-row"><span>${esc(L.estAcc)}</span><span class="est-v">${esc(fmtRange(est.accMin, est.accMax))}</span></div>
+        <div class="est-row"><span>${esc(L.estWork)}</span><span class="est-v">${isBuy ? esc(L.estBuyOnly) : esc(fmtRange(est.workMin, est.workMax))}</span></div>
+        <div class="est-row tot"><span>${esc(L.estTotal)}</span><span class="est-v">${esc(fmtRange(est.totalMin, est.totalMax))}</span></div>
+        <div class="est-disc">${esc(L.estDisclaimer)}</div>
+      </div>`;
+
+  const kitHtml = est.kitItems.length
+    ? `<div class="kit-box">
+        <div class="kit-hd">${esc(L.kitHeader)}</div>
+        ${est.kitItems.map(it => `<div class="kit-row">
+          <div class="kit-n">${esc(it.name)} <small>${it.qty} ${esc(it.unit)} · ${it.fromCatalog ? esc(L.catHit) : esc(L.approxTag)}</small></div>
+          <div class="kit-p">${esc(fmtRange(it.priceMin * it.qty, it.priceMax * it.qty))}</div>
+        </div>`).join('')}
+      </div>`
+    : '';
+
+  return `
+    <div class="step-emblem" aria-hidden="true">${wizAnimSvg('calc')}</div>
+    <h2>${esc(L.estTitle)}</h2>
+    <p class="hint">${esc(L.estHint)}</p>
+    ${summaryTags ? `<div class="pill-sum">${summaryTags}</div>` : ''}
+    ${costHtml}
+    ${kitHtml}
+    <div class="nav-row">
+      <button type="button" class="btn" id="prevBtn">${esc(L.back)}</button>
+      <button type="button" class="btn p" id="nextBtn">${esc(L.btnSendToMaster)}</button>
+    </div>
+    ${!isOther ? `<div class="nav-row" style="margin-top:9px">
+      <button type="button" class="btn ok" id="goShopBtn" style="flex:1">${esc(L.btnGoShop)}</button>
+    </div>` : ''}
+    ${footLinksHtml()}`;
+}
+
+function contactStepHtml() {
+  const L = I18N[lang];
   const isCustom = state.opSel === '__other';
   const d = state.num7;
-  const dbox = i => `<input class="dbox${d[i] ? ' filled' : ''}" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-di="${i}" value="${esc(d[i] || '')}" aria-label="${i + 1}">`;
+  const dbox = i => `<input class="dbox${d[i] ? ' filled' : ''}" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-di="${i}" value="${esc(d[i] || '')}" aria-label="${esc(L.digitAria(i + 1))}">`;
+  if (!state.inspectTouched) {
+    state.needInspection = doesNeedInspection(state.serviceIntent, state.answers);
+  }
   return `
-    <div class="step-emblem" aria-hidden="true">${stepIconSvg(1)}</div>
-    <h2>${esc(L.step1Title)}</h2>
+    <div class="step-emblem" aria-hidden="true">${wizAnimSvg('contact')}</div>
+    <h2>${esc(L.contactTitle)}</h2>
+    <p class="hint">${esc(L.contactHint)}</p>
     <label class="fld" for="f-name">${esc(L.nameLabel)}</label>
     <input id="f-name" class="g-inp" type="text" autocomplete="name" maxlength="120" placeholder="${esc(L.namePh)}" value="${esc(state.name)}">
     <label class="fld" for="f-op">${esc(L.phoneLabel)}</label>
@@ -491,7 +832,7 @@ function step1Html() {
         <svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#00b5e2"/><rect y="4" width="18" height="4" fill="#ef3340"/><rect y="8" width="18" height="4" fill="#509e2f"/><circle cx="8.7" cy="6" r="1.45" fill="#ffffff"/><circle cx="9.15" cy="6" r="1.15" fill="#ef3340"/><circle cx="10.4" cy="6" r=".48" fill="#ffffff"/></svg>
         <span>+994</span>
       </div>
-      <select id="f-op" class="ph-op-sel" aria-label="Operator kodu">
+      <select id="f-op" class="ph-op-sel" aria-label="${esc(L.opAria)}">
         ${OP_CODES.map(c => `<option value="${c}"${state.opSel === c ? ' selected' : ''}>${OP_NAMES[c]}</option>`).join('')}
         <option value="__other"${isCustom ? ' selected' : ''}>${esc(L.otherOp)}</option>
       </select>
@@ -500,61 +841,65 @@ function step1Html() {
     <div class="digits-row" id="digitsRow">
       ${dbox(0)}${dbox(1)}${dbox(2)}<span class="d-sep" aria-hidden="true"></span>${dbox(3)}${dbox(4)}<span class="d-sep" aria-hidden="true"></span>${dbox(5)}${dbox(6)}
     </div>
+    <label class="fld" for="f-comment">${esc(L.commentLabel)}</label>
+    <textarea id="f-comment" class="g-inp" maxlength="1500" placeholder="${esc(L.commentPh)}">${esc(state.comment)}</textarea>
+    <label class="chk-row">
+      <input id="f-inspect" type="checkbox" ${state.needInspection ? 'checked' : ''}>
+      <span>${esc(L.inspectLabel)}</span>
+    </label>
     <div class="err" id="err">${esc(errMsg)}</div>
-    ${navButtonsHtml()}
+    <div class="nav-row">
+      <button type="button" class="btn" id="prevBtn" ${busy ? 'disabled' : ''}>${esc(L.back)}</button>
+      <button type="button" class="btn p" id="nextBtn" ${busy ? 'disabled' : ''}>${esc(L.submit)}</button>
+    </div>
     ${footLinksHtml()}`;
 }
 
-function multiStepHtml(s, title, list, selected, otherVal, otherPh) {
+function taskDisplayLabel() {
   const L = I18N[lang];
-  const hasOther = selected.includes('other');
-  return `
-    <div class="step-emblem" aria-hidden="true">${stepIconSvg(s)}</div>
-    <h2>${esc(title)}</h2>
-    <p class="hint">${esc(L.multiHint)}</p>
-    <div class="opts">${list.map((o, idx) => {
-      const on = selected.includes(o.id);
-      return `<label class="opt${on ? ' on' : ''}" style="--i:${idx}">
-        <input type="checkbox" data-opt="${o.id}" ${on ? 'checked' : ''}>
-        <span class="opt-chk" aria-hidden="true">✓</span>
-        <span class="opt-t">${esc(o.t)}${o.d ? `<span class="opt-d">${esc(o.d)}</span>` : ''}</span>
-      </label>`;
-    }).join('')}</div>
-    <div class="other-wrap" ${hasOther ? '' : 'hidden'}>
-      <input type="text" class="g-inp" id="otherInp" maxlength="200" placeholder="${esc(otherPh)}" value="${esc(otherVal)}">
-    </div>
-    <div class="err" id="err">${esc(errMsg)}</div>
-    ${navButtonsHtml()}`;
+  const isRu = lang === 'ru';
+  if (state.taskCat === 'other') return state.taskOther.trim() ? `${L.otherTaskTitle}: ${state.taskOther.trim()}` : L.otherTaskTitle;
+  const c = SHOP_CATS.find(x => x.id === state.taskCat);
+  return c ? (isRu ? c.ru : c.az) : state.taskCat;
 }
 
-function singleStepHtml(s, title, list, selected, otherVal, otherPh) {
-  const L = I18N[lang];
-  const hasOther = selected === 'other';
-  return `
-    <div class="step-emblem" aria-hidden="true">${stepIconSvg(s)}</div>
-    <h2>${esc(title)}</h2>
-    <p class="hint">${esc(L.singleHint)}</p>
-    <div class="opts">${list.map((o, idx) => {
-      const on = selected === o.id;
-      return `<label class="opt${on ? ' on' : ''}" style="--i:${idx}">
-        <input type="radio" name="singleOpt" data-opt="${o.id}" ${on ? 'checked' : ''}>
-        <span class="opt-chk rad" aria-hidden="true">✓</span>
-        <span class="opt-t">${esc(o.t)}${o.d ? `<span class="opt-d">${esc(o.d)}</span>` : ''}</span>
-      </label>`;
-    }).join('')}</div>
-    <div class="other-wrap" ${hasOther ? '' : 'hidden'}>
-      <input type="text" class="g-inp" id="otherInp" maxlength="200" placeholder="${esc(otherPh)}" value="${esc(otherVal)}">
-    </div>
-    <div class="err" id="err">${esc(errMsg)}</div>
-    ${navButtonsHtml()}`;
+function objectDisplayLabel() {
+  const isRu = lang === 'ru';
+  if (state.objectType === 'other') return state.objectOther.trim() || (isRu ? 'Другое' : 'Digər');
+  const o = OBJECT_TYPES.find(x => x.id === state.objectType);
+  return o ? (isRu ? o.ru : o.az) : state.objectType;
+}
+
+function intentDisplayLabel() {
+  const isRu = lang === 'ru';
+  const s = SERVICE_INTENTS.find(x => x.id === state.serviceIntent);
+  return s ? (isRu ? s.ru : s.az) : state.serviceIntent;
 }
 
 function doneHtml() {
   const L = I18N[lang];
-  const objs = state.objects.map(id => labelOf(L.objects, id, state.objectsOther)).join(', ');
-  const role = labelOf(L.roles, state.role, state.roleOther);
-  const servs = state.services.map(id => labelOf(L.services, id, state.servicesOther)).join(', ');
-  const cats = state.categories.map(id => labelOf(L.categories, id, state.categoriesOther)).join(', ');
+  const isRu = lang === 'ru';
+  const p = lastSubmitted || {};
+  const reqCode = '#' + String(p.requestId || 'NEW').slice(-6).toUpperCase();
+  const est = p.estimate;
+  const estTxt = (est && est.totalMax > 0) ? fmtRange(est.totalMin, est.totalMax) : L.estAfterInspect;
+  const shopHref = state.taskCat && state.taskCat !== 'other'
+    ? `shop.html?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`
+    : `shop.html?lang=${lang}`;
+
+  const roadmapHtml = `<div class="roadmap">
+    <div class="roadmap-t">${esc(L.roadmapTitle)}</div>
+    <div class="rm-list">
+      ${PROC_STAGES.map((st, idx) => `<div class="rm-step${idx === 0 ? ' active' : ''}">
+        <span class="rm-dot">${idx === 0 ? '✓' : (idx + 1)}</span>
+        <div>
+          <span class="rm-b">${esc(isRu ? st.ru : st.az)}</span>
+          <span class="rm-d">${esc(isRu ? st.descRu : st.descAz)}</span>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+
   return `<div class="reg-card">
     <div class="ok-icon" aria-hidden="true">
       <svg viewBox="0 0 68 68" fill="none">
@@ -565,20 +910,25 @@ function doneHtml() {
       </svg>
     </div>
     <h2>${esc(L.doneTitle)}</h2>
+    <div style="text-align:center"><span class="req-badge">${esc(L.sumReqId)} ${esc(reqCode)}</span></div>
     <p class="hint" style="margin-bottom:0">${esc(L.doneText(state.name.trim()))}</p>
     <div class="sum">
       <div class="sum-row"><span class="sum-k">${esc(L.sumName)}</span><span class="sum-v">${esc(state.name.trim())}</span></div>
       <div class="sum-row"><span class="sum-k">${esc(L.sumPhone)}</span><span class="sum-v">${esc(fullPhone())}</span></div>
-      <div class="sum-row"><span class="sum-k">${esc(L.sumObjects)}</span><span class="sum-v">${esc(objs)}</span></div>
-      <div class="sum-row"><span class="sum-k">${esc(L.sumRole)}</span><span class="sum-v">${esc(role)}</span></div>
-      <div class="sum-row"><span class="sum-k">${esc(L.sumServices)}</span><span class="sum-v">${esc(servs)}</span></div>
-      <div class="sum-row"><span class="sum-k">${esc(L.sumCategories)}</span><span class="sum-v">${esc(cats)}</span></div>
+      <div class="sum-row"><span class="sum-k">${esc(L.sumTask)}</span><span class="sum-v">${esc(taskDisplayLabel())}</span></div>
+      <div class="sum-row"><span class="sum-k">${esc(L.sumObj)}</span><span class="sum-v">${esc(objectDisplayLabel())}</span></div>
+      <div class="sum-row"><span class="sum-k">${esc(L.sumIntent)}</span><span class="sum-v">${esc(intentDisplayLabel())}</span></div>
+      <div class="sum-row"><span class="sum-k">${esc(L.sumEst)}</span><span class="sum-v">${esc(estTxt)}</span></div>
     </div>
-    <div class="nav-row" style="margin-top:18px">
+    ${roadmapHtml}
+    <div class="nav-row" style="margin-top:16px">
+      <a class="btn ok" href="tel:${MASTER_PHONE}" style="flex:1">${esc(L.callMaster)}</a>
+      <a class="btn p" href="${shopHref}">${esc(L.goShop)}</a>
+    </div>
+    <div class="nav-row" style="margin-top:9px">
       <button type="button" class="btn" id="resetBtn">${esc(L.newReq)}</button>
-      <a class="btn p" href="client.html">${esc(L.goCab)}</a>
+      <a class="btn" href="client.html" style="flex:1">${esc(L.goCab)}</a>
     </div>
-    <div class="card-foot"><a href="shop.html">${esc(L.goShop)}</a></div>
   </div>`;
 }
 
@@ -586,6 +936,11 @@ function applyLangUI() {
   const L = I18N[lang];
   document.documentElement.lang = lang;
   document.title = L.pageTitle + ' — Techmaster';
+  $('#hdrLogo').setAttribute('aria-label', L.logoTitle);
+  $('#hdrLogo').title = L.logoTitle;
+  $('#langGrp').setAttribute('aria-label', L.langAria);
+  $('#hdrCall').setAttribute('aria-label', L.callMasterAria);
+  $('#hdrCall').title = L.callMaster;
   $('#btn-ru').classList.toggle('on', lang === 'ru');
   $('#btn-az').classList.toggle('on', lang === 'az');
 }
@@ -596,23 +951,30 @@ function render(animate = true) {
   if (done) {
     $('#app').innerHTML = doneHtml();
     $('#resetBtn').onclick = () => {
-      state.name = ''; state.opSel = '50'; state.opCustom = ''; state.num7 = '';
-      state.objects = []; state.objectsOther = '';
-      state.role = ''; state.roleOther = '';
-      state.services = []; state.servicesOther = '';
-      state.categories = []; state.categoriesOther = '';
-      step = 1; stepDir = 'next'; done = false; errMsg = '';
+      clearAutoTimer();
+      clearClientDraft();
+      state.taskCat = ''; state.taskOther = '';
+      state.objectType = ''; state.objectOther = '';
+      state.serviceIntent = 'turnkey';
+      state.answers = {};
+      state.comment = '';
+      state.needInspection = true;
+      state.inspectTouched = false;
+      step = 1; stepDir = 'next'; done = false; lastSubmitted = null; errMsg = '';
       render(true);
     };
     return;
   }
 
+  const qs = getQuestions();
+  const estStep = 1 + qs.length + 1;
+  const contactStep = 1 + qs.length + 2;
+
   let inner = '';
   if (step === 1) inner = step1Html();
-  else if (step === 2) inner = multiStepHtml(2, L.step2Title, L.objects, state.objects, state.objectsOther, L.step2OtherPh);
-  else if (step === 3) inner = singleStepHtml(3, L.step3Title, L.roles, state.role, state.roleOther, L.step3OtherPh);
-  else if (step === 4) inner = multiStepHtml(4, L.step4Title, L.services, state.services, state.servicesOther, L.step4OtherPh);
-  else if (step === 5) inner = multiStepHtml(5, L.step5Title, L.categories, state.categories, state.categoriesOther, L.step5OtherPh);
+  else if (step >= 2 && step <= 1 + qs.length) inner = questionStepHtml(qs[step - 2]);
+  else if (step === estStep) inner = estimateStepHtml();
+  else inner = contactStepHtml();
 
   const animCls = animate ? (stepDir === 'prev' ? ' in-prev' : ' in-next') : '';
   const ovHtml = busy ? `<div class="reg-ov">
@@ -631,12 +993,105 @@ function render(animate = true) {
     ${ovHtml}
   </section>`;
 
-  wireStep();
+  wireStep(qs, estStep, contactStep);
 }
 
-function wireStep() {
+function clearErr() {
+  if (!errMsg) return;
+  errMsg = '';
+  const el = $('#err');
+  if (el) el.textContent = '';
+}
+
+function setErr(m) {
+  errMsg = m;
+  const el = $('#err');
+  if (el) el.textContent = m;
+}
+
+function shakeDigits() {
+  const r = $('#digitsRow');
+  if (!r) return;
+  r.classList.remove('shake');
+  void r.offsetWidth;
+  r.classList.add('shake');
+}
+
+function wireStep(qs, estStep, contactStep) {
   if (step === 1) {
-    const nm = $('#f-name'), op = $('#f-op'), opc = $('#f-op-c');
+    const taskWrap = $('#taskOtherWrap'), taskInp = $('#taskOtherInp');
+    const objWrap = $('#objOtherWrap'), objInp = $('#objOtherInp');
+
+    document.querySelectorAll('[data-cat]').forEach(btn => btn.onclick = () => {
+      const prevCat = state.taskCat;
+      state.taskCat = btn.dataset.cat;
+      if (prevCat && prevCat !== state.taskCat) state.answers = {};
+      document.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('on', b === btn));
+      taskWrap.hidden = state.taskCat !== 'other';
+      clearErr();
+      render(false);
+      if (state.taskCat === 'other' && $('#taskOtherInp')) $('#taskOtherInp').focus();
+    });
+    if (taskInp) taskInp.oninput = () => { state.taskOther = taskInp.value; clearErr(); };
+
+    document.querySelectorAll('[data-obj]').forEach(btn => btn.onclick = () => {
+      state.objectType = btn.dataset.obj;
+      document.querySelectorAll('[data-obj]').forEach(b => b.classList.toggle('on', b === btn));
+      objWrap.hidden = state.objectType !== 'other';
+      clearErr();
+      if (state.objectType === 'other' && objInp) objInp.focus();
+    });
+    if (objInp) objInp.oninput = () => { state.objectOther = objInp.value; clearErr(); };
+
+    document.querySelectorAll('[data-intent]').forEach(btn => btn.onclick = () => {
+      state.serviceIntent = btn.dataset.intent;
+      document.querySelectorAll('[data-intent]').forEach(b => b.classList.toggle('on', b === btn));
+      clearErr();
+    });
+  } else if (step >= 2 && step <= 1 + qs.length) {
+    const q = qs[step - 2];
+    if (q.type === 'text') {
+      const ti = $('#wizTextInp');
+      if (ti) ti.oninput = () => { state.answers[q.k] = ti.value; clearErr(); };
+    } else {
+      const otherKey = q.otherKey || (q.k + 'Other');
+      document.querySelectorAll('[data-wv]').forEach(btn => btn.onclick = () => {
+        clearAutoTimer();
+        const val = btn.dataset.wv;
+        state.answers[q.k] = val;
+        clearErr();
+        if (val === 'other' || val === '64+') {
+          render(false);
+          if ($('#wizOtherInp')) $('#wizOtherInp').focus();
+        } else {
+          document.querySelectorAll('[data-wv]').forEach(b => b.classList.toggle('on', b === btn));
+          autoTimer = setTimeout(() => { autoTimer = null; goNext(); }, 150);
+        }
+      });
+      if ($('#wizOtherInp')) {
+        const oi = $('#wizOtherInp');
+        oi.oninput = () => { state.answers[otherKey] = oi.value; clearErr(); };
+        oi.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goNext(); } });
+      }
+      if ($('#unsureBtn')) {
+        $('#unsureBtn').onclick = () => {
+          clearAutoTimer();
+          state.answers[q.k] = 'inspect';
+          clearErr();
+          goNext();
+        };
+      }
+    }
+  } else if (step === estStep) {
+    if ($('#goShopBtn')) {
+      $('#goShopBtn').onclick = () => {
+        const est = currentEstimate();
+        saveDraftSnapshot(est);
+        window.location.href = `shop.html?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`;
+      };
+    }
+  } else if (step === contactStep) {
+    const nm = $('#f-name'), op = $('#f-op'), opc = $('#f-op-c'), cm = $('#f-comment'), insp = $('#f-inspect');
     const boxes = [...document.querySelectorAll('.dbox')];
 
     const syncDigits = () => {
@@ -675,6 +1130,9 @@ function wireStep() {
       if (opc.value.length === 2) (boxes.find(b => !b.value) || boxes[0]).focus();
     };
 
+    cm.oninput = () => { state.comment = cm.value; };
+    insp.onchange = () => { state.inspectTouched = true; state.needInspection = insp.checked; };
+
     boxes.forEach((box, idx) => {
       box.addEventListener('focus', () => { setTimeout(() => { try { box.select(); } catch (e) {} }, 0); });
       box.addEventListener('input', () => {
@@ -710,67 +1168,59 @@ function wireStep() {
         if (d.length >= 2) { e.preventDefault(); fillFromRaw(d); }
       });
     });
-  } else {
-    const keyMap = { 2: ['objects', 'objectsOther', true], 3: ['role', 'roleOther', false], 4: ['services', 'servicesOther', true], 5: ['categories', 'categoriesOther', true] };
-    const [field, otherField, isMulti] = keyMap[step];
-    const otherWrap = $('.other-wrap');
-    const otherInp = $('#otherInp');
-    document.querySelectorAll('[data-opt]').forEach(inp => {
-      inp.onchange = () => {
-        const id = inp.dataset.opt;
-        if (isMulti) {
-          if (inp.checked) { if (!state[field].includes(id)) state[field].push(id); }
-          else state[field] = state[field].filter(x => x !== id);
-          inp.closest('.opt').classList.toggle('on', inp.checked);
-          const showO = state[field].includes('other');
-          otherWrap.hidden = !showO;
-          if (showO && id === 'other') otherInp.focus();
-        } else {
-          state[field] = id;
-          document.querySelectorAll('.opt').forEach(el => el.classList.remove('on'));
-          inp.closest('.opt').classList.add('on');
-          const showO = id === 'other';
-          otherWrap.hidden = !showO;
-          if (showO) otherInp.focus();
-        }
-        clearErr();
-      };
-    });
-    if (otherInp) {
-      otherInp.oninput = () => { state[otherField] = otherInp.value; clearErr(); };
-      otherInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goNext(); } });
-    }
   }
 
   const prev = $('#prevBtn');
-  if (prev) prev.onclick = () => { errMsg = ''; stepDir = 'prev'; step--; render(true); window.scrollTo(0, 0); };
-  $('#nextBtn').onclick = goNext;
-}
-
-function clearErr() {
-  if (!errMsg) return;
-  errMsg = '';
-  const el = $('#err');
-  if (el) el.textContent = '';
-}
-
-function setErr(m) {
-  errMsg = m;
-  const el = $('#err');
-  if (el) el.textContent = m;
-}
-
-function shakeDigits() {
-  const r = $('#digitsRow');
-  if (!r) return;
-  r.classList.remove('shake');
-  void r.offsetWidth;
-  r.classList.add('shake');
+  if (prev) prev.onclick = () => {
+    clearAutoTimer();
+    errMsg = '';
+    stepDir = 'prev';
+    step = Math.max(1, step - 1);
+    render(true);
+    window.scrollTo(0, 0);
+  };
+  if ($('#nextBtn')) $('#nextBtn').onclick = () => { clearAutoTimer(); goNext(); };
 }
 
 function validateStep() {
   const L = I18N[lang];
+  const qs = getQuestions();
+  const estStep = 1 + qs.length + 1;
+  const contactStep = 1 + qs.length + 2;
+
   if (step === 1) {
+    if (!state.taskCat) { setErr(L.errTask); return false; }
+    if (state.taskCat === 'other' && !state.taskOther.trim()) { setErr(L.errOther); if ($('#taskOtherInp')) $('#taskOtherInp').focus(); return false; }
+    if (!state.objectType) { setErr(L.errObj); return false; }
+    if (state.objectType === 'other' && !state.objectOther.trim()) { setErr(L.errOther); if ($('#objOtherInp')) $('#objOtherInp').focus(); return false; }
+    if (!state.serviceIntent) { setErr(L.errIntent); return false; }
+    state.answers.obj = mapObjectTypeToWizObj(state.taskCat, state.objectType);
+    state.answers.objOther = state.objectType === 'other' ? state.objectOther.trim() : '';
+    return true;
+  }
+
+  if (step >= 2 && step <= 1 + qs.length) {
+    const q = qs[step - 2];
+    const loc = q[lang] || q.az;
+    if (q.type === 'text') {
+      if ((state.answers[q.k] || '').trim().length < 2) { setErr(L.errOther); if ($('#wizTextInp')) $('#wizTextInp').focus(); return false; }
+      return true;
+    }
+    const v = state.answers[q.k] || '';
+    if (!v) { setErr(L.errOpt); return false; }
+    const otherKey = q.otherKey || (q.k + 'Other');
+    if (v === '64+' && q.isNumOther) {
+      const n = Math.round(Number(state.answers[otherKey]));
+      if (!Number.isFinite(n) || n < 65) { setErr(L.errCams); if ($('#wizOtherInp')) $('#wizOtherInp').focus(); return false; }
+    } else if (v === 'other' && loc.ph) {
+      if (!(state.answers[otherKey] || '').trim()) { setErr(L.errOther); if ($('#wizOtherInp')) $('#wizOtherInp').focus(); return false; }
+    }
+    return true;
+  }
+
+  if (step === estStep) return true;
+
+  if (step === contactStep) {
     if (state.name.trim().length < 2) { setErr(L.errName); $('#f-name').focus(); return false; }
     if (getOp().length !== 2) { setErr(L.errOp); (state.opSel === '__other' ? $('#f-op-c') : $('#f-op')).focus(); return false; }
     if (state.num7.length !== 7) {
@@ -782,59 +1232,118 @@ function validateStep() {
     }
     return true;
   }
-  if (step === 2) {
-    if (!state.objects.length) { setErr(L.errPickOne); return false; }
-    if (state.objects.includes('other') && !state.objectsOther.trim()) { setErr(L.errOther); $('#otherInp').focus(); return false; }
-    return true;
-  }
-  if (step === 3) {
-    if (!state.role) { setErr(L.errPickRole); return false; }
-    if (state.role === 'other' && !state.roleOther.trim()) { setErr(L.errOther); $('#otherInp').focus(); return false; }
-    return true;
-  }
-  if (step === 4) {
-    if (!state.services.length) { setErr(L.errPickOne); return false; }
-    if (state.services.includes('other') && !state.servicesOther.trim()) { setErr(L.errOther); $('#otherInp').focus(); return false; }
-    return true;
-  }
-  if (step === 5) {
-    if (!state.categories.length) { setErr(L.errPickOne); return false; }
-    if (state.categories.includes('other') && !state.categoriesOther.trim()) { setErr(L.errOther); $('#otherInp').focus(); return false; }
-    return true;
-  }
   return true;
+}
+
+function mapLegacyCategory(taskCat) {
+  if (taskCat === 'cctv' || taskCat === 'alarm' || taskCat === 'barriers') return ['security'];
+  if (taskCat === 'network') return ['network'];
+  if (taskCat === 'smarthome') return ['smarthome'];
+  if (taskCat === 'monitors' || taskCat === 'audio' || taskCat === 'intercom') return ['av'];
+  return ['other'];
+}
+
+function mapLegacyServices(intent, needInsp) {
+  const arr = [];
+  if (intent === 'turnkey') arr.push('buy', 'install', 'setup');
+  else if (intent === 'buy') arr.push('buy');
+  else arr.push('inspect');
+  if (needInsp && !arr.includes('inspect')) arr.push('inspect');
+  return arr;
 }
 
 async function goNext() {
   if (busy) return;
   if (!validateStep()) return;
   errMsg = '';
-  if (step < TOTAL) {
+  const total = totalSteps();
+  if (step < total) {
     stepDir = 'next';
     step++;
+    if (step === total - 1) saveDraftSnapshot(currentEstimate());
     render(true);
     window.scrollTo(0, 0);
     return;
   }
+
   busy = true;
   render(false);
+  const est = currentEstimate();
+  const reqId = uid();
+  const needInsp = Boolean(state.needInspection);
+  const legCats = mapLegacyCategory(state.taskCat);
+  const catMeta = SHOP_CATS.find(c => c.id === state.taskCat);
+  const catText = state.taskCat === 'other'
+    ? state.taskOther.trim()
+    : (catMeta ? (lang === 'ru' ? catMeta.ru : catMeta.az) : state.taskCat);
+
   const payload = {
+    // Backward-compatible fields for existing index.html
     name: state.name.trim(),
     phone: fullPhone(),
     lang,
-    objects: [...state.objects],
-    objectsOther: state.objects.includes('other') ? state.objectsOther.trim() : '',
-    role: state.role,
-    roleOther: state.role === 'other' ? state.roleOther.trim() : '',
-    services: [...state.services],
-    servicesOther: state.services.includes('other') ? state.servicesOther.trim() : '',
-    categories: [...state.categories],
-    categoriesOther: state.categories.includes('other') ? state.categoriesOther.trim() : '',
+    objects: [state.objectType || 'other'],
+    objectsOther: state.objectType === 'other' ? state.objectOther.trim() : '',
+    role: 'owner',
+    roleOther: '',
+    services: mapLegacyServices(state.serviceIntent, needInsp),
+    servicesOther: '',
+    categories: legCats,
+    categoriesOther: legCats.includes('other') ? catText : '',
+    // New M1 Interface Contract fields
+    requestId: reqId,
+    taskCat: state.taskCat,
+    taskOther: state.taskCat === 'other' ? state.taskOther.trim() : '',
+    objectType: state.objectType,
+    serviceIntent: state.serviceIntent,
+    needInspection: needInsp,
+    quiz: {
+      cat: state.taskCat,
+      summaryLines: est.summaryLines,
+      answers: { ...state.answers }
+    },
+    estimate: {
+      equipMin: est.equipMin,
+      equipMax: est.equipMax,
+      accMin: est.accMin,
+      accMax: est.accMax,
+      workMin: est.workMin,
+      workMax: est.workMax,
+      totalMin: est.totalMin,
+      totalMax: est.totalMax,
+      currency: 'AZN',
+      isIndicative: true
+    },
+    items: est.kitItems.map(it => ({
+      id: it.id,
+      name: it.name,
+      qty: it.qty,
+      price: Number(it.price) || 0,
+      unit: it.unit
+    })),
+    comment: state.comment.trim(),
     status: 'new',
     created: Date.now()
   };
+
   try {
-    await setDoc(doc(db, 'requests', uid()), payload);
+    await setDoc(doc(db, 'requests', reqId), payload);
+    saveClientDraft({
+      name: payload.name,
+      phone: payload.phone,
+      lang,
+      requestId: reqId,
+      taskCat: state.taskCat,
+      taskOther: payload.taskOther,
+      objectType: state.objectType,
+      objectOther: payload.objectsOther,
+      serviceIntent: state.serviceIntent,
+      answers: { ...state.answers },
+      estimate: payload.estimate,
+      kitItems: est.kitItems,
+      comment: payload.comment
+    });
+    lastSubmitted = payload;
     done = true;
   } catch (e) {
     errMsg = I18N[lang].errSend;
@@ -847,13 +1356,25 @@ async function goNext() {
 
 document.querySelectorAll('[data-lang]').forEach(btn => {
   btn.onclick = () => {
-    lang = btn.dataset.lang;
+    clearAutoTimer();
+    lang = setLang(btn.dataset.lang);
     errMsg = '';
     render(false);
   };
 });
 
 render(true);
+
+(async () => {
+  try {
+    const snap = await getDoc(doc(db, 'pub', 'catalog'));
+    if (snap.exists() && Array.isArray(snap.data().items)) {
+      catalogItems = snap.data().items;
+      const qs = getQuestions();
+      if (!done && step === 1 + qs.length + 1) render(false);
+    }
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
