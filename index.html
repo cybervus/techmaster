@@ -1880,7 +1880,8 @@ function shopHtml() {
   }
 
   if (prodErr) return h + '<div class="empty">Нет доступа к каталогу. Обновите правила Firestore (раздел <code>products</code>) и обновите страницу.</div>';
-  const catBar = `<div class="bar"><span>Товаров в каталоге: <b>${products.length}</b></span><div style="display:flex;gap:6px"><button class="btn" data-act="impcat">Импорт JSON</button><button class="btn" data-act="synccat">Опубликовать</button></div></div>`;
+  const withImg = products.filter(p => /^https?:\/\//i.test(p.img || '')).length;
+  const catBar = `<div class="bar"><span>Товаров в каталоге: <b>${products.length}</b> · С фото: <b>${withImg}</b></span><div style="display:flex;gap:6px"><button class="btn" data-act="impcat">Импорт JSON</button><button class="btn" data-act="synccat">Опубликовать</button></div></div>`;
   if (!products.length) {
     return h + catBar + `<div class="empty">В каталоге пока нет товаров.<div class="row" style="justify-content:center;margin-top:14px"><button class="btn p" data-act="impcat">Импорт каталога JSON</button><button class="btn" data-act="newprod">Добавить вручную</button><button class="btn" data-act="seedprod">6 примеров</button></div></div>`;
   }
@@ -1890,7 +1891,10 @@ function shopHtml() {
     const pr = fmtAzn(p.price) || 'По запросу';
     const tags = (p.inStock !== false ? '<span class="tag ok">В наличии</span>' : '<span class="tag warn">Под заказ</span>')
       + (p.active === false ? '<span class="tag info">Скрыт</span>' : '');
-    return `<div class="cl"><div class="main">
+    const thumb = /^https?:\/\//i.test(p.img || '')
+      ? `<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:4px;flex-shrink:0" onerror="this.style.display='none'">`
+      : '';
+    return `<div class="cl"><div class="main" style="display:flex;gap:12px;align-items:flex-start">${thumb}<div style="min-width:0;flex:1">
       <div class="ttl">${esc(p.name)}${tags}</div>
       <div class="meta">${esc([catLbl, p.sku, pr + (p.price > 0 && p.unit ? ' / ' + p.unit : '')].filter(Boolean).join(' · '))}</div>
       ${p.desc ? `<div class="meta">${esc(p.desc)}</div>` : ''}
@@ -1898,7 +1902,7 @@ function shopHtml() {
         <button class="btn" data-act="editprod" data-id="${p.id}">Изменить</button>
         <button class="btn d" data-act="delprod" data-id="${p.id}">Удалить</button>
       </div>
-    </div></div>`;
+    </div></div></div>`;
   }).join('');
 }
 
