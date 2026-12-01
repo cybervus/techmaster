@@ -312,6 +312,40 @@ textarea{min-height:84px;resize:vertical}
   body:has(#nav:not([hidden])) main#app{max-width:2360px}
   main#app{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 }
+/* Object workspace tabs, item thumbnails & visual catalog picker */
+.otab{flex-direction:column;align-items:flex-start;gap:2px}
+.otab-top{display:flex;align-items:center;gap:6px;width:100%}
+.otab-sub{font-size:11px;font-weight:500;color:var(--mut)}
+.otab.on .otab-sub{color:rgba(255,255,255,.85)}
+.cw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--line);padding:4px;border-radius:12px}
+.cw-tab{border:0;background:transparent;border-radius:9px;padding:9px 8px;font:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .12s,color .12s}
+.cw-tab:hover{color:var(--ink)}
+.cw-tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cw-tab .cw-pill{margin:0}
+.cw-wfilters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cw-wf{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
+.cw-wf.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.it-cell{display:flex;align-items:center;gap:10px;min-width:0}
+.it-thumb{width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px;flex-shrink:0}
+.cpick-bar{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.cpick-cats{display:flex;flex-wrap:wrap;gap:5px}
+.cpick-cat{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
+.cpick-cat.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cpick-list{max-height:54vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.cpick-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.cpick-img{width:46px;height:46px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px;flex-shrink:0}
+.cpick-info{flex:1;min-width:0}
+.cpick-name{font-size:13px;font-weight:600;line-height:1.3}
+.cpick-meta{font-size:11.5px;color:var(--mut);margin-top:2px}
+.cpick-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.cpick-ctrl input,.cpick-ctrl select{font:inherit;font-size:12.5px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.cpick-ctrl input[name="qty"]{width:54px}
+.cpick-ctrl input[name="price"]{width:76px}
+@media (max-width:640px){
+  .cw-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cpick-row{flex-direction:column;align-items:stretch}
+  .cpick-ctrl{justify-content:flex-start}
+}
 </style>
 <!-- Google Tag Manager -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KHBN7KGQ"></script>
@@ -388,7 +422,7 @@ const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 let clients = [], tasks = [], requests = [], products = [], orders = [], chats = [], staff = [];
 let reqErr = false, prodErr = false, ordErr = false, chatErr = false, staffErr = false;
 let view = 'tasks', filter = 'today', shopTab = 'orders', msgFilter = 'all', clientFilter = '', staffFilter = '';
-let activeClientId = '', activeObjId = '', clientQuery = '', taskQuery = '';
+let activeClientId = '', activeObjId = '', objTab = 'items', workFilter = 'all', clientQuery = '', taskQuery = '';
 let user = null, authReady = false, ready = 0, armed = null, unsubs = [], catTimer = null, staffTimer = null, openChatId = null, openChatMeta = null;
 const staffKeyCache = new Map();
 let staffSalt = null, staffRunning = false, staffDirty = false, staffChecked = false;
@@ -425,6 +459,8 @@ function normObjItem(x) {
   return {
     id: String(x && x.id || uid()),
     name: String(x && x.name || '').trim(),
+    sku: String(x && x.sku || '').trim(),
+    img: String(x && x.img || '').trim(),
     qty: Math.max(1, Number(x && x.qty) || 1),
     price: Number(x && x.price) > 0 ? Math.round(Number(x.price) * 100) / 100 : 0,
     status: ITEM_ST[x && x.status] ? x.status : 'pending',
@@ -1508,7 +1544,7 @@ function clientWorkspaceHtml(c) {
   const doneW = s.objTasks.length ? (s.doneCnt / s.objTasks.length) * 100 : (s.pct || 0);
   const progW = s.objTasks.length ? (s.progCnt / s.objTasks.length) * 100 : 0;
 
-  // Goods rows with inline status switcher
+  // Goods rows with photo thumbnail + inline status switcher
   const itemsTbl = s.allItems.length
     ? `<table class="ptbl">
         <thead><tr><th>Товар</th><th class="r">Кол-во / Сумма</th><th class="r">Статус</th><th></th></tr></thead>
@@ -1517,7 +1553,10 @@ function clientWorkspaceHtml(c) {
           const p = Number(x.price) > 0 ? Number(x.price) : 0;
           const lineSum = Math.round(q * p * 100) / 100;
           const stOpts = Object.entries(ITEM_ST).map(([k, l]) => `<option value="${k}"${x.status === k ? ' selected' : ''}>${esc(l)}</option>`).join('');
-          const subNote = [x.source === 'task' ? 'Задача: ' + x.taskTitle : '', x.eta ? 'получение ' + shortDate(x.eta) : ''].filter(Boolean).join(' · ');
+          const matchedProd = products.find(pr => (x.sku && pr.sku === x.sku) || pr.name === x.name);
+          const imgUrl = /^https?:\/\//i.test(x.img || '') ? x.img : (matchedProd && /^https?:\/\//i.test(matchedProd.img || '') ? matchedProd.img : '');
+          const thumbHtml = imgUrl ? `<img class="it-thumb" src="${esc(imgUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : '';
+          const subNote = [x.sku || '', x.source === 'task' ? 'Задача: ' + x.taskTitle : '', x.eta ? 'получение ' + shortDate(x.eta) : ''].filter(Boolean).join(' · ');
           const selAttrs = x.source === 'obj'
             ? `data-ch="objitemst" data-cid="${c.id}" data-oid="${esc(obj.id)}" data-iid="${esc(x.id)}"`
             : `data-ch="taskitemst" data-tid="${esc(x.taskId)}" data-iidx="${x.itemIdx}"`;
@@ -1525,7 +1564,7 @@ function clientWorkspaceHtml(c) {
             ? `<button type="button" class="btn d" data-act="delobjitem" data-id="${c.id}" data-oid="${esc(obj.id)}" data-iid="${esc(x.id)}" style="padding:3px 8px;font-size:12px" aria-label="Удалить">×</button>`
             : `<button type="button" class="btn" data-act="edittask" data-id="${esc(x.taskId)}" style="padding:3px 7px;font-size:11.5px" title="Открыть задачу">✎</button>`;
           return `<tr>
-            <td><b>${esc(x.name)}</b>${subNote ? `<span class="pnote">${esc(subNote)}</span>` : ''}</td>
+            <td><div class="it-cell">${thumbHtml}<div style="min-width:0"><b>${esc(x.name)}</b>${subNote ? `<span class="pnote">${esc(subNote)}</span>` : ''}</div></div></td>
             <td class="r">${p > 0 ? `${q} × ${esc(fmtAzn0(p))}<span class="pnote"><b>${esc(fmtAzn0(lineSum))}</b></span>` : `× ${q}`}</td>
             <td class="r"><select class="inline-sel st-${esc(x.status || 'pending')}" ${selAttrs}>${stOpts}</select></td>
             <td class="r">${delBtn}</td>
@@ -1533,18 +1572,29 @@ function clientWorkspaceHtml(c) {
         }).join('')}</tbody>
         <tfoot><tr><td colspan="2">Итого по товарам</td><td class="r" colspan="2">${esc(fmtAzn0(s.itemsSum))}</td></tr></tfoot>
       </table>`
-    : '<div class="meta" style="text-align:center;padding:12px 0">Товары на этот объект пока не добавлены.</div>';
+    : '<div class="meta" style="text-align:center;padding:16px 0">Товары на этот объект пока не добавлены. Нажмите «+ Выбрать из каталога».</div>';
 
-  // Tasks list with 1-click checkbox + inline status dropdown + price
-  const orderedTasks = [...s.objTasks].sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || ((a.date || '9999') + (a.time || '')).localeCompare((b.date || '9999') + (b.time || '')));
-  const tasksListHtml = orderedTasks.length
-    ? orderedTasks.map(t => {
+  // Works / tasks with status filter counts (todo = Запланировано, in_progress = В работе, done = Выполнено)
+  const wTodoCnt = s.objTasks.filter(t => !t.done && t.status !== 'in_progress').length;
+  const wProgCnt = s.objTasks.filter(t => !t.done && t.status === 'in_progress').length;
+  const wDoneCnt = s.objTasks.filter(t => t.done).length;
+  const filteredTasks = [...s.objTasks]
+    .filter(t => {
+      if (workFilter === 'todo') return !t.done && t.status !== 'in_progress';
+      if (workFilter === 'in_progress') return !t.done && t.status === 'in_progress';
+      if (workFilter === 'done') return !!t.done;
+      return true;
+    })
+    .sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || ((a.date || '9999') + (a.time || '')).localeCompare((b.date || '9999') + (b.time || '')));
+  const tasksListHtml = filteredTasks.length
+    ? filteredTasks.map(t => {
         const curSt = t.done ? 'done' : (t.status === 'in_progress' ? 'in_progress' : 'todo');
         const asg = t.assigneeId ? sname(t.assigneeId) : '';
         const metaStr = [
           t.date ? shortDate(t.date) + (t.time ? ', ' + t.time : '') : '',
-          t.work,
+          t.work && t.work !== t.title ? t.work : '',
           asg ? 'Исп.: ' + asg : '',
+          t.desc ? t.desc : '',
           t.pub === false ? 'Скрыто от клиента' : ''
         ].filter(Boolean).join(' · ');
         const pr = Number(t.clientPrice) > 0 ? fmtAzn0(t.clientPrice) : '—';
@@ -1556,16 +1606,16 @@ function clientWorkspaceHtml(c) {
           </div>
           <div class="cw-tacts">
             <span class="cw-price">${esc(pr)}</span>
-            <select class="inline-sel ts-${curSt}" data-ch="taskst" data-tid="${t.id}" aria-label="Статус задачи">
-              <option value="todo"${curSt === 'todo' ? ' selected' : ''}>В плане</option>
+            <select class="inline-sel ts-${curSt}" data-ch="taskst" data-tid="${t.id}" aria-label="Статус работы">
+              <option value="todo"${curSt === 'todo' ? ' selected' : ''}>Запланировано</option>
               <option value="in_progress"${curSt === 'in_progress' ? ' selected' : ''}>В работе</option>
-              <option value="done"${curSt === 'done' ? ' selected' : ''}>Готово</option>
+              <option value="done"${curSt === 'done' ? ' selected' : ''}>Выполнено</option>
             </select>
             <button type="button" class="btn" data-act="edittask" data-id="${t.id}" style="padding:5px 9px;font-size:12.5px">Изменить</button>
           </div>
         </div>`;
       }).join('')
-    : '<div class="meta" style="text-align:center;padding:12px 0">Задач по этому объекту пока нет.</div>';
+    : `<div class="meta" style="text-align:center;padding:16px 0">${s.objTasks.length ? 'Нет работ с выбранным статусом.' : 'Работы по этому объекту пока не добавлены.'}</div>`;
 
   // Payments table for this object
   const paysTbl = s.pays.length
@@ -1632,8 +1682,8 @@ function clientWorkspaceHtml(c) {
       ${objs.map(o => {
         const os = objSummary(c, o);
         return `<button type="button" class="otab${o.id === obj.id ? ' on' : ''}" data-act="selobj" data-oid="${esc(o.id)}">
-          <span>${esc(o.name)}</span>
-          <span class="cw-pill">${os.pct}%</span>
+          <span class="otab-top"><span>${esc(o.name)}</span><span class="cw-pill">${os.pct}%</span></span>
+          <span class="otab-sub">📦 ${os.allItems.length} тов. · 🔧 ${os.doneCnt}/${os.objTasks.length} раб.</span>
         </button>`;
       }).join('')}
       <button type="button" class="otab add" data-act="addobj" data-id="${c.id}">+ Добавить объект</button>
@@ -1642,9 +1692,8 @@ function clientWorkspaceHtml(c) {
     <div class="cw-card">
       <div class="cw-card-hd">
         <div>
-          <h3>${esc(obj.name)}<span class="cw-pill">${s.pct}% · ${s.doneCnt}/${s.objTasks.length}</span></h3>
+          <h3>${esc(obj.name)}<span class="cw-pill">${s.pct}% · ${s.doneCnt}/${s.objTasks.length} раб.</span></h3>
           ${obj.address ? `<div class="links meta"><a href="https://maps.apple.com/?q=${encodeURIComponent(obj.address)}" target="_blank" rel="noopener">${esc(obj.address)}</a></div>` : ''}
-          ${obj.msg ? `<div class="meta">💬 Для клиента: ${esc(obj.msg)}</div>` : ''}
         </div>
         <button type="button" class="btn" data-act="editobj" data-id="${c.id}" data-oid="${esc(obj.id)}">Настройки объекта</button>
       </div>
@@ -1652,29 +1701,24 @@ function clientWorkspaceHtml(c) {
         <div class="pbar-ok" style="width:${doneW.toFixed(1)}%"></div>
         <div class="pbar-pr" style="width:${progW.toFixed(1)}%"></div>
       </div>
-      <div class="proc-bar" role="group" aria-label="Этап процедуры">${(() => {
-        const curSt = effObjStage(obj, s);
-        const curIdx = Math.max(0, PROC_STAGES.findIndex(x => x.id === curSt));
-        return PROC_STAGES.map((st, idx) => {
-          const cls = idx < curIdx ? 'done' : (idx === curIdx ? 'cur' : '');
-          const mark = idx < curIdx ? '✓' : (idx + 1);
-          return `<button type="button" class="pbtn ${cls}" data-act="setobjstage" data-id="${c.id}" data-oid="${esc(obj.id)}" data-st="${esc(st.id)}" title="${esc(st.descRu)}"><span>${mark}</span><span>${esc(st.ru)}</span></button>`;
-        }).join('');
-      })()}</div>
     </div>
 
-    <div class="cw-grid">
-      <div class="cw-card span2">
-        <div class="cw-card-hd">
-          <h3>Товары объекта<span class="cw-pill">${s.allItems.length}</span></h3>
-        </div>
-        ${itemsTbl}
+    <div class="cw-tabs" role="tablist" aria-label="Разделы объекта">
+      <button type="button" class="cw-tab${objTab === 'items' ? ' on' : ''}" data-act="objtab" data-otab="items">📦 Товары <span class="cw-pill">${s.allItems.length}</span></button>
+      <button type="button" class="cw-tab${objTab === 'works' ? ' on' : ''}" data-act="objtab" data-otab="works">🔧 Работы <span class="cw-pill">${s.doneCnt}/${s.objTasks.length}</span></button>
+      <button type="button" class="cw-tab${objTab === 'finance' ? ' on' : ''}" data-act="objtab" data-otab="finance">💰 Финансы <span class="cw-pill">${s.bal === 0 ? '0 ₼' : esc(fmtAzn0(Math.abs(s.bal)))}</span></button>
+      <button type="button" class="cw-tab${objTab === 'overview' ? ' on' : ''}" data-act="objtab" data-otab="overview">📋 Этапы</button>
+    </div>
+
+    ${objTab === 'items' ? `<div class="cw-card">
+      <div class="cw-card-hd">
+        <h3>Товары объекта<span class="cw-pill">${s.allItems.length}</span></h3>
+        <button type="button" class="btn p" data-act="pickcat" data-id="${c.id}" data-oid="${esc(obj.id)}">+ Выбрать из каталога</button>
+      </div>
+      ${itemsTbl}
+      <details style="margin-top:12px">
+        <summary class="meta" style="cursor:pointer;font-weight:600">+ Добавить свой товар вручную (не из каталога)</summary>
         <form class="qform" data-qform="additem" data-cid="${c.id}" data-oid="${esc(obj.id)}">
-          <div class="qform-t">Добавить товар на «${esc(obj.name)}»</div>
-          ${prodOpts ? `<div class="it-add" style="margin:0 0 8px">
-            <select id="cwCatSel"><option value="">Выбрать из каталога магазина…</option>${prodOpts}</select>
-            <button type="button" class="btn" data-act="cwfillcat">Подставить</button>
-          </div>` : ''}
           <div class="qgrid">
             <input class="full" type="text" name="name" required placeholder="Название товара / модели">
             <input type="number" name="qty" min="1" step="1" value="1" placeholder="Кол-во">
@@ -1684,61 +1728,92 @@ function clientWorkspaceHtml(c) {
           </div>
           <div class="row"><button type="submit" class="btn p">+ Добавить товар</button></div>
         </form>
+      </details>
+    </div>` : ''}
+
+    ${objTab === 'works' ? `<div class="cw-card">
+      <div class="cw-card-hd">
+        <h3>Работы и услуги объекта<span class="cw-pill">${s.doneCnt}/${s.objTasks.length}</span></h3>
+        <button type="button" class="btn" data-act="newobjtask" data-id="${c.id}" data-oid="${esc(obj.id)}">Полная форма задачи</button>
       </div>
-
-      <div class="cw-card span2">
-        <div class="cw-card-hd">
-          <h3>Задачи объекта<span class="cw-pill">${s.objTasks.length}</span></h3>
-          <button type="button" class="btn p" data-act="newobjtask" data-id="${c.id}" data-oid="${esc(obj.id)}">+ Новая задача</button>
-        </div>
-        ${tasksListHtml}
-        <div class="cw-tot"><span>Итого по задачам</span><b>${esc(fmtAzn0(s.tasksSum))}</b></div>
+      <div class="cw-wfilters" role="group" aria-label="Фильтр работ">
+        <button type="button" class="cw-wf${workFilter === 'all' ? ' on' : ''}" data-act="workflt" data-wf="all">Все (${s.objTasks.length})</button>
+        <button type="button" class="cw-wf${workFilter === 'todo' ? ' on' : ''}" data-act="workflt" data-wf="todo">Запланировано (${wTodoCnt})</button>
+        <button type="button" class="cw-wf${workFilter === 'in_progress' ? ' on' : ''}" data-act="workflt" data-wf="in_progress">В работе (${wProgCnt})</button>
+        <button type="button" class="cw-wf${workFilter === 'done' ? ' on' : ''}" data-act="workflt" data-wf="done">Выполнено (${wDoneCnt})</button>
       </div>
-
-      <div class="cw-card span2">
-        <div class="cw-card-hd">
-          <h3>Финансы и оплаты по объекту</h3>
-          <button type="button" class="btn" data-act="editobj" data-id="${c.id}" data-oid="${esc(obj.id)}">Изменить бюджет</button>
+      ${tasksListHtml}
+      <div class="cw-tot"><span>Итого по работам</span><b>${esc(fmtAzn0(s.tasksSum))}</b></div>
+      <form class="qform" data-qform="addwork" data-cid="${c.id}" data-oid="${esc(obj.id)}">
+        <div class="qform-t">Добавить работу / услугу (автоматически появится в «Задачи»)</div>
+        <div class="qgrid">
+          <select class="full" name="workSel" data-ch="worksel">${CLIENT_SERVICES.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('')}<option value="__other">Свой вариант работы…</option></select>
+          <input class="full" type="text" name="workOther" placeholder="Название работы" hidden>
+          <select name="status">
+            <option value="todo">Запланировано</option>
+            <option value="in_progress">В работе</option>
+            <option value="done">Выполнено</option>
+          </select>
+          <input type="number" name="price" min="0" step="0.5" placeholder="Стоимость работы, ₼">
+          <input type="date" name="date" value="${today()}" title="Дата работы">
+          <select name="assigneeId"><option value="">Исполнитель (не назначен)</option>${staff.filter(x => x.active !== false).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>
+          <input class="full" type="text" name="desc" maxlength="200" placeholder="Комментарий / детали (необязательно)">
         </div>
-        <div>
-          <div class="irow"><span>Бюджет объекта (${s.manualBudget > 0 ? 'утверждён вручную' : 'авто: товары + задачи'})</span><b>${esc(fmtAzn0(s.objBudget))}</b></div>
-          <div class="irow"><span>Товары (${s.allItems.length}) · Задачи (${s.objTasks.length})${s.svcTotal > 0 ? ' · Доп. услуги' : ''}</span><b>${esc(fmtAzn0(s.itemsSum))} · ${esc(fmtAzn0(s.tasksSum))}${s.svcTotal > 0 ? ' · ' + esc(fmtAzn0(s.svcTotal)) : ''}</b></div>
-          <div class="irow"><span>Получено от клиента</span><b style="color:var(--ok)">${esc(fmtAzn0(s.paidTotal))}</b></div>
-        </div>
-        <div class="fin-bal${objBalCls}"><span>${esc(objBalLbl)}</span><span>${s.bal === 0 ? '0 ₼' : esc(fmtAzn0(Math.abs(s.bal)))}</span></div>
+        <div class="row"><button type="submit" class="btn p">+ Добавить работу</button></div>
+      </form>
+      ${svcsTbl}
+    </div>` : ''}
 
-        <form class="qform" data-qform="addpay" data-cid="${c.id}" data-oid="${esc(obj.id)}">
-          <div class="qform-t">Записать получение денег от клиента</div>
-          <div class="qgrid">
-            <input type="number" name="amount" min="0.5" step="0.5" required placeholder="Сумма, ₼ (напр. 300)">
-            <input type="date" name="date" value="${today()}" title="Дата получения">
-            <select class="full" name="type">${payTypeOpts}</select>
-            <input class="full" type="text" name="note" maxlength="160" placeholder="За что / способ оплаты (напр., Наличными за камеры и монтаж)">
-          </div>
-          <div class="row"><button type="submit" class="btn p">+ Записать оплату</button></div>
-        </form>
-
-        <div class="sec">
-          <div class="sec-t">История оплат по объекту (видна клиенту)</div>
-          ${paysTbl}
-        </div>
-
-        ${svcsTbl}
-        <details style="margin-top:12px">
-          <summary class="meta" style="cursor:pointer;font-weight:600">+ Добавить доп. услугу в смету объекта</summary>
-          <form class="qform" data-qform="addsvc" data-cid="${c.id}" data-oid="${esc(obj.id)}">
-            <div class="qgrid">
-              <select class="full" name="svcSel" data-ch="svcsel">${svcOpts}</select>
-              <input class="full" type="text" name="svcOther" placeholder="Название услуги" hidden>
-              <input type="number" name="price" min="0" step="0.5" required placeholder="Цена за ед., ₼">
-              <input type="number" name="qty" min="1" step="1" value="1" placeholder="Кол-во">
-              <input class="full" type="text" name="note" maxlength="160" placeholder="Комментарий (необязательно)">
-            </div>
-            <div class="row"><button type="submit" class="btn p">+ Добавить услугу</button></div>
-          </form>
-        </details>
+    ${objTab === 'finance' ? `<div class="cw-card">
+      <div class="cw-card-hd">
+        <h3>Финансы и оплаты по объекту</h3>
+        <button type="button" class="btn" data-act="editobj" data-id="${c.id}" data-oid="${esc(obj.id)}">Изменить бюджет</button>
       </div>
-    </div>
+      <div>
+        <div class="irow"><span>Бюджет объекта (${s.manualBudget > 0 ? 'утверждён вручную' : 'авто: товары + работы'})</span><b>${esc(fmtAzn0(s.objBudget))}</b></div>
+        <div class="irow"><span>Товары (${s.allItems.length}) · Работы (${s.objTasks.length})${s.svcTotal > 0 ? ' · Доп. услуги' : ''}</span><b>${esc(fmtAzn0(s.itemsSum))} · ${esc(fmtAzn0(s.tasksSum))}${s.svcTotal > 0 ? ' · ' + esc(fmtAzn0(s.svcTotal)) : ''}</b></div>
+        <div class="irow"><span>Получено от клиента</span><b style="color:var(--ok)">${esc(fmtAzn0(s.paidTotal))}</b></div>
+      </div>
+      <div class="fin-bal${objBalCls}"><span>${esc(objBalLbl)}</span><span>${s.bal === 0 ? '0 ₼' : esc(fmtAzn0(Math.abs(s.bal)))}</span></div>
+
+      <form class="qform" data-qform="addpay" data-cid="${c.id}" data-oid="${esc(obj.id)}">
+        <div class="qform-t">Записать получение денег от клиента</div>
+        <div class="qgrid">
+          <input type="number" name="amount" min="0.5" step="0.5" required placeholder="Сумма, ₼ (напр. 300)">
+          <input type="date" name="date" value="${today()}" title="Дата получения">
+          <select class="full" name="type">${payTypeOpts}</select>
+          <input class="full" type="text" name="note" maxlength="160" placeholder="За что / способ оплаты (напр., Наличными за камеры и монтаж)">
+        </div>
+        <div class="row"><button type="submit" class="btn p">+ Записать оплату</button></div>
+      </form>
+
+      <div class="sec">
+        <div class="sec-t">История оплат по объекту (видна клиенту)</div>
+        ${paysTbl}
+      </div>
+    </div>` : ''}
+
+    ${objTab === 'overview' ? `<div class="cw-card">
+      <div class="cw-card-hd">
+        <h3>Этапы и информация по объекту</h3>
+        <button type="button" class="btn" data-act="editobj" data-id="${c.id}" data-oid="${esc(obj.id)}">Настройки объекта</button>
+      </div>
+      ${obj.msg ? `<div class="meta" style="margin-bottom:10px">💬 Сообщение для клиента: <b>${esc(obj.msg)}</b></div>` : ''}
+      <div class="proc-bar" role="group" aria-label="Этап процедуры">${(() => {
+        const curSt = effObjStage(obj, s);
+        const curIdx = Math.max(0, PROC_STAGES.findIndex(x => x.id === curSt));
+        return PROC_STAGES.map((st, idx) => {
+          const cls = idx < curIdx ? 'done' : (idx === curIdx ? 'cur' : '');
+          const mark = idx < curIdx ? '✓' : (idx + 1);
+          return `<button type="button" class="pbtn ${cls}" data-act="setobjstage" data-id="${c.id}" data-oid="${esc(obj.id)}" data-st="${esc(st.id)}" title="${esc(st.descRu)}"><span>${mark}</span><span>${esc(st.ru)}</span></button>`;
+        }).join('');
+      })()}</div>
+      <div class="row" style="margin-top:14px">
+        <button type="button" class="btn" data-act="objtab" data-otab="items">📦 Товары (${s.allItems.length})</button>
+        <button type="button" class="btn" data-act="objtab" data-otab="works">🔧 Работы (${s.objTasks.length})</button>
+        <button type="button" class="btn" data-act="objtab" data-otab="finance">💰 Финансы</button>
+      </div>
+    </div>` : ''}
   </div>`;
 }
 
@@ -2259,6 +2334,11 @@ function openClient(id) {
       const objName = (f.objName || '').trim() || 'Основной объект';
       const objAddr = (f.objAddr || '').trim();
       const objs = [{ id: 'main', name: objName, address: objAddr, budget: objBudget, msg: '', pct: null, items: [], services: [], payments: [] }];
+      activeClientId = cid;
+      activeObjId = 'main';
+      objTab = 'items';
+      workFilter = 'all';
+      view = 'clients';
       return save('clients', cid, {
         name: f.name.trim(),
         phone: f.phone.trim(),
@@ -2348,6 +2428,128 @@ function openObjectModal(clientId, objId) {
       render();
     }
   } : null);
+}
+
+function openCatalogPicker(clientId, objId) {
+  const cur = clients.find(x => x.id === clientId);
+  if (!cur) return;
+  const obj = getClientObjects(cur).find(o => o.id === objId);
+  if (!obj) return;
+  let q = '', cat = 'all', addedCount = 0;
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" style="max-width:740px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <div>
+        <h2 style="margin:0;font-size:17px">Выбор товаров для «${esc(obj.name)}»</h2>
+        <div class="meta" id="cpkMeta">Всего в каталоге: ${products.length} · Добавлено сейчас: 0</div>
+      </div>
+      <button type="button" class="btn" id="cpkClose">Готово</button>
+    </div>
+    <div class="cpick-bar">
+      <input type="search" id="cpkSearch" placeholder="Поиск по бренду, модели, артикулу (напр. Hikvision, U6, MikroTik)…">
+      <div class="cpick-cats" id="cpkCats">
+        <button type="button" class="cpick-cat on" data-cat="all">Все (${products.length})</button>
+        ${Object.entries(SHOP_CATS).map(([k, l]) => {
+          const cnt = products.filter(p => (p.cat || 'other') === k).length;
+          return cnt ? `<button type="button" class="cpick-cat" data-cat="${esc(k)}">${esc(l)} (${cnt})</button>` : '';
+        }).join('')}
+      </div>
+    </div>
+    <div class="cpick-list" id="cpkList"></div>
+  </div>`;
+  document.body.appendChild(ov);
+
+  const listEl = ov.querySelector('#cpkList');
+  const metaEl = ov.querySelector('#cpkMeta');
+  const searchEl = ov.querySelector('#cpkSearch');
+  const catsEl = ov.querySelector('#cpkCats');
+
+  const renderRows = () => {
+    const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const filtered = products
+      .filter(p => p.active !== false)
+      .filter(p => cat === 'all' || (p.cat || 'other') === cat)
+      .filter(p => {
+        if (!tokens.length) return true;
+        const hay = [p.name, p.sku, p.desc, SHOP_CATS[p.cat] || ''].join(' ').toLowerCase();
+        return tokens.every(t => hay.includes(t));
+      })
+      .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
+    const shown = filtered.slice(0, 60);
+    if (!shown.length) {
+      listEl.innerHTML = '<div class="meta" style="text-align:center;padding:24px 0">Ничего не найдено. Попробуйте другой запрос или добавьте товар вручную.</div>';
+      return;
+    }
+    listEl.innerHTML = shown.map(p => {
+      const hasImg = /^https?:\/\//i.test(p.img || '');
+      const imgTag = hasImg
+        ? `<img class="cpick-img" src="${esc(p.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+        : `<div class="cpick-img" style="display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--mut)">📦</div>`;
+      const catLbl = SHOP_CATS[p.cat] || 'Другое';
+      const prVal = Number(p.price) > 0 ? String(p.price) : '';
+      return `<div class="cpick-row" data-pid="${esc(p.id)}">
+        ${imgTag}
+        <div class="cpick-info">
+          <div class="cpick-name">${esc(p.name)}</div>
+          <div class="cpick-meta">${esc([catLbl, p.sku, p.price > 0 ? fmtAzn0(p.price) : 'Цена не задана'].filter(Boolean).join(' · '))}</div>
+        </div>
+        <div class="cpick-ctrl">
+          <input type="number" name="qty" min="1" step="1" value="1" title="Количество">
+          <input type="number" name="price" min="0" step="0.5" placeholder="Цена ₼" value="${esc(prVal)}" title="Цена за шт., ₼">
+          <select name="status" title="Статус">${Object.entries(ITEM_ST).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select>
+          <button type="button" class="btn p" data-add="${esc(p.id)}">+ Добавить</button>
+        </div>
+      </div>`;
+    }).join('') + (filtered.length > 60 ? `<div class="meta" style="text-align:center;padding:8px 0">Показано 60 из ${filtered.length}. Уточните поиск для остальных.</div>` : '');
+  };
+
+  renderRows();
+  setTimeout(() => searchEl.focus(), 40);
+
+  searchEl.addEventListener('input', () => { q = searchEl.value; renderRows(); });
+  catsEl.addEventListener('click', e => {
+    const b = e.target.closest('button[data-cat]');
+    if (!b) return;
+    cat = b.dataset.cat || 'all';
+    catsEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    renderRows();
+  });
+  listEl.addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-add]');
+    if (!btn) return;
+    const pid = btn.dataset.add;
+    const p = products.find(x => x.id === pid);
+    const row = btn.closest('.cpick-row');
+    if (!p || !row) return;
+    const latestClient = clients.find(x => x.id === clientId);
+    if (!latestClient) return;
+    const qty = Math.max(1, Number(row.querySelector('[name="qty"]').value) || 1);
+    const priceVal = Number(row.querySelector('[name="price"]').value);
+    const status = row.querySelector('[name="status"]').value || 'pending';
+    const item = normObjItem({
+      id: uid(),
+      name: p.name,
+      sku: p.sku || '',
+      img: p.img || '',
+      qty,
+      price: Number.isFinite(priceVal) && priceVal >= 0 ? priceVal : 0,
+      status,
+      eta: ''
+    });
+    btn.disabled = true;
+    btn.textContent = '…';
+    const nextObjs = getClientObjects(latestClient).map(o => o.id === objId ? Object.assign({}, o, { items: [...(o.items || []), item] }) : o);
+    await saveClientObjects(clientId, nextObjs, `Добавлено: ${p.name}`);
+    addedCount++;
+    metaEl.textContent = `Всего в каталоге: ${products.length} · Добавлено сейчас: ${addedCount}`;
+    btn.textContent = '✓ Добавлено';
+    setTimeout(() => { btn.disabled = false; btn.textContent = '+ Добавить'; }, 1200);
+  });
+
+  const close = () => ov.remove();
+  ov.querySelector('#cpkClose').onclick = close;
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
 }
 
 const WORKS = ['Монтаж', 'Настройка', 'Пусконаладка', 'Диагностика', 'Ремонт', 'Обслуживание', 'Замена', 'Прокладка кабеля', 'Демонтаж', 'Консультация'];
@@ -3235,9 +3437,12 @@ document.addEventListener('click', async e => {
   else if (a === 'edittask') openTask(id);
   else if (a === 'newtask') openTask(null, id);
   else if (a === 'newobjtask') openTask(null, id, { objectId: el.dataset.oid || '' });
-  else if (a === 'openclient') { activeClientId = id; activeObjId = ''; view = 'clients'; render(); window.scrollTo(0, 0); }
-  else if (a === 'backclients') { activeClientId = ''; activeObjId = ''; render(); window.scrollTo(0, 0); }
-  else if (a === 'selobj') { activeObjId = el.dataset.oid || ''; render(); }
+  else if (a === 'openclient') { activeClientId = id; activeObjId = ''; objTab = 'items'; workFilter = 'all'; view = 'clients'; render(); window.scrollTo(0, 0); }
+  else if (a === 'backclients') { activeClientId = ''; activeObjId = ''; objTab = 'items'; workFilter = 'all'; render(); window.scrollTo(0, 0); }
+  else if (a === 'selobj') { activeObjId = el.dataset.oid || ''; workFilter = 'all'; render(); }
+  else if (a === 'objtab') { objTab = el.dataset.otab || 'items'; render(); }
+  else if (a === 'workflt') { workFilter = el.dataset.wf || 'all'; render(); }
+  else if (a === 'pickcat') { openCatalogPicker(id, el.dataset.oid || ''); }
   else if (a === 'addobj') openObjectModal(id, null);
   else if (a === 'editobj') openObjectModal(id, el.dataset.oid || '');
   else if (a === 'setobjstage') {
@@ -3363,6 +3568,10 @@ document.addEventListener('change', async e => {
     const form = el.closest('form');
     const oth = form && form.querySelector('[name=svcOther]');
     if (oth) { oth.hidden = el.value !== '__other'; if (!oth.hidden) oth.focus(); }
+  } else if (ch === 'worksel') {
+    const form = el.closest('form');
+    const oth = form && form.querySelector('[name=workOther]');
+    if (oth) { oth.hidden = el.value !== '__other'; if (!oth.hidden) oth.focus(); }
   }
 });
 
@@ -3373,6 +3582,39 @@ document.addEventListener('submit', async e => {
   const cur = clients.find(x => x.id === cid);
   if (!cur) return;
   const fd = new FormData(form);
+  if (qf === 'addwork') {
+    const title = fd.get('workSel') === '__other' ? String(fd.get('workOther') || '').trim() : String(fd.get('workSel') || '').trim();
+    if (!title) return;
+    const stRaw = String(fd.get('status') || 'todo');
+    const st = stRaw === 'done' ? 'done' : (stRaw === 'in_progress' ? 'in_progress' : 'todo');
+    const pRaw = Number(fd.get('price'));
+    const clientPrice = Number.isFinite(pRaw) && pRaw > 0 ? Math.round(pRaw * 100) / 100 : 0;
+    const date = String(fd.get('date') || today());
+    const assigneeId = String(fd.get('assigneeId') || '');
+    const desc = String(fd.get('desc') || '').trim();
+    await save('tasks', uid(), {
+      title,
+      work: title,
+      clientId: cid,
+      objectId: oid,
+      date,
+      time: '',
+      done: st === 'done',
+      status: st,
+      high: false,
+      pub: true,
+      desc,
+      details: desc,
+      assigneeId,
+      clientPrice,
+      staffPay: 0,
+      items: [],
+      checklist: [],
+      created: Date.now()
+    });
+    toast(st === 'done' ? 'Выполненная работа добавлена' : 'Работа запланирована и добавлена в Задачи');
+    return;
+  }
   if (qf === 'additem') {
     const name = String(fd.get('name') || '').trim();
     if (!name) return;
