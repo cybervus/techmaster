@@ -986,15 +986,7 @@ function clearWizAutoTimer() {
 }
 
 const KNOWN_BRANDS = ['HiLook', 'Hikvision', 'Ubiquiti', 'Dahua', 'MikroTik', 'TP-Link', 'Keenetic', 'Cudy', 'EZVIZ', 'Imou', 'Ajax', 'Uniview', 'Akuvox', 'ZKTeco', 'Slinex', 'Ruijie', 'Reyee', 'Aqara', 'Sonoff', 'Tuya', 'Seagate', 'APC', 'Came', 'Shturmann', 'Schneider', 'Legrand', 'Famatel', 'Zubr', 'Teltonika', 'Starlink', 'WD Purple'];
-const BRAND_RX = KNOWN_BRANDS.map(b => ({ b, rx: new RegExp('(^|[^a-z0-9])' + b.toLowerCase().replace(/[.*+?^${}()|[\]\\\-]/g, '\\const KNOWN_BRANDS = ['Hikvision', 'Ubiquiti', 'Dahua', 'MikroTik', 'TP-Link', 'Keenetic', 'Cudy', 'EZVIZ', 'Ajax', 'Uniview', 'Shturmann', 'Schneider', 'Legrand', 'Famatel', 'Zubr', 'Teltonika', 'Starlink', 'WD Purple'];
-function detectBrand(p) {
-  const hay = (p.name || '') + ' ' + (p.sku || '');
-  for (const b of KNOWN_BRANDS) {
-    if (hay.toLowerCase().includes(b.toLowerCase())) return b;
-  }
-  return '';
-}
-') + '([^a-z0-9]|$)', 'i') }));
+const BRAND_RX = KNOWN_BRANDS.map(b => ({ b, rx: new RegExp('(^|[^a-z0-9])' + b.toLowerCase().replace(/[.*+?^${}()|[\]\\-]/g, c => '\\' + c) + '([^a-z0-9]|$)', 'i') }));
 function detectBrand(p) {
   const hay = ((p.name || '') + ' ' + (p.sku || '')).replace(/UNV\b/g, 'Uniview');
   for (const { b, rx } of BRAND_RX) {
@@ -1363,7 +1355,7 @@ function detectSubCat(p, catId) {
     if (/turbohd|hd-tvi|hdcvi|ahd|ds-2ce|hac-|thc-/.test(txt)) return 'cam_hd';
     if (/камер|camera|ipc|ds-2cd|ds-2de|g5/.test(txt)) return 'cam_ip';
   }
-  if (catId === 'wifi') {
+  if (catId === 'network') {
     if (/poe|tl-sg100|es209|usw-lite|usw-24|css610|crs328|pfs30|tsw100|eg105g-p/.test(txt)) return 'sw_poe';
     if (/коммутатор|switch|sfp|tl-sg105|tl-sg108|crs326/.test(txt)) return 'sw_net';
     if (/точка доступа|access point|\bap\b|u6|u7|eap6|rap|cap|wap|deco|mesh/.test(txt)) return 'wifi_ap';
@@ -1372,20 +1364,15 @@ function detectSubCat(p, catId) {
   }
   if (catId === 'intercom') {
     if (/домофон|вызывная|монитор|ds-kh|ds-kv|ds-kd|ds-kis|vto|vth|ktp|r20a|e12w|r29c|c313|s562|it88|slinex|sonik|sl-07|sm-07|sq-04|ml-|dp2c|db2/.test(txt)) return 'intercom';
-    return 'access_bio';
-  }
-  if (catId === 'access') {
     if (/замок|доводчик|шлагбаум|турникет|автоматик|came|bft|nice/.test(txt)) return 'locks';
-    if (/домофон|вызывная/.test(txt)) return 'intercom';
     return 'access_bio';
   }
   if (catId === 'alarm') return 'alarm_sys';
   if (catId === 'smarthome') return 'smart_dev';
   if (catId === 'ups') return 'ups_bat';
-  if (catId === 'storage') return 'hdd_sd';
-  if (catId === 'av') return 'av_dev';
-  if (catId === 'cable') {
-    if (/шкаф|стойк|rack|полк|pdu/.test(txt)) return 'rack';
+  if (catId === 'monitors' || catId === 'audio') return 'av_dev';
+  if (catId === 'racks') return 'rack';
+  if (catId === 'cables') {
     if (/оптик|fiber|sfp|патч-панел|сплайс|пигтейл|муфт/.test(txt)) return 'cab_opt';
     return 'cab_lan';
   }
@@ -1460,7 +1447,7 @@ function productCardHtml(p, forceList = false) {
       : thumbHtml(p);
     const priceHtml = hasPrice
       ? `<div class="ptile-price">${esc(fmtPrice(p.price))}${p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>`
-      : `<div class="ptile-price ask">${esc(L.priceOnReq)}</div>`;
+      : `<div class="ptile-price ask">${esc(fmtPrice(0))}</div>`;
     return `<article class="pcard tile" data-open="${esc(p.id)}">
       <div class="ptile-img">
         ${subLbl ? `<span class="ptile-brand">${esc(subLbl)}</span>` : ''}
