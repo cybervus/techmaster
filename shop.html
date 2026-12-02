@@ -985,7 +985,7 @@ function clearWizAutoTimer() {
   }
 }
 
-const KNOWN_BRANDS = ['HiLook', 'Hikvision', 'Ubiquiti', 'Dahua', 'MikroTik', 'TP-Link', 'Keenetic', 'Cudy', 'EZVIZ', 'Imou', 'Ajax', 'Uniview', 'Akuvox', 'ZKTeco', 'Slinex', 'Ruijie', 'Reyee', 'Aqara', 'Sonoff', 'Tuya', 'Seagate', 'APC', 'Came', 'Shturmann', 'Schneider', 'Legrand', 'Famatel', 'Zubr', 'Teltonika', 'Starlink', 'WD Purple'];
+const KNOWN_BRANDS = ['HiLook', 'HiWatch', 'Hikvision', 'Ubiquiti', 'Dahua', 'MikroTik', 'TP-Link', 'Keenetic', 'Cudy', 'EZVIZ', 'Imou', 'Ajax', 'Uniview', 'Akuvox', 'ZKTeco', 'Slinex', 'Ruijie', 'Reyee', 'Aqara', 'Sonoff', 'Tuya', 'Seagate', 'APC', 'Came', 'BFT', 'Nice', 'Eldes', 'Tansa', 'BDCOM', 'C-DATA', 'Wi-Tek', 'Shturmann', 'Schneider', 'Legrand', 'Famatel', 'Zubr', 'Teltonika', 'Starlink', 'WD Purple', 'CamBox', 'Recber', 'VCOM', 'Proskit', 'Optokit', 'Tribrer', 'Hansmann', 'Ritar', 'Mercusys', 'Tenda', 'Kingston', 'SanDisk', 'Toplock', 'Zeybek', 'Akis', 'AMP', 'Epson'];
 const BRAND_RX = KNOWN_BRANDS.map(b => ({ b, rx: new RegExp('(^|[^a-z0-9])' + b.toLowerCase().replace(/[.*+?^${}()|[\]\\-]/g, c => '\\' + c) + '([^a-z0-9]|$)', 'i') }));
 function detectBrand(p) {
   const hay = ((p.name || '') + ' ' + (p.sku || '')).replace(/UNV\b/g, 'Uniview');
