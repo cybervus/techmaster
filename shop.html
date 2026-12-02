@@ -324,6 +324,68 @@ label.fld{display:block;font-size:13px;font-weight:600;color:var(--muted);margin
   .cat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
   .plist{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
 }
+/* Modern Shop Layout: Sidebar + Subcategories + Product Grid + WhatsApp Quick Order */
+.cat-layout{display:block}
+.cat-side{display:none}
+.cat-main{min-width:0}
+.cat-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cat-bar .search-wrap{flex:1;min-width:190px}
+.sort-sel{font:inherit;font-size:13px;font-weight:600;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;min-height:42px}
+.vmode{display:inline-flex;border:1px solid var(--line);border-radius:12px;background:#fff;padding:3px;gap:2px}
+.vmode button{border:0;background:transparent;border-radius:9px;padding:6px 9px;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
+.vmode button.on{background:var(--accent);color:#fff}
+.subcat-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.subcat-strip::-webkit-scrollbar{display:none}
+.scpill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;flex-shrink:0}
+.scpill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:380px){.pgrid{grid-template-columns:1fr}}
+.pcard.tile{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;gap:0;border-radius:16px}
+.ptile-img{position:relative;height:164px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:14px}
+.ptile-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.ptile-img .pthumb{width:76px;height:76px;border:0;background:transparent}
+.ptile-brand{position:absolute;top:9px;left:9px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(17,24,39,.07);color:var(--ink);max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptile-stk{position:absolute;top:9px;right:9px;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.ptile-stk.ok{color:#15803d;border-color:#bbf7d0;background:#f0fdf4}
+.ptile-stk.warn{color:#b45309;border-color:#fde68a;background:#fffbeb}
+.ptile-body{display:flex;flex-direction:column;flex:1;padding:12px;gap:6px}
+.ptile-name{font-size:13.5px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.ptile-desc{font-size:12px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ptile-sku{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.ptile-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ptile-price{font-size:16px;font-weight:800;color:var(--ink)}
+.ptile-price small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.ptile-price.ask{font-size:12.5px;font-weight:600;color:var(--muted)}
+.ptile-acts{display:flex;gap:6px;align-items:center}
+.ptile-acts .btn.p,.ptile-acts .qty{flex:1;justify-content:center}
+.wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 10px;border-radius:10px;background:#16a34a;color:#fff;font:inherit;font-size:12.5px;font-weight:600;text-decoration:none;border:0;cursor:pointer;flex-shrink:0;transition:background .12s}
+.wa-btn:hover{background:#15803d}
+.wa-btn svg{width:15px;height:15px;flex-shrink:0}
+@media (min-width:680px){
+  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (min-width:960px){
+  body.in-cat{max-width:1240px}
+  .cat-layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:20px;align-items:start}
+  .cat-side{display:block;position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;max-height:calc(100vh - 32px);overflow-y:auto}
+  .side-sec{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+  .side-sec:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
+  .side-t{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 8px}
+  .side-list{display:flex;flex-direction:column;gap:3px}
+  .side-item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border:0;background:transparent;border-radius:8px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}
+  .side-item:hover{background:rgba(17,24,39,.04)}
+  .side-item.on{background:var(--accent);color:#fff}
+  .side-cnt{font-size:11.5px;font-weight:600;opacity:.72}
+  .side-brands{display:flex;flex-wrap:wrap;gap:5px}
+  .side-b{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+  .side-b.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .subcat-strip{display:none}
+  #openFltBtn{display:none}
+}
+@media (min-width:1920px){
+  body.in-cat{max-width:1680px}
+  .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+}
 </style>
 <!-- Google Tag Manager -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KHBN7KGQ"></script>
@@ -635,7 +697,18 @@ const I18N = {
     wizKitAdded: 'Рекомендуемый комплект и аксессуары добавлены в корзину',
     objTypeLbl: 'Тип объекта',
     needInspLbl: 'Нужен выезд мастера на осмотр и монтаж',
-    checkoutIndNote: 'В заказе есть позиции с ориентировочной ценой — точную стоимость подтвердит мастер.'
+    checkoutIndNote: 'В заказе есть позиции с ориентировочной ценой — точную стоимость подтвердит мастер.',
+    sortDef: 'По умолчанию',
+    sortPriceAsc: 'Сначала дешевле',
+    sortPriceDesc: 'Сначала дороже',
+    sortNameAsc: 'По названию (А–Я)',
+    sideCats: 'Категории',
+    sideSubcats: 'Подкатегории',
+    allSubcats: 'Все типы',
+    viewGrid: 'Сетка',
+    viewList: 'Список',
+    waQuick: 'WhatsApp',
+    waMsg: (n, s, pr) => `Здравствуйте! Интересует товар: ${n}${s ? ' (арт. ' + s + ')' : ''}${pr ? ', цена: ' + pr : ''}.`
   },
   az: {
     pageTitle: 'Avadanlıq mağazası',
@@ -858,7 +931,18 @@ const I18N = {
     wizKitAdded: 'Tövsiyə edilən dəst və aksesuarlar səbətə əlavə olundu',
     objTypeLbl: 'Obyektin növü',
     needInspLbl: 'Obyektə baxış və quraşdırma lazımdır',
-    checkoutIndNote: 'Sifarişdə təxmini qiymətli mövqelər var — dəqiq məbləği usta təsdiqləyəcək.'
+    checkoutIndNote: 'Sifarişdə təxmini qiymətli mövqelər var — dəqiq məbləği usta təsdiqləyəcək.',
+    sortDef: 'Standart',
+    sortPriceAsc: 'Əvvəlcə ucuz',
+    sortPriceDesc: 'Əvvəlcə baha',
+    sortNameAsc: 'Ada görə (A–Z)',
+    sideCats: 'Kateqoriyalar',
+    sideSubcats: 'Alt kateqoriyalar',
+    allSubcats: 'Bütün növlər',
+    viewGrid: 'Şəbəkə',
+    viewList: 'Siyahı',
+    waQuick: 'WhatsApp',
+    waMsg: (n, s, pr) => `Salam! Bu məhsulla maraqlanıram: ${n}${s ? ' (kod: ' + s + ')' : ''}${pr ? ', qiymət: ' + pr : ''}.`
   }
 };
 
@@ -869,9 +953,12 @@ let loaded = false;
 let mode = 'home'; // 'home' | 'wiz' | 'wiz_res' | 'cat' | 'all'
 let activeCat = 'all';
 let brandFilter = 'all';
+let subCatFilter = 'all';
+let sortBy = 'def';
+let viewMode = 'grid';
 let stockOnly = false;
 let searchQ = '';
-let pageLimit = 30;
+let pageLimit = 36;
 let cart = loadShopCart(); // { id, name, price, unit, qty, cat, isKit, isAcc, isIndicative, catalogId }
 let orderDone = null;
 
@@ -1243,14 +1330,89 @@ function matchWizProducts() {
   return { cams: cams.slice(0, 12), nvrs: nvrs.slice(0, 6), extras: extras.slice(0, 8) };
 }
 
+const SUBCAT_META = {
+  cam_ip:     { ru: 'IP-камеры', az: 'IP kameralar' },
+  cam_hd:     { ru: 'TurboHD / Аналог', az: 'TurboHD / Analoq' },
+  cam_wifi:   { ru: 'Wi-Fi / 4G камеры', az: 'Wi-Fi / 4G kameralar' },
+  nvr_dvr:    { ru: 'Видеорегистраторы', az: 'Videoqeydiyyatçılar' },
+  cam_acc:    { ru: 'Кронштейны и БП', az: 'Kronşteynlər və Qida bloku' },
+  router:     { ru: 'Роутеры и шлюзы', az: 'Routerlər və şlüzlər' },
+  wifi_ap:    { ru: 'Точки доступа и Mesh', az: 'Giriş nöqtələri və Mesh' },
+  sw_poe:     { ru: 'PoE-коммутаторы', az: 'PoE kommutatorlar' },
+  sw_net:     { ru: 'Коммутаторы и SFP', az: 'Kommutatorlar və SFP' },
+  bridge_4g:  { ru: '4G / 5G / Радиомосты', az: '4G / 5G / Radiokörpülər' },
+  intercom:   { ru: 'Видеодомофоны', az: 'Videodomofonlar' },
+  access_bio: { ru: 'СКУД / Биометрия', az: 'Keçid sistemi / Biometriya' },
+  locks:      { ru: 'Замки и автоматика', az: 'Kilidlər və avtomatika' },
+  alarm_sys:  { ru: 'Охранные системы', az: 'Mühafizə sistemləri' },
+  smart_dev:  { ru: 'Умный дом', az: 'Ağıllı ev' },
+  cab_lan:    { ru: 'Витая пара / Патч-корды', az: 'UTP/FTP kabel və patç-kordlar' },
+  cab_opt:    { ru: 'Оптика и патч-панели', az: 'Optika və patç-panellər' },
+  rack:       { ru: 'Шкафы и стойки', az: 'Şkaflar və stendlər' },
+  ups_bat:    { ru: 'ИБП и аккумуляторы', az: 'UPS və akkumulyatorlar' },
+  hdd_sd:     { ru: 'HDD / SSD / Карты', az: 'HDD / SSD / Yaddaş kartları' },
+  av_dev:     { ru: 'Мониторы и аудио', az: 'Monitorlar və audio' }
+};
+
+function detectSubCat(p, catId) {
+  const txt = ((p.name || '') + ' ' + (p.sku || '') + ' ' + (p.desc || '')).toLowerCase();
+  if (catId === 'cctv') {
+    if (/\b(nvr|dvr|xvr|ids-7|ds-76|ds-77|nvr30|nvr41|nvr42|nvr-1|dvr-e)\b/.test(txt)) return 'nvr_dvr';
+    if (/кронштейн|монтажная коробка|ds-1280|блок питания|junction box/.test(txt)) return 'cam_acc';
+    if (/ezviz|imou|tapo|wi-fi|wifi|cue|cruiser|ranger|turret se|bullet 2|c6n|c8c|c8w|h8c|c3w|c3x|lc3/.test(txt)) return 'cam_wifi';
+    if (/turbohd|hd-tvi|hdcvi|ahd|ds-2ce|hac-|thc-/.test(txt)) return 'cam_hd';
+    if (/камер|camera|ipc|ds-2cd|ds-2de|g5/.test(txt)) return 'cam_ip';
+  }
+  if (catId === 'wifi') {
+    if (/poe|tl-sg100|es209|usw-lite|usw-24|css610|crs328|pfs30|tsw100|eg105g-p/.test(txt)) return 'sw_poe';
+    if (/коммутатор|switch|sfp|tl-sg105|tl-sg108|crs326/.test(txt)) return 'sw_net';
+    if (/точка доступа|access point|\bap\b|u6|u7|eap6|rap|cap|wap|deco|mesh/.test(txt)) return 'wifi_ap';
+    if (/4g|5g|lte|starlink|радиомост|loco5ac|lbe-5ac|sxtsq|est310|rut241|rut956|rutx|trb140/.test(txt)) return 'bridge_4g';
+    return 'router';
+  }
+  if (catId === 'intercom') {
+    if (/домофон|вызывная|монитор|ds-kh|ds-kv|ds-kd|ds-kis|vto|vth|ktp|r20a|e12w|r29c|c313|s562|it88|slinex|sonik|sl-07|sm-07|sq-04|ml-|dp2c|db2/.test(txt)) return 'intercom';
+    return 'access_bio';
+  }
+  if (catId === 'access') {
+    if (/замок|доводчик|шлагбаум|турникет|автоматик|came|bft|nice/.test(txt)) return 'locks';
+    if (/домофон|вызывная/.test(txt)) return 'intercom';
+    return 'access_bio';
+  }
+  if (catId === 'alarm') return 'alarm_sys';
+  if (catId === 'smarthome') return 'smart_dev';
+  if (catId === 'ups') return 'ups_bat';
+  if (catId === 'storage') return 'hdd_sd';
+  if (catId === 'av') return 'av_dev';
+  if (catId === 'cable') {
+    if (/шкаф|стойк|rack|полк|pdu/.test(txt)) return 'rack';
+    if (/оптик|fiber|sfp|патч-панел|сплайс|пигтейл|муфт/.test(txt)) return 'cab_opt';
+    return 'cab_lan';
+  }
+  return '';
+}
+
+const WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42Zm-8.46 18.3a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.89 9.89Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>';
+
+function waProductUrl(p) {
+  const L = I18N[lang];
+  const phone = MASTER_PHONE.replace(/\D/g, '');
+  const priceStr = Number(p.price) > 0 ? fmtPrice(p.price) : '';
+  return `https://wa.me/${phone}?text=${encodeURIComponent(L.waMsg(p.name, p.sku || '', priceStr))}`;
+}
+
 function getFiltered(opts = {}) {
   const cf = opts.cat !== undefined ? opts.cat : activeCat;
+  const scf = opts.subCat !== undefined ? opts.subCat : subCatFilter;
   const bf = opts.brand !== undefined ? opts.brand : brandFilter;
   const st = opts.stockOnly !== undefined ? opts.stockOnly : stockOnly;
+  const sb = opts.sort !== undefined ? opts.sort : sortBy;
   const q = searchQ.trim().toLowerCase();
-  return products.filter(p => {
+  const res = products.filter(p => {
     if (!p || p.active === false) return false;
-    if (cf !== 'all' && detectShopCat(p) !== cf) return false;
+    const pc = detectShopCat(p);
+    if (cf !== 'all' && pc !== cf) return false;
+    if (scf !== 'all' && detectSubCat(p, pc) !== scf) return false;
     if (bf !== 'all' && detectBrand(p) !== bf) return false;
     if (st && p.inStock === false) return false;
     if (q) {
@@ -1259,9 +1421,25 @@ function getFiltered(opts = {}) {
     }
     return true;
   });
+  if (sb === 'price_asc') {
+    res.sort((a, b) => {
+      const pa = Number(a.price) > 0 ? Number(a.price) : 9999999;
+      const pb = Number(b.price) > 0 ? Number(b.price) : 9999999;
+      return pa - pb || (a.name || '').localeCompare(b.name || '', 'ru');
+    });
+  } else if (sb === 'price_desc') {
+    res.sort((a, b) => {
+      const pa = Number(a.price) > 0 ? Number(a.price) : -1;
+      const pb = Number(b.price) > 0 ? Number(b.price) : -1;
+      return pb - pa || (a.name || '').localeCompare(b.name || '', 'ru');
+    });
+  } else if (sb === 'name_asc') {
+    res.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
+  }
+  return res;
 }
 
-function productCardHtml(p) {
+function productCardHtml(p, forceList = false) {
   const L = I18N[lang];
   const ci = cart.find(x => x.id === p.id);
   const brand = detectBrand(p);
@@ -1269,20 +1447,48 @@ function productCardHtml(p) {
   const catLbl = (L.cats[catId] && L.cats[catId].t) || '';
   const subLbl = brand || catLbl;
   const inStk = p.inStock !== false;
-  const stockHtml = `<span class="sdot ${inStk ? 'ok' : 'warn'}">${esc(inStk ? L.inStock : L.byOrder)}</span>`;
   const hasPrice = Number(p.price) > 0;
-  const leftFoot = hasPrice
-    ? `<div class="price">${esc(fmtPrice(p.price))}${p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>`
-    : `<span class="more-hint">${esc(L.detailsHint)}</span>`;
   const ctrl = ci
     ? `<div class="qty"><button type="button" data-dec="${esc(p.id)}">−</button><span>${ci.qty}</span><button type="button" data-inc="${esc(p.id)}">+</button></div>`
     : `<button type="button" class="btn p sm" data-inc="${esc(p.id)}">+ ${esc(L.addCart)}</button>`;
+  const waLink = `<a class="wa-btn" href="${esc(waProductUrl(p))}" target="_blank" rel="noopener" title="${esc(L.waQuick)}" aria-label="${esc(L.waQuick)}">${WA_SVG}</a>`;
+
+  if (viewMode === 'grid' && !forceList) {
+    const imgUrl = p.img && /^https?:\/\//i.test(String(p.img).trim()) ? String(p.img).trim() : '';
+    const mediaHtml = imgUrl
+      ? `<img src="${esc(imgUrl)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+      : thumbHtml(p);
+    const priceHtml = hasPrice
+      ? `<div class="ptile-price">${esc(fmtPrice(p.price))}${p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>`
+      : `<div class="ptile-price ask">${esc(L.priceOnReq)}</div>`;
+    return `<article class="pcard tile" data-open="${esc(p.id)}">
+      <div class="ptile-img">
+        ${subLbl ? `<span class="ptile-brand">${esc(subLbl)}</span>` : ''}
+        <span class="ptile-stk ${inStk ? 'ok' : 'warn'}">${esc(inStk ? L.inStock : L.byOrder)}</span>
+        ${mediaHtml}
+      </div>
+      <div class="ptile-body">
+        <div class="ptile-name">${esc(p.name)}</div>
+        ${p.desc ? `<div class="ptile-desc">${esc(p.desc)}</div>` : ''}
+        ${p.sku ? `<div class="ptile-sku">${esc(p.sku)}</div>` : ''}
+        <div class="ptile-foot">
+          ${priceHtml}
+          <div class="ptile-acts">${ctrl}${waLink}</div>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  const stockHtml = `<span class="sdot ${inStk ? 'ok' : 'warn'}">${esc(inStk ? L.inStock : L.byOrder)}</span>`;
+  const leftFoot = hasPrice
+    ? `<div class="price">${esc(fmtPrice(p.price))}${p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>`
+    : `<span class="more-hint">${esc(L.detailsHint)}</span>`;
   return `<article class="pcard" data-open="${esc(p.id)}">
     ${thumbHtml(p)}
     <div class="pmain">
       <div class="pname">${esc(p.name)}</div>
       <div class="pmeta">${subLbl ? `<span>${esc(subLbl)}</span>` : ''}${stockHtml}</div>
-      <div class="pfoot">${leftFoot}${ctrl}</div>
+      <div class="pfoot">${leftFoot}<div style="display:flex;gap:6px;align-items:center">${ctrl}${waLink}</div></div>
     </div>
   </article>`;
 }
@@ -1298,8 +1504,9 @@ function bindProductCards(root) {
     const p = products.find(x => x.id === b.dataset.dec);
     if (p) addToCart(p, -1);
   });
+  root.querySelectorAll('a.wa-btn').forEach(a => a.onclick = e => e.stopPropagation());
   root.querySelectorAll('[data-open]').forEach(card => card.onclick = e => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     const p = products.find(x => x.id === card.dataset.open);
     if (p) openProductModal(p);
   });
@@ -1870,48 +2077,130 @@ function renderCatalogView(L) {
   const catMeta = SHOP_CATS.find(x => x.id === activeCat);
   const activeProducts = products.filter(p => p && p.active !== false);
   const pool = activeCat === 'all' ? activeProducts : activeProducts.filter(p => detectShopCat(p) === activeCat);
-  const usedBrands = [...new Set(pool.map(detectBrand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+  const subCounts = new Map();
+  for (const p of pool) {
+    const sc = detectSubCat(p, detectShopCat(p));
+    if (sc) subCounts.set(sc, (subCounts.get(sc) || 0) + 1);
+  }
+  const usedSubCats = [...subCounts.keys()].filter(k => SUBCAT_META[k]);
+  if (subCatFilter !== 'all' && !usedSubCats.includes(subCatFilter)) subCatFilter = 'all';
+
+  const brandPool = subCatFilter === 'all' ? pool : pool.filter(p => detectSubCat(p, detectShopCat(p)) === subCatFilter);
+  const brandCounts = new Map();
+  for (const p of brandPool) {
+    const b = detectBrand(p);
+    if (b) brandCounts.set(b, (brandCounts.get(b) || 0) + 1);
+  }
+  const usedBrands = [...brandCounts.keys()].sort((a, b) => a.localeCompare(b));
   if (brandFilter !== 'all' && !usedBrands.includes(brandFilter)) brandFilter = 'all';
+
+  const catCounts = new Map();
+  for (const p of activeProducts) {
+    const c = detectShopCat(p);
+    catCounts.set(c, (catCounts.get(c) || 0) + 1);
+  }
 
   const filtered = getFiltered();
   const shown = filtered.slice(0, pageLimit);
   const rest = filtered.length - shown.length;
-  const activeFltCnt = (brandFilter !== 'all' ? 1 : 0) + (stockOnly ? 1 : 0);
+  const activeFltCnt = (subCatFilter !== 'all' ? 1 : 0) + (brandFilter !== 'all' ? 1 : 0) + (stockOnly ? 1 : 0);
 
-  let html = `<div class="back-bar">
-    <button type="button" class="back-btn" id="catBack">${esc(L.backCats)}</button>
-    ${catMeta && catMeta.hasWiz ? `<button type="button" class="btn p sm" id="catStartWiz">${esc(L.startWizBtn)}</button>` : ''}
-  </div>`;
+  let sideHtml = `<aside class="cat-side">
+    <div class="side-sec">
+      <div class="side-t">${esc(L.sideCats)}</div>
+      <div class="side-list">
+        <button type="button" class="side-item${activeCat === 'all' ? ' on' : ''}" data-scat="all"><span>${esc(L.allCatsTitle)}</span><span class="side-cnt">${activeProducts.length}</span></button>
+        ${SHOP_CATS.map(c => {
+          const cnt = catCounts.get(c.id) || 0;
+          if (!cnt) return '';
+          const lbl = (L.cats[c.id] && L.cats[c.id].t) || c.id;
+          return `<button type="button" class="side-item${activeCat === c.id ? ' on' : ''}" data-scat="${esc(c.id)}"><span>${esc(lbl)}</span><span class="side-cnt">${cnt}</span></button>`;
+        }).join('')}
+      </div>
+    </div>`;
 
-  html += `<div class="sec-head"><h2>${esc(catInfo ? catInfo.t : L.allCatsTitle)}</h2><span>${filtered.length}</span></div>`;
+  if (usedSubCats.length > 1) {
+    sideHtml += `<div class="side-sec">
+      <div class="side-t">${esc(L.sideSubcats)}</div>
+      <div class="side-list">
+        <button type="button" class="side-item${subCatFilter === 'all' ? ' on' : ''}" data-ssub="all"><span>${esc(L.allSubcats)}</span><span class="side-cnt">${pool.length}</span></button>
+        ${usedSubCats.map(sc => `<button type="button" class="side-item${subCatFilter === sc ? ' on' : ''}" data-ssub="${esc(sc)}"><span>${esc(SUBCAT_META[sc][lang] || SUBCAT_META[sc].ru)}</span><span class="side-cnt">${subCounts.get(sc)}</span></button>`).join('')}
+      </div>
+    </div>`;
+  }
 
-  html += `<div class="toolbar">
-    <div class="search-wrap">
-      <svg class="s-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="qInp" type="search" placeholder="${esc(L.searchCatPh)}" value="${esc(searchQ)}">
-      ${searchQ ? '<button type="button" class="s-clr" id="qClr" aria-label="×">×</button>' : ''}
+  if (usedBrands.length > 1) {
+    sideHtml += `<div class="side-sec">
+      <div class="side-t">${esc(L.fltBrand)}</div>
+      <div class="side-brands">
+        <button type="button" class="side-b${brandFilter === 'all' ? ' on' : ''}" data-sbr="all">${esc(L.allBrands)}</button>
+        ${usedBrands.map(b => `<button type="button" class="side-b${brandFilter === b ? ' on' : ''}" data-sbr="${esc(b)}">${esc(b)} (${brandCounts.get(b)})</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  sideHtml += `<div class="side-sec">
+      <div class="side-t">${esc(L.fltStock)}</div>
+      <div class="side-list">
+        <button type="button" class="side-item${!stockOnly ? ' on' : ''}" data-sstk="0"><span>${esc(L.allStock)}</span></button>
+        <button type="button" class="side-item${stockOnly ? ' on' : ''}" data-sstk="1"><span>${esc(L.onlyInStock)}</span></button>
+      </div>
+      ${activeFltCnt ? `<button type="button" class="btn sm" id="sideReset" style="width:100%;margin-top:10px">${esc(L.resetFlt)}</button>` : ''}
     </div>
-    ${usedBrands.length > 1 || pool.length > 0 ? `<button type="button" class="flt-btn${activeFltCnt ? ' on' : ''}" id="openFltBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-      <span>${esc(L.filtersBtn)}</span>
-      ${activeFltCnt ? `<span class="flt-cnt">${activeFltCnt}</span>` : ''}
-    </button>` : ''}
-  </div>`;
+  </aside>`;
+
+  let mainHtml = `<div class="cat-main">
+    <div class="back-bar">
+      <button type="button" class="back-btn" id="catBack">${esc(L.backCats)}</button>
+      ${catMeta && catMeta.hasWiz ? `<button type="button" class="btn p sm" id="catStartWiz">${esc(L.startWizBtn)}</button>` : ''}
+    </div>
+    <div class="sec-head"><h2>${esc(catInfo ? catInfo.t : L.allCatsTitle)}</h2><span>${filtered.length}</span></div>
+    <div class="cat-bar">
+      <div class="search-wrap">
+        <svg class="s-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="qInp" type="search" placeholder="${esc(L.searchCatPh)}" value="${esc(searchQ)}">
+        ${searchQ ? '<button type="button" class="s-clr" id="qClr" aria-label="×">×</button>' : ''}
+      </div>
+      <select id="sortSel" class="sort-sel" aria-label="${esc(L.sortDef)}">
+        <option value="def"${sortBy === 'def' ? ' selected' : ''}>${esc(L.sortDef)}</option>
+        <option value="price_asc"${sortBy === 'price_asc' ? ' selected' : ''}>${esc(L.sortPriceAsc)}</option>
+        <option value="price_desc"${sortBy === 'price_desc' ? ' selected' : ''}>${esc(L.sortPriceDesc)}</option>
+        <option value="name_asc"${sortBy === 'name_asc' ? ' selected' : ''}>${esc(L.sortNameAsc)}</option>
+      </select>
+      <div class="vmode" role="group" aria-label="View">
+        <button type="button" class="${viewMode === 'grid' ? 'on' : ''}" data-vm="grid" title="${esc(L.viewGrid)}" aria-label="${esc(L.viewGrid)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+        <button type="button" class="${viewMode === 'list' ? 'on' : ''}" data-vm="list" title="${esc(L.viewList)}" aria-label="${esc(L.viewList)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+      </div>
+      ${usedBrands.length > 1 || usedSubCats.length > 1 || pool.length > 0 ? `<button type="button" class="flt-btn${activeFltCnt ? ' on' : ''}" id="openFltBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+        <span>${esc(L.filtersBtn)}</span>
+        ${activeFltCnt ? `<span class="flt-cnt">${activeFltCnt}</span>` : ''}
+      </button>` : ''}
+    </div>`;
+
+  if (usedSubCats.length > 1) {
+    mainHtml += `<div class="subcat-strip">
+      <button type="button" class="scpill${subCatFilter === 'all' ? ' on' : ''}" data-msub="all">${esc(L.allSubcats)}</button>
+      ${usedSubCats.map(sc => `<button type="button" class="scpill${subCatFilter === sc ? ' on' : ''}" data-msub="${esc(sc)}">${esc(SUBCAT_META[sc][lang] || SUBCAT_META[sc].ru)}</button>`).join('')}
+    </div>`;
+  }
 
   if (activeFltCnt) {
-    html += '<div class="active-bar">';
-    if (brandFilter !== 'all') html += `<button type="button" class="apill" id="clrBrand">${esc(brandFilter)} ×</button>`;
-    if (stockOnly) html += `<button type="button" class="apill" id="clrStock">${esc(L.onlyInStock)} ×</button>`;
-    html += `<button type="button" class="apill-reset" id="clrAllFlt">${esc(L.resetFlt)}</button></div>`;
+    mainHtml += '<div class="active-bar">';
+    if (subCatFilter !== 'all' && SUBCAT_META[subCatFilter]) mainHtml += `<button type="button" class="apill" id="clrSub">${esc(SUBCAT_META[subCatFilter][lang] || SUBCAT_META[subCatFilter].ru)} ×</button>`;
+    if (brandFilter !== 'all') mainHtml += `<button type="button" class="apill" id="clrBrand">${esc(brandFilter)} ×</button>`;
+    if (stockOnly) mainHtml += `<button type="button" class="apill" id="clrStock">${esc(L.onlyInStock)} ×</button>`;
+    mainHtml += `<button type="button" class="apill-reset" id="clrAllFlt">${esc(L.resetFlt)}</button></div>`;
   }
 
   if (!pool.length) {
-    html += `<div class="empty">
+    mainHtml += `<div class="empty">
       <div>${esc(L.emptyCatalog)}</div>
       <div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="btn p" id="emptyCustomBtn">${esc(L.addOwnBtn)}</button></div>
     </div>`;
   } else if (!filtered.length) {
-    html += `<div class="empty">
+    mainHtml += `<div class="empty">
       <div>${esc(L.notFound)}</div>
       <div class="row" style="justify-content:center;margin-top:14px">
         <button type="button" class="btn" id="emptyResetBtn">${esc(L.resetFlt)}</button>
@@ -1919,32 +2208,42 @@ function renderCatalogView(L) {
       </div>
     </div>`;
   } else {
-    html += '<div class="plist">' + shown.map(productCardHtml).join('') + '</div>';
+    mainHtml += `<div class="${viewMode === 'grid' ? 'pgrid' : 'plist'}">` + shown.map(p => productCardHtml(p, false)).join('') + '</div>';
     if (rest > 0) {
-      html += `<div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="btn" id="moreBtn">${esc(L.showMore(rest))}</button></div>`;
+      mainHtml += `<div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="btn" id="moreBtn">${esc(L.showMore(rest))}</button></div>`;
     }
   }
+  mainHtml += '</div>';
 
-  $('#app').innerHTML = html;
+  $('#app').innerHTML = `<div class="cat-layout">${sideHtml}${mainHtml}</div>`;
 
-  $('#catBack').onclick = () => { mode = 'home'; searchQ = ''; render(); window.scrollTo(0, 0); };
+  $('#catBack').onclick = () => { mode = 'home'; searchQ = ''; subCatFilter = 'all'; brandFilter = 'all'; render(); window.scrollTo(0, 0); };
   if ($('#catStartWiz')) $('#catStartWiz').onclick = () => { wizCat = activeCat; wizStep = 0; wizDir = 'next'; mode = 'wiz'; render(); window.scrollTo(0, 0); };
   const qInp = $('#qInp');
-  qInp.oninput = () => { searchQ = qInp.value; pageLimit = 30; renderListOnly(); };
-  if ($('#qClr')) $('#qClr').onclick = () => { searchQ = ''; pageLimit = 30; render(); };
-  if ($('#openFltBtn')) $('#openFltBtn').onclick = () => openFiltersModal(usedBrands);
-  if ($('#clrBrand')) $('#clrBrand').onclick = () => { brandFilter = 'all'; pageLimit = 30; render(); };
-  if ($('#clrStock')) $('#clrStock').onclick = () => { stockOnly = false; pageLimit = 30; render(); };
-  if ($('#clrAllFlt')) $('#clrAllFlt').onclick = () => { brandFilter = 'all'; stockOnly = false; pageLimit = 30; render(); };
-  if ($('#emptyResetBtn')) $('#emptyResetBtn').onclick = () => { brandFilter = 'all'; stockOnly = false; searchQ = ''; pageLimit = 30; render(); };
+  qInp.oninput = () => { searchQ = qInp.value; pageLimit = 36; renderListOnly(); };
+  if ($('#qClr')) $('#qClr').onclick = () => { searchQ = ''; pageLimit = 36; render(); };
+  $('#sortSel').onchange = e => { sortBy = e.target.value || 'def'; pageLimit = 36; render(); };
+  $('#app').querySelectorAll('[data-vm]').forEach(b => b.onclick = () => { viewMode = b.dataset.vm || 'grid'; render(); });
+  $('#app').querySelectorAll('[data-scat]').forEach(b => b.onclick = () => { activeCat = b.dataset.scat; subCatFilter = 'all'; brandFilter = 'all'; pageLimit = 36; render(); window.scrollTo(0, 0); });
+  $('#app').querySelectorAll('[data-ssub],[data-msub]').forEach(b => b.onclick = () => { subCatFilter = b.dataset.ssub || b.dataset.msub || 'all'; pageLimit = 36; render(); });
+  $('#app').querySelectorAll('[data-sbr]').forEach(b => b.onclick = () => { brandFilter = b.dataset.sbr || 'all'; pageLimit = 36; render(); });
+  $('#app').querySelectorAll('[data-sstk]').forEach(b => b.onclick = () => { stockOnly = b.dataset.sstk === '1'; pageLimit = 36; render(); });
+  if ($('#sideReset')) $('#sideReset').onclick = () => { subCatFilter = 'all'; brandFilter = 'all'; stockOnly = false; pageLimit = 36; render(); };
+  if ($('#openFltBtn')) $('#openFltBtn').onclick = () => openFiltersModal(usedBrands, usedSubCats);
+  if ($('#clrSub')) $('#clrSub').onclick = () => { subCatFilter = 'all'; pageLimit = 36; render(); };
+  if ($('#clrBrand')) $('#clrBrand').onclick = () => { brandFilter = 'all'; pageLimit = 36; render(); };
+  if ($('#clrStock')) $('#clrStock').onclick = () => { stockOnly = false; pageLimit = 36; render(); };
+  if ($('#clrAllFlt')) $('#clrAllFlt').onclick = () => { subCatFilter = 'all'; brandFilter = 'all'; stockOnly = false; pageLimit = 36; render(); };
+  if ($('#emptyResetBtn')) $('#emptyResetBtn').onclick = () => { subCatFilter = 'all'; brandFilter = 'all'; stockOnly = false; searchQ = ''; pageLimit = 36; render(); };
   if ($('#emptyCustomBtn')) $('#emptyCustomBtn').onclick = openCustomModal;
-  if ($('#moreBtn')) $('#moreBtn').onclick = () => { pageLimit += 30; render(); };
+  if ($('#moreBtn')) $('#moreBtn').onclick = () => { pageLimit += 36; render(); };
   bindProductCards($('#app'));
 }
 
 function render() {
   if (mode !== 'wiz') clearWizAutoTimer();
   applyLangStatic();
+  document.body.classList.toggle('in-cat', loaded && !orderDone && (mode === 'cat' || mode === 'all'));
   const L = I18N[lang];
   renderCartBar();
 
@@ -2018,7 +2317,10 @@ function openProductModal(p) {
       </div>
       <div class="row" style="justify-content:space-between;align-items:center;margin-top:16px">
         <button type="button" class="btn" id="dmClose2">${esc(L.close)}</button>
-        ${ctrl}
+        <div style="display:flex;gap:8px;align-items:center">
+          <a class="wa-btn" href="${esc(waProductUrl(p))}" target="_blank" rel="noopener">${WA_SVG}<span>${esc(L.waQuick)}</span></a>
+          ${ctrl}
+        </div>
       </div>
     </div>`;
     ov.querySelector('#dmClose').onclick = () => ov.remove();
@@ -2033,19 +2335,26 @@ function openProductModal(p) {
   draw();
 }
 
-function openFiltersModal(usedBrands) {
+function openFiltersModal(usedBrands, usedSubCats = []) {
   const L = I18N[lang];
   const ov = document.createElement('div');
   ov.className = 'ov';
-  let tmpBrand = brandFilter, tmpStock = stockOnly;
+  let tmpSub = subCatFilter, tmpBrand = brandFilter, tmpStock = stockOnly;
 
   function draw() {
-    const cnt = getFiltered({ brand: tmpBrand, stockOnly: tmpStock }).length;
+    const cnt = getFiltered({ subCat: tmpSub, brand: tmpBrand, stockOnly: tmpStock }).length;
     ov.innerHTML = `<div class="sheet">
       <div class="sheet-hd">
         <h2>${esc(L.filtersTitle)}</h2>
         <button type="button" class="btn" id="flClose" aria-label="${esc(L.close)}">×</button>
       </div>
+      ${usedSubCats.length > 1 ? `<div class="fsec">
+        <div class="fsec-t">${esc(L.sideSubcats)}</div>
+        <div class="fpills">
+          <button type="button" class="fpill${tmpSub === 'all' ? ' on' : ''}" data-fsub="all">${esc(L.allSubcats)}</button>
+          ${usedSubCats.map(sc => `<button type="button" class="fpill${tmpSub === sc ? ' on' : ''}" data-fsub="${esc(sc)}">${esc(SUBCAT_META[sc] ? (SUBCAT_META[sc][lang] || SUBCAT_META[sc].ru) : sc)}</button>`).join('')}
+        </div>
+      </div>` : ''}
       ${usedBrands.length > 1 ? `<div class="fsec">
         <div class="fsec-t">${esc(L.fltBrand)}</div>
         <div class="fpills">
@@ -2067,11 +2376,12 @@ function openFiltersModal(usedBrands) {
     </div>`;
 
     ov.querySelector('#flClose').onclick = () => ov.remove();
+    ov.querySelectorAll('[data-fsub]').forEach(b => b.onclick = () => { tmpSub = b.dataset.fsub; draw(); });
     ov.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => { tmpBrand = b.dataset.fb; draw(); });
     ov.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { tmpStock = b.dataset.fs === '1'; draw(); });
-    ov.querySelector('#flReset').onclick = () => { tmpBrand = 'all'; tmpStock = false; draw(); };
+    ov.querySelector('#flReset').onclick = () => { tmpSub = 'all'; tmpBrand = 'all'; tmpStock = false; draw(); };
     ov.querySelector('#flApply').onclick = () => {
-      brandFilter = tmpBrand; stockOnly = tmpStock; pageLimit = 30;
+      subCatFilter = tmpSub; brandFilter = tmpBrand; stockOnly = tmpStock; pageLimit = 36;
       ov.remove();
       render();
     };
