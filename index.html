@@ -804,15 +804,15 @@ const I18N = {
     backShop: 'Mağazaya qayıt',
     goCab: 'Şəxsi kabineti aç',
     cats: {
-      cctv: { t: 'Videomüşahidə', d: 'Kameralar, qeydiyyatçılar, kabel və aksesuarlar' },
-      intercom: { t: 'Domofonlar', d: 'Domofonlar, çağırış panelləri, gözcüklər və kabel' },
-      network: { t: 'Şəbəkə həlləri', d: 'Routerlər, kommutatorlar, Wi-Fi, giriş nöqtələri, kabel' },
+      cctv: { t: 'Videomüşahidə', d: 'Kameralar, qeydiyyatçılar, naqil və aksesuarlar' },
+      intercom: { t: 'Domofonlar', d: 'Domofonlar, çağırış panelləri, gözcüklər və naqil' },
+      network: { t: 'Şəbəkə həlləri', d: 'Routerlər, kommutatorlar, Wi-Fi, giriş nöqtələri, naqil' },
       alarm: { t: 'Təhlükəsizlik sistemləri', d: 'Siqnalizasiya, SKUD, kontroller və kilidlər' },
       smarthome: { t: '«Ağıllı ev» sistemləri', d: 'Ağıllı panellər, sensorlar və avtomatika' },
       electrical: { t: 'Elektrik və işıqlandırma', d: 'Elektrik, avtomatika və LED işıqlandırma' },
       monitors: { t: 'Monitorlar', d: 'Monitorlar, TV, LED ekranlar, videodivar, proyektorlar' },
       ups: { t: 'Batareyalar və UPS', d: 'UPS, akkumulyatorlar və ehtiyat qidalanma' },
-      audio: { t: 'Audio sistemlər', d: 'Gücləndiricilər, səsucaldanlar, kabel və aksesuarlar' },
+      audio: { t: 'Audio sistemlər', d: 'Gücləndiricilər, səsucaldanlar, naqil və aksesuarlar' },
       racks: { t: 'Orqanayzerlər və aksesuarlar', d: 'Şkaflar, paylayıcı qutular, rack kabinələr' },
       barriers: { t: 'Şlaqbaum və turniketlər', d: 'Şlaqbaum, turniket və giriş avtomatikası' }
     },
@@ -838,7 +838,7 @@ const I18N = {
     wizErrOther: 'Aşağıdakı xanaya öz variantınızı yazın.',
     wizErrCams: 'Kamera sayını daxil edin (məsələn, 72).',
     q1Title: 'Kameralar harada quraşdırılacaq?',
-    q1Hint: 'Obyektin növündən kamera korpusu və orta kabel sərfi asılıdır.',
+    q1Hint: 'Obyektin növündən kamera korpusu və orta naqil sərfi asılıdır.',
     q1Opts: [
       { v: 'house', t: 'Fərdi ev + həyət', s: 'Çöl + perimetr, IP67 qoruma' },
       { v: 'apt', t: 'Mənzil', s: 'Daxili kompakt kameralar' },
@@ -860,10 +860,10 @@ const I18N = {
     ],
     q2Ph: 'Dəqiq kamera sayını yazın, məsələn 80',
     q3Title: 'Hansı videomüşahidə sistemini seçirsiniz?',
-    q3Hint: 'Sistem növündən kabel, qidalanma və şəbəkə avadanlığı asılıdır.',
+    q3Hint: 'Sistem növündən naqil, qidalanma və şəbəkə avadanlığı asılıdır.',
     q3Opts: [
-      { v: 'ip', t: 'IP videomüşahidə (rəqəmsal)', s: 'UTP kabel + PoE, yüksək keyfiyyət və analitika', r: 'Tövsiyə' },
-      { v: 'analog', t: 'Analoq (HD-TVI / CVI)', s: 'Koaksial kabel + 12V qidalanma, sərfəli həll' },
+      { v: 'ip', t: 'IP videomüşahidə (rəqəmsal)', s: 'UTP naqil + PoE, yüksək keyfiyyət və analitika', r: 'Tövsiyə' },
+      { v: 'analog', t: 'Analoq (HD-TVI / CVI)', s: 'Koaksial naqil + 12V qidalanma, sərfəli həll' },
       { v: 'unsure', t: 'Bilmirəm — baxış zamanı məsləhət verin', s: 'Universal variant (IP) hesablanacaq' }
     ],
     q4Title: 'Kameraların keyfiyyəti (MP) neçə olsun?',
@@ -886,12 +886,12 @@ const I18N = {
     brandRecShort: 'ustanın tövsiyəsi',
     q5OtherT: 'Digər (gün / həcm əl ilə qeyd et)',
     q5Ph: 'Məsələn, dəqiq 60 gün arxiv lazımdır',
-    q6Title: 'Kamera nöqtələrinə kabellər çəkilibmi?',
-    q6Hint: 'Bundan kabel və montaj xərcinin hesablamaya daxil edilməsi asılıdır.',
+    q6Title: 'Kamera nöqtələrinə naqillər çəkilibmi?',
+    q6Hint: 'Bundan naqil və montaj xərcinin hesablamaya daxil edilməsi asılıdır.',
     q6Opts: [
-      { v: 'turnkey', t: 'Xeyr — sıfırdan «açar təhvil» layihələndirib çəkmək lazımdır', s: 'Orta kabel sərfi və materiallar əlavə ediləcək' },
-      { v: 'partial', t: 'Qismən çəkilib', s: 'Hesablanmış kabelin yarısı əlavə ediləcək' },
-      { v: 'done', t: 'Bəli, kabellər artıq çəkilib', s: 'Kabel əlavə edilmir — yalnız qutu və başlıqlar' },
+      { v: 'turnkey', t: 'Xeyr — sıfırdan «açar təhvil» layihələndirib çəkmək lazımdır', s: 'Orta naqil sərfi və materiallar əlavə ediləcək' },
+      { v: 'partial', t: 'Qismən çəkilib', s: 'Hesablanmış naqilin yarısı əlavə ediləcək' },
+      { v: 'done', t: 'Bəli, naqillər artıq çəkilib', s: 'Naqil əlavə edilmir — yalnız qutu və başlıqlar' },
       { v: 'other', t: 'Digər', s: 'Əl ilə qeyd et' }
     ],
     q6Ph: 'Məsələn, obyekt təmir mərhələsindədir…',
@@ -911,8 +911,8 @@ const I18N = {
     accRj45: 'RJ-45 başlıqlar (Cat5e/6)',
     accRj45D: 'Hər kameraya 2 başlıq + ehtiyat',
     accPoe: (p, n) => `${p}-portlu PoE kommutator`,
-    accPoeD: 'IP kameralar üçün bir kabellə qidalanma və data',
-    accUtp: 'UTP Cat5e / Cat6 kabel',
+    accPoeD: 'IP kameralar üçün bir naqillə qidalanma və data',
+    accUtp: 'UTP Cat5e / Cat6 naqil',
     accUtpD: (m, c) => `Orta hesabla ~${m} m / kamera (${c} kamera)`,
     accBnc: 'BNC başlıqlar (video)',
     accBncD: 'Hər analoq kameraya 2 başlıq',
@@ -920,11 +920,11 @@ const I18N = {
     accDcD: 'Kamera və qida blokunun qoşulması üçün',
     accPsu: '12V qida bloku (paylayıcı qutu)',
     accPsuD: 'Analoq kameralar üçün ehtiyat güclü qidalanma',
-    accCoax: 'Kombinə edilmiş kabel (koaksial + qida)',
+    accCoax: 'Kombinə edilmiş naqil (koaksial + qida)',
     accCoaxD: (m, c) => `Orta hesabla ~${m} m / kamera (${c} kamera)`,
     accHdd: tb => `Videomüşahidə sərt diski (WD Purple / SkyHawk ${tb} TB)`,
     accHddD: d => `Təxminən ${d} arxiv`,
-    accPatch: 'HDMI kabel və patch-kord (qeydiyyatçı üçün)',
+    accPatch: 'HDMI naqil və patch-kord (qeydiyyatçı üçün)',
     accPatchD: 'Qeydiyyatçının monitora və routerə qoşulması',
     unitPcs: 'əd.',
     unitM: 'm',
@@ -933,7 +933,7 @@ const I18N = {
     sumSys: 'Sistem',
     sumMp: 'Keyfiyyət',
     sumArch: 'Arxiv',
-    sumCab: 'Kabel',
+    sumCab: 'Naqil',
     sumBrand: 'Brend',
     calcOrderItem: (cams, sys, mp, brand) => `Videomüşahidə dəsti seçimi: ${cams} kamera, ${sys}, ${mp} MP (${brand})`,
     estTitle: 'Dəstin təxmini hesablanması',
@@ -1026,7 +1026,7 @@ function catTone(id) {
 function catIconSvg(cat) {
   switch (cat) {
     case 'cctv':
-      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l13-4 4 7-13 4z"/><path d="M16 11l3 1 1 3-3 1"/><path d="M6 15v5h5"/></svg>';
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18"/><path d="M4.5 5v2.5A1.5 1.5 0 0 0 6 9h12a1.5 1.5 0 0 0 1.5-1.5V5"/><path d="M5.5 9a6.5 9.5 0 0 0 13 0"/><circle cx="12" cy="13.5" r="2.5"/><circle cx="12" cy="13.5" r=".6" fill="currentColor"/></svg>';
     case 'intercom':
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9.5" r="2.5"/><path d="M8.5 16.5h7"/></svg>';
     case 'network':
@@ -1365,7 +1365,7 @@ const SUBCAT_META = {
   locks:      { ru: 'Замки и автоматика', az: 'Kilidlər və avtomatika' },
   alarm_sys:  { ru: 'Охранные системы', az: 'Mühafizə sistemləri' },
   smart_dev:  { ru: 'Умный дом', az: 'Ağıllı ev' },
-  cab_lan:    { ru: 'Витая пара / Патч-корды', az: 'UTP/FTP kabel və patç-kordlar' },
+  cab_lan:    { ru: 'Витая пара / Патч-корды', az: 'UTP/FTP naqil və patç-kordlar' },
   cab_opt:    { ru: 'Оптика и патч-панели', az: 'Optika və patç-panellər' },
   rack:       { ru: 'Шкафы и стойки', az: 'Şkaflar və stendlər' },
   ups_bat:    { ru: 'ИБП и аккумуляторы', az: 'UPS və akkumulyatorlar' },

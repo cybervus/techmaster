@@ -26,15 +26,15 @@ export const PROC_STAGES = [
 ];
 
 export const SHOP_CATS = [
-  { id: 'cctv',       tone: 't-red',  hasWiz: true, az: 'Videomüşahidə',                ru: 'Видеонаблюдение',          descAz: 'Kameralar, qeydiyyatçılar, kabel və aksesuarlar',      descRu: 'Камеры, регистраторы, кабель и аксессуары' },
-  { id: 'intercom',   tone: 't-warn', hasWiz: true, az: 'Domofonlar',                   ru: 'Домофоны',                 descAz: 'Domofonlar, çağırış panelləri, gözcüklər və kabel',     descRu: 'Домофоны, вызывные панели, глазки и кабель' },
-  { id: 'network',    tone: 't-blue', hasWiz: true, az: 'Şəbəkə həlləri',               ru: 'Сетевые решения',          descAz: 'Routerlər, kommutatorlar, Wi-Fi, giriş nöqtələri, kabel', descRu: 'Роутеры, коммутаторы, Wi-Fi, точки доступа, кабель' },
+  { id: 'cctv',       tone: 't-red',  hasWiz: true, az: 'Videomüşahidə',                ru: 'Видеонаблюдение',          descAz: 'Kameralar, qeydiyyatçılar, naqil və aksesuarlar',      descRu: 'Камеры, регистраторы, кабель и аксессуары' },
+  { id: 'intercom',   tone: 't-warn', hasWiz: true, az: 'Domofonlar',                   ru: 'Домофоны',                 descAz: 'Domofonlar, çağırış panelləri, gözcüklər və naqil',     descRu: 'Домофоны, вызывные панели, глазки и кабель' },
+  { id: 'network',    tone: 't-blue', hasWiz: true, az: 'Şəbəkə həlləri',               ru: 'Сетевые решения',          descAz: 'Routerlər, kommutatorlar, Wi-Fi, giriş nöqtələri, naqil', descRu: 'Роутеры, коммутаторы, Wi-Fi, точки доступа, кабель' },
   { id: 'alarm',      tone: 't-red',  hasWiz: true, az: 'Təhlükəsizlik sistemləri',     ru: 'Системы безопасности',     descAz: 'Siqnalizasiya, SKUD, kontroller və kilidlər',           descRu: 'Сигнализации, СКУД, контроллеры и замки' },
   { id: 'smarthome',  tone: 't-ok',   hasWiz: true, az: '«Ağıllı ev» sistemləri',       ru: 'Системы «Умный дом»',      descAz: 'Ağıllı panellər, sensorlar və avtomatika',              descRu: 'Умные панели, датчики, сенсоры и автоматика' },
   { id: 'electrical', tone: 't-warn', hasWiz: true, az: 'Elektrik və işıqlandırma',     ru: 'Электрика и освещение',    descAz: 'Elektrik, avtomatika və LED işıqlandırma',              descRu: 'Электрика, автоматика и LED-освещение' },
   { id: 'monitors',   tone: 't-purp', hasWiz: true, az: 'Monitorlar',                   ru: 'Мониторы',                 descAz: 'Monitorlar, TV, LED ekranlar, videodivar, proyektorlar', descRu: 'Мониторы, ТВ, LED-экраны, видеостены, проекторы' },
   { id: 'ups',        tone: 't-ok',   hasWiz: true, az: 'Batareyalar və UPS',           ru: 'Батареи и UPS',            descAz: 'UPS, akkumulyatorlar və ehtiyat qidalanma',             descRu: 'ИБП, аккумуляторы и резервное питание' },
-  { id: 'audio',      tone: 't-purp', hasWiz: true, az: 'Audio sistemlər',              ru: 'Аудиосистемы',             descAz: 'Gücləndiricilər, səsucaldanlar, kabel və aksesuarlar',  descRu: 'Усилители, колонки, кабель и аксессуары' },
+  { id: 'audio',      tone: 't-purp', hasWiz: true, az: 'Audio sistemlər',              ru: 'Аудиосистемы',             descAz: 'Gücləndiricilər, səsucaldanlar, naqil və aksesuarlar',  descRu: 'Усилители, колонки, кабель и аксессуары' },
   { id: 'racks',      tone: 't-gray', hasWiz: true, az: 'Orqanayzerlər və aksesuarlar', ru: 'Органайзеры и аксессуары', descAz: 'Şkaflar, paylayıcı qutular, rack kabinələr',            descRu: 'Шкафчики, распред. коробки, rack-стойки' },
   { id: 'barriers',   tone: 't-blue', hasWiz: true, az: 'Şlaqbaum və turniketlər',      ru: 'Шлагбаумы и турникеты',    descAz: 'Şlaqbaum, turniket və giriş avtomatikası',              descRu: 'Шлагбаумы, турникеты и автоматика доступа' }
 ];
@@ -177,7 +177,7 @@ export const WIZ_SCHEMAS = {
       },
       az: {
         t: 'Kameralar harada quraşdırılacaq?',
-        h: 'Obyektin növündən kamera korpusu və orta kabel sərfi asılıdır.',
+        h: 'Obyektin növündən kamera korpusu və orta naqil sərfi asılıdır.',
         sum: 'Obyekt',
         ph: 'Məsələn, avtoyuma, mağaza, kafe…',
         opts: [
@@ -235,11 +235,11 @@ export const WIZ_SCHEMAS = {
       },
       az: {
         t: 'Hansı videomüşahidə sistemini seçirsiniz?',
-        h: 'Sistem növündən kabel, qidalanma və şəbəkə avadanlığı asılıdır.',
+        h: 'Sistem növündən naqil, qidalanma və şəbəkə avadanlığı asılıdır.',
         sum: 'Sistem',
         opts: [
-          ['ip', 'IP videomüşahidə (rəqəmsal)', 'UTP kabel + PoE, yüksək keyfiyyət və analitika', 'Tövsiyə'],
-          ['analog', 'Analoq (HD-TVI / CVI)', 'Koaksial kabel + 12V qidalanma, sərfəli həll'],
+          ['ip', 'IP videomüşahidə (rəqəmsal)', 'UTP naqil + PoE, yüksək keyfiyyət və analitika', 'Tövsiyə'],
+          ['analog', 'Analoq (HD-TVI / CVI)', 'Koaksial naqil + 12V qidalanma, sərfəli həll'],
           ['unsure', 'Bilmirəm — baxış zamanı məsləhət verin', 'Universal variant (IP) hesablanacaq']
         ]
       }
@@ -346,14 +346,14 @@ export const WIZ_SCHEMAS = {
         ]
       },
       az: {
-        t: 'Kamera nöqtələrinə kabellər çəkilibmi?',
-        h: 'Bundan kabel və montaj xərcinin hesablamaya daxil edilməsi asılıdır.',
-        sum: 'Kabel',
+        t: 'Kamera nöqtələrinə naqillər çəkilibmi?',
+        h: 'Bundan naqil və montaj xərcinin hesablamaya daxil edilməsi asılıdır.',
+        sum: 'Naqil',
         ph: 'Məsələn, obyekt təmir mərhələsindədir…',
         opts: [
-          ['turnkey', 'Xeyr — sıfırdan «açar təhvil» layihələndirib çəkmək lazımdır', 'Orta kabel sərfi və materiallar əlavə ediləcək'],
-          ['partial', 'Qismən çəkilib', 'Hesablanmış kabelin yarısı əlavə ediləcək'],
-          ['done', 'Bəli, kabellər artıq çəkilib', 'Kabel əlavə edilmir — yalnız qutu və başlıqlar'],
+          ['turnkey', 'Xeyr — sıfırdan «açar təhvil» layihələndirib çəkmək lazımdır', 'Orta naqil sərfi və materiallar əlavə ediləcək'],
+          ['partial', 'Qismən çəkilib', 'Hesablanmış naqilin yarısı əlavə ediləcək'],
+          ['done', 'Bəli, naqillər artıq çəkilib', 'Naqil əlavə edilmir — yalnız qutu və başlıqlar'],
           ['other', 'Digər', 'Əl ilə qeyd et']
         ]
       }
@@ -409,8 +409,8 @@ export const WIZ_SCHEMAS = {
     { k: 'lock', ico: 'cable',
       ru: { t: 'Нужен ли электрозамок и прокладка кабеля?', h: 'Сразу включим замок, блок питания и кабель в расчёт.', sum: 'Замок / кабель', ph: 'Опишите текущую ситуацию…',
         opts: [['lock_cab','Нужен электрозамок + кабель «под ключ»','Полный комплект с монтажом'],['cab_only','Замок не нужен — только кабель и монтаж','Только вызов и просмотр'],['ready','Замок и кабели уже установлены','Нужен только сам домофон'],['other','Другое','Указать вручную']] },
-      az: { t: 'Elektron kilid və kabel çəkilişi lazımdırmı?', h: 'Kilid, qida bloku və kabeli hesablamaya daxil edək.', sum: 'Kilid / kabel', ph: 'Hazırkı vəziyyəti qeyd edin…',
-        opts: [['lock_cab','Elektron kilid + kabel «açar təhvil»','Tam montaj dəsti'],['cab_only','Kilid lazım deyil — yalnız kabel və montaj','Yalnız zəng və görüntü'],['ready','Kilid və kabellər artıq hazırdır','Yalnız domofon lazımdır'],['other','Digər','Əl ilə qeyd et']] } },
+      az: { t: 'Elektron kilid və naqil çəkilişi lazımdırmı?', h: 'Kilid, qida bloku və naqili hesablamaya daxil edək.', sum: 'Kilid / naqil', ph: 'Hazırkı vəziyyəti qeyd edin…',
+        opts: [['lock_cab','Elektron kilid + naqil «açar təhvil»','Tam montaj dəsti'],['cab_only','Kilid lazım deyil — yalnız naqil və montaj','Yalnız zəng və görüntü'],['ready','Kilid və naqillər artıq hazırdır','Yalnız domofon lazımdır'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'brand', ico: 'shield', cols2: true,
       ru: { t: 'Предпочитаемый бренд', h: 'Покажем в первую очередь модели выбранного бренда.', sum: 'Бренд', ph: 'Введите бренд…',
         opts: [['Hikvision','Hikvision','Работает в приложении Hik-Connect','Топ'],['Dahua','Dahua','Надёжные IP-комплекты, DMSS'],['EZVIZ','EZVIZ','Умные Wi-Fi домофоны и глазки'],['any','Любой (рекомендация мастера)','Подберём лучший по бюджету'],['other','Другое','Указать вручную']] },
@@ -432,12 +432,12 @@ export const WIZ_SCHEMAS = {
       ru: { t: 'Что именно требуется организовать?', h: 'Определим нужен ли PoE-коммутатор, роутер или 4G/Starlink.', sum: 'Задача', ph: 'Опишите задачу…',
         opts: [['combo','Комплекс: Wi-Fi + проводная сеть LAN «под ключ»','Роутер, PoE-коммутатор, точки и розетки','Популярный'],['wifi','Бесшовный Wi-Fi (Mesh / точки доступа)','Убрать «мёртвые зоны» без обрывов'],['lan','Проводная сеть LAN (коммутатор + розетки)','Для ПК, ТВ, камер, серверов'],['lte','Мобильный 4G/5G интернет или Starlink','Для дачи / без оптики'],['other','Другое','Указать вручную']] },
       az: { t: 'Dəqiq nə təşkil etmək lazımdır?', h: 'PoE kommutator, router və ya 4G/Starlink ehtiyacını müəyyən edək.', sum: 'Məqsəd', ph: 'Tələbi yazın…',
-        opts: [['combo','Kompleks: Wi-Fi + kabelli LAN «açar təhvil»','Router, PoE kommutator, nöqtələr, rozetkalar','Populyar'],['wifi','Kəsintisiz Wi-Fi (Mesh / giriş nöqtələri)','Ölü zonaları aradan qaldırmaq'],['lan','Kabelli LAN şəbəkəsi (kommutator + rozetkalar)','PC, TV, kamera və serverlər üçün'],['lte','Mobil 4G/5G internet və ya Starlink','Bağ evi / optikasız ərazi üçün'],['other','Digər','Əl ilə qeyd et']] } },
+        opts: [['combo','Kompleks: Wi-Fi + naqilli LAN «açar təhvil»','Router, PoE kommutator, nöqtələr, rozetkalar','Populyar'],['wifi','Kəsintisiz Wi-Fi (Mesh / giriş nöqtələri)','Ölü zonaları aradan qaldırmaq'],['lan','Naqilli LAN şəbəkəsi (kommutator + rozetkalar)','PC, TV, kamera və serverlər üçün'],['lte','Mobil 4G/5G internet və ya Starlink','Bağ evi / optikasız ərazi üçün'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'cab', ico: 'cable',
       ru: { t: 'Проложены ли сетевые кабели (UTP)?', h: 'Поймём, включать ли кабель Cat6 и розетки в расчёт.', sum: 'Кабели', ph: 'Уточните состояние кабелей…',
         opts: [['turnkey','Нет — проложить с нуля «под ключ»','Включим расчёт кабеля Cat6 и розеток'],['partial','Частично проложены','Нужно дотянуть часть линий'],['done','Да, кабели уже выведены в щиток/стойку','Только оборудование и обжим RJ-45'],['other','Другое','Указать вручную']] },
-      az: { t: 'Şəbəkə kabelləri (UTP) çəkilibmi?', h: 'Cat6 kabel və rozetkaların əlavə olunacağını müəyyən edək.', sum: 'Kabellər', ph: 'Kabel vəziyyətini yazın…',
-        opts: [['turnkey','Xeyr — sıfırdan «açar təhvil» çəkmək lazımdır','Cat6 kabel və rozetkalar hesablanacaq'],['partial','Qismən çəkilib','Bəzi xətləri əlavə çəkmək lazımdır'],['done','Bəli, kabellər artıq şkafa/şitə çıxarılıb','Yalnız avadanlıq və RJ-45 montajı'],['other','Digər','Əl ilə qeyd et']] } },
+      az: { t: 'Şəbəkə naqilləri (UTP) çəkilibmi?', h: 'Cat6 naqil və rozetkaların əlavə olunacağını müəyyən edək.', sum: 'Naqillər', ph: 'Naqil vəziyyətini yazın…',
+        opts: [['turnkey','Xeyr — sıfırdan «açar təhvil» çəkmək lazımdır','Cat6 naqil və rozetkalar hesablanacaq'],['partial','Qismən çəkilib','Bəzi xətləri əlavə çəkmək lazımdır'],['done','Bəli, naqillər artıq şkafa/şitə çıxarılıb','Yalnız avadanlıq və RJ-45 montajı'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'brand', ico: 'shield', cols2: true,
       ru: { t: 'Предпочитаемый бренд', h: 'Отфильтруем каталог по вашему выбору.', sum: 'Бренд', ph: 'Введите бренд…',
         opts: [['Ubiquiti','Ubiquiti (UniFi)','Премиум Wi-Fi для домов и офисов','Топ'],['MikroTik','MikroTik','Мощная маршрутизация и VPN'],['Keenetic','Keenetic','Стабильный Wi-Fi и Mesh для дома'],['TP-Link','TP-Link / Omada','Популярное и надёжное решение'],['Cudy','Cudy','Отличное соотношение цена/скорость'],['any','Любой (рекомендация мастера)','Подберём оптимально под задачу'],['other','Другое','Указать вручную']] },
@@ -463,8 +463,8 @@ export const WIZ_SCHEMAS = {
     { k: 'wire', ico: 'cable',
       ru: { t: 'Беспроводная или проводная система?', h: 'Беспроводная ставится за пару часов без порчи ремонта.', sum: 'Исполнение',
         opts: [['wireless','Беспроводная (без штробления, быстрый монтаж)','Идеально после ремонта','Рекомендуем'],['wired','Проводная (на этапе ремонта)','Закладка кабеля заранее'],['unsure','По рекомендации специалиста','Подскажем на осмотре']] },
-      az: { t: 'Simsiz yoxsa kabelli sistem?', h: 'Simsiz sistem təmirə zərər vermədən bir neçə saata qurulur.', sum: 'Bağlantı',
-        opts: [['wireless','Simsiz (divar qazmadan sürətli montaj)','Təmirdən sonra ideal','Tövsiyə'],['wired','Kabelli (təmir mərhələsində)','Kabelin əvvəlcədən çəkilməsi'],['unsure','Mütəxəssis tövsiyəsi ilə','Baxış zamanı məsləhət verək']] } },
+      az: { t: 'Simsiz yoxsa naqilli sistem?', h: 'Simsiz sistem təmirə zərər vermədən bir neçə saata qurulur.', sum: 'Bağlantı',
+        opts: [['wireless','Simsiz (divar qazmadan sürətli montaj)','Təmirdən sonra ideal','Tövsiyə'],['wired','Naqilli (təmir mərhələsində)','Naqilin əvvəlcədən çəkilməsi'],['unsure','Mütəxəssis tövsiyəsi ilə','Baxış zamanı məsləhət verək']] } },
     { k: 'brand', ico: 'shield', cols2: true,
       ru: { t: 'Предпочитаемый бренд', h: 'Оба лидера рынка доступны со склада и под заказ.', sum: 'Бренд', ph: 'Введите бренд…',
         opts: [['Ajax','Ajax','Премиум беспроводная сигнализация','Топ'],['Hikvision','Hikvision (AX PRO / MinMoe)','Сигнализация + СКУД по лицу в Hik-Connect'],['EZVIZ','EZVIZ','Умные замки и домашние датчики'],['any','Любой (рекомендация мастера)','Подберём лучший вариант'],['other','Другое','Указать вручную']] },
@@ -485,8 +485,8 @@ export const WIZ_SCHEMAS = {
     { k: 'stage', ico: 'cable',
       ru: { t: 'На какой стадии ремонт на объекте?', h: 'Важно для выбора реле с нулевой линией или без неё.', sum: 'Стадия ремонта', ph: 'Уточните этап…',
         opts: [['repair','Идёт ремонт (можно заложить кабели)','Максимум надёжности и вариантов'],['done','Ремонт уже завершён','Беспроводные реле, розетки и датчики'],['plan','Проектирование с нуля','Спроектируем электрику сразу под умный дом'],['other','Другое','Указать вручную']] },
-      az: { t: 'Obyektdə təmir hansı mərhələdədir?', h: 'Rele və kabel seçimini buna görə edəcəyik.', sum: 'Təmir mərhələsi', ph: 'Mərhələni qeyd edin…',
-        opts: [['repair','Təmir gedir (kabel çəkmək mümkündür)','Maksimal etibarlılıq'],['done','Təmir artıq bitib','Simsiz rele, rozetka və sensorlar'],['plan','Sıfırdan layihələndirmə','Elektriki ağıllı evə uyğun planlayaq'],['other','Digər','Əl ilə qeyd et']] } },
+      az: { t: 'Obyektdə təmir hansı mərhələdədir?', h: 'Rele və naqil seçimini buna görə edəcəyik.', sum: 'Təmir mərhələsi', ph: 'Mərhələni qeyd edin…',
+        opts: [['repair','Təmir gedir (naqil çəkmək mümkündür)','Maksimal etibarlılıq'],['done','Təmir artıq bitib','Simsiz rele, rozetka və sensorlar'],['plan','Sıfırdan layihələndirmə','Elektriki ağıllı evə uyğun planlayaq'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'ctrl', ico: 'signal',
       ru: { t: 'Как удобнее управлять системой?', h: 'Подберём шлюз и интерфейс управления.', sum: 'Управление',
         opts: [['app_voice','Смартфон + голос (Siri / Алиса / Google)','Удобно дома и удалённо','Популярный'],['panel','Настенная сенсорная панель + смартфон','Единый центр управления на стене'],['auto','По рекомендации мастера','Подберём оптимальный протокол Zigbee / Wi-Fi']] },
@@ -507,8 +507,8 @@ export const WIZ_SCHEMAS = {
     { k: 'task', ico: 'bolt', cols2: true,
       ru: { t: 'Что именно требуется?', h: 'Подберём автоматику, кабель и освещение.', sum: 'Задача', ph: 'Опишите задачу…',
         opts: [['panel','Сборка / замена электрощита и автоматики','Автоматы, УЗО, реле напряжения','Популярный'],['led','LED-освещение (ленты, светильники, блоки)','Подсветка, треки, уличный свет'],['protect','Защита от скачков + розетки / выключатели','Реле Zubr, замена фурнитуры'],['turnkey','Электромонтаж и кабель «под ключ»','Полная разводка кабеля и щит'],['other','Другое','Указать вручную']] },
-      az: { t: 'Dəqiq nə lazımdır?', h: 'Avtomatika, kabel və işıqlandırmanı seçək.', sum: 'İş növü', ph: 'Tələbi yazın…',
-        opts: [['panel','Elektrik şitinin yığılması / yenilənməsi','Avtomatlar, UZO, gərginlik relesi','Populyar'],['led','LED işıqlandırma (lent, çıraq, qida bloku)','Daxili və çöl LED həlləri'],['protect','Gərginlik qoruması + rozetka / açarlar','Zubr relesi, furnitura'],['turnkey','Sıfırdan elektrik montajı «açar təhvil»','Tam kabel çəkilişi və şit'],['other','Digər','Əl ilə qeyd et']] } },
+      az: { t: 'Dəqiq nə lazımdır?', h: 'Avtomatika, naqil və işıqlandırmanı seçək.', sum: 'İş növü', ph: 'Tələbi yazın…',
+        opts: [['panel','Elektrik şitinin yığılması / yenilənməsi','Avtomatlar, UZO, gərginlik relesi','Populyar'],['led','LED işıqlandırma (lent, çıraq, qida bloku)','Daxili və çöl LED həlləri'],['protect','Gərginlik qoruması + rozetka / açarlar','Zubr relesi, furnitura'],['turnkey','Sıfırdan elektrik montajı «açar təhvil»','Tam naqil çəkilişi və şit'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'scale', ico: 'rack', cols2: true,
       ru: { t: 'Масштаб / площадь объекта', h: 'Рассчитаем размер щита и количество автоматов.', sum: 'Масштаб', ph: 'Укажите площадь или число линий…',
         opts: [['s','До 70 м²','Щит 12 модулей'],['m','70–150 м²','Щит 18–24 модуля'],['l','150–300 м²','Щит 36 модулей'],['xl','300+ м²','Большой щит / несколько щитов'],['other','Другое','Указать вручную']] },
@@ -539,13 +539,13 @@ export const WIZ_SCHEMAS = {
     { k: 'qty', ico: 'monitor', cols2: true,
       ru: { t: 'Сколько экранов требуется?', h: 'Рассчитаем количество кронштейнов и кабелей.', sum: 'Количество', ph: 'Укажите количество…',
         opts: [['1','1 экран','Базовый вариант'],['2','2 экрана','Два поста или зоны'],['3_4','3–4 экрана','Диспетчерская / торговый зал'],['5p','5+ экранов / видеостена','Матрица 2×2, 3×3 и более'],['other','Другое','Указать вручную']] },
-      az: { t: 'Neçə ekran lazımdır?', h: 'Kronşteyn və kabel sayını hesablayaq.', sum: 'Say', ph: 'Sayı qeyd edin…',
+      az: { t: 'Neçə ekran lazımdır?', h: 'Kronşteyn və naqil sayını hesablayaq.', sum: 'Say', ph: 'Sayı qeyd edin…',
         opts: [['1','1 ekran','Əsas variant'],['2','2 ekran','İki post və ya zona'],['3_4','3–4 ekran','Dispetçer / satış zalı'],['5p','5+ ekran / videodivar','2×2, 3×3 və daha böyük'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'mount', ico: 'cable',
       ru: { t: 'Нужен ли кронштейн и подключение HDMI?', h: 'Добавим правильный кронштейн и кабель нужной длины.', sum: 'Крепление / HDMI', ph: 'Укажите длину линии…',
         opts: [['wall_hdmi','Да — настенный кронштейн + кабель HDMI','Полный комплект для монтажа','Рекомендуем'],['ext','Передача HDMI на расстояние >15 м (удлинитель)','По витой паре Cat6 без потерь'],['stand','Только экран (установка на подставку)','Без настенного крепления'],['other','Другое','Указать вручную']] },
-      az: { t: 'Kronşteyn və HDMI qoşulması lazımdırmı?', h: 'Uyğun kronşteyn və kabel əlavə edək.', sum: 'Montaj / HDMI', ph: 'Xəttin uzunluğunu yazın…',
-        opts: [['wall_hdmi','Bəli — divar kronşteyni + HDMI kabel','Tam montaj dəsti','Tövsiyə'],['ext','15 m-dən uzun HDMI ötürülməsi (uzadıcı)','Cat6 kabel üzərindən itkisiz'],['stand','Yalnız ekran (masaüstü dayağa)','Divar montajı olmadan'],['other','Digər','Əl ilə qeyd et']] } },
+      az: { t: 'Kronşteyn və HDMI qoşulması lazımdırmı?', h: 'Uyğun kronşteyn və naqil əlavə edək.', sum: 'Montaj / HDMI', ph: 'Xəttin uzunluğunu yazın…',
+        opts: [['wall_hdmi','Bəli — divar kronşteyni + HDMI naqil','Tam montaj dəsti','Tövsiyə'],['ext','15 m-dən uzun HDMI ötürülməsi (uzadıcı)','Cat6 naqil üzərindən itkisiz'],['stand','Yalnız ekran (masaüstü dayağa)','Divar montajı olmadan'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'brand', ico: 'shield', cols2: true,
       ru: { t: 'Предпочитаемый бренд', h: 'Подберём доступные модели.', sum: 'Бренд', ph: 'Введите бренд…',
         opts: [['Hikvision','Hikvision','Профессиональные мониторы 24/7 и видеостены','Топ'],['Dahua','Dahua','Надёжные мониторы для CCTV'],['Samsung','Samsung / LG','Smart TV и коммерческие панели'],['any','Любой (рекомендация мастера)','Лучший вариант под задачу'],['other','Другое','Указать вручную']] },
@@ -571,7 +571,7 @@ export const WIZ_SCHEMAS = {
     { k: 'form', ico: 'rack',
       ru: { t: 'Форм-фактор (куда ставится ИБП)', h: 'Подберём правильный корпус и кабели.', sum: 'Исполнение',
         opts: [['tower','Напольный / настольный','Обычная установка рядом с техникой'],['rack','В телекоммуникационный шкаф 19" (Rackmount)','Для аккуратной стойки'],['mini','Мини-UPS 12В (компактный для роутера/камер)','Малый размер, долгая работа от 12В'],['unsure','По рекомендации мастера','Подберём по месту']] },
-      az: { t: 'Quraşdırma forması', h: 'Uyğun korpus və kabelləri seçək.', sum: 'Forma',
+      az: { t: 'Quraşdırma forması', h: 'Uyğun korpus və naqilləri seçək.', sum: 'Forma',
         opts: [['tower','Döşəmə / masaüstü','Avadanlığın yanında adi quraşırma'],['rack','19" telekommunikasiya şkafına (Rackmount)','Səliqəli server şkafı üçün'],['mini','Mini-UPS 12V (router / kameralar üçün)','Kompakt ölçü, 12V uzun iş'],['unsure','Ustanın tövsiyəsi ilə','Yerinə görə seçək']] } },
     { k: 'brand', ico: 'shield', cols2: true,
       ru: { t: 'Предпочитаемый бренд', h: 'Работаем с проверенными ИБП и свежими АКБ.', sum: 'Бренд', ph: 'Введите бренд…',
@@ -598,8 +598,8 @@ export const WIZ_SCHEMAS = {
     { k: 'cab', ico: 'cable',
       ru: { t: 'Микрофон и прокладка акустического кабеля', h: 'Определим источник звука и объём кабельных работ.', sum: 'Опции / кабель', ph: 'Уточните пожелания…',
         opts: [['bt_cab','Фоновая музыка (Bluetooth/Wi-Fi) + прокладка кабеля','Полный монтаж с нуля'],['mic_cab','Нужен микрофон + прокладка кабеля «под ключ»','Для объявлений или мероприятий'],['ready','Акустические кабели уже проведены','Нужны только колонки и усилитель'],['other','Другое','Указать вручную']] },
-      az: { t: 'Mikrofon və akustik kabel çəkilişi', h: 'Səs mənbəyini və kabel işlərini müəyyən edək.', sum: 'Seçim / kabel', ph: 'İstəklərinizi yazın…',
-        opts: [['bt_cab','Fon musiqisi (Bluetooth/Wi-Fi) + kabel çəkilişi','Sıfırdan tam montaj'],['mic_cab','Mikrofon + kabel çəkilişi «açar təhvil»','Elanlar və tədbirlər üçün'],['ready','Akustik kabellər artıq çəkilib','Yalnız səsucaldan və gücləndirici'],['other','Digər','Əl ilə qeyd et']] } },
+      az: { t: 'Mikrofon və akustik naqil çəkilişi', h: 'Səs mənbəyini və naqil işlərini müəyyən edək.', sum: 'Seçim / naqil', ph: 'İstəklərinizi yazın…',
+        opts: [['bt_cab','Fon musiqisi (Bluetooth/Wi-Fi) + naqil çəkilişi','Sıfırdan tam montaj'],['mic_cab','Mikrofon + naqil çəkilişi «açar təhvil»','Elanlar və tədbirlər üçün'],['ready','Akustik naqillər artıq çəkilib','Yalnız səsucaldan və gücləndirici'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'brand', ico: 'shield', cols2: true,
       ru: { t: 'Предпочитаемый бренд', h: 'Подберём под ваш бюджет и акустику.', sum: 'Бренд', ph: 'Введите бренд…',
         opts: [['JBL','JBL / Bose','Премиум звучание для кафе и дома','Топ'],['ITC','ITC / DSPPA','Проф. трансляционный звук (100V)'],['Sonos','Sonos / Yamaha','Умный мультирум по Wi-Fi'],['any','Любой (рекомендация мастера)','Оптимальный комплект'],['other','Другое','Указать вручную']] },
@@ -611,11 +611,11 @@ export const WIZ_SCHEMAS = {
       ru: { t: 'Что именно вам требуется?', h: 'Подберём точный размер и совместимые комплектующие.', sum: 'Тип товара', ph: 'Например, уличный термошкаф…',
         opts: [['rack','Телекоммуникационный шкаф 19" / стойка','Для роутеров, коммутаторов, NVR, ИБП','Популярный'],['boxes','Монтажные и распаечные коробки','IP65 герметичные и коробки под камеры'],['duct','Кабель-каналы и гофра-труба (ПВХ / ПНД)','Аккуратная и защищённая прокладка'],['parts','Патч-панели, органайзеры, полки, PDU','Наполнение для готовой 19" стойки'],['other','Другое','Указать вручную']] },
       az: { t: 'Dəqiq nə lazımdır?', h: 'Dəqiq ölçü və uyğun hissələri seçək.', sum: 'Məhsul növü', ph: 'Məsələn, çöl termoşkafı…',
-        opts: [['rack','19" telekommunikasiya şkafı / dayaq','Router, kommutator, NVR, UPS üçün','Populyar'],['boxes','Montaj və paylayıcı qutular','IP65 germetik və kamera qutuları'],['duct','Kabel kanalları və qofra boru (PVX / PND)','Səliqəli və qorunan çəkiliş'],['parts','Patch-panel, orqanayzer, rəf, PDU','Hazır 19" şkafın komplektləşdirilməsi'],['other','Digər','Əl ilə qeyd et']] } },
+        opts: [['rack','19" telekommunikasiya şkafı / dayaq','Router, kommutator, NVR, UPS üçün','Populyar'],['boxes','Montaj və paylayıcı qutular','IP65 germetik və kamera qutuları'],['duct','Naqil kanalları və qofra boru (PVX / PND)','Səliqəli və qorunan çəkiliş'],['parts','Patch-panel, orqanayzer, rəf, PDU','Hazır 19" şkafın komplektləşdirilməsi'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'size', ico: 'focus', cols2: true,
       ru: { t: 'Размер шкафа или объём комплектующих', h: 'Учтём запас места для вентиляции и укладки кабелей.', sum: 'Размер / объём', ph: 'Укажите высоту (U) или количество…',
         opts: [['s','Компактный (4U–6U / до 10 коробок)','Квартира или небольшой офис'],['m','Средний (9U–12U / 10–25 коробок)','Дом или средний офис','Популярный'],['l','Большой (15U–22U / 25–50 коробок)','Серверная или крупный объект'],['xl','Напольная стойка 27U–42U / опт','Бизнес-центр / предприятие'],['other','Другое','Указать вручную']] },
-      az: { t: 'Şkafın ölçüsü və ya material həcmi', h: 'Soyutma və kabel yığımı üçün ehtiyat yeri nəzərə alaq.', sum: 'Ölçü / həcm', ph: 'Hündürlüyü (U) və ya sayı yazın…',
+      az: { t: 'Şkafın ölçüsü və ya material həcmi', h: 'Soyutma və naqil yığımı üçün ehtiyat yeri nəzərə alaq.', sum: 'Ölçü / həcm', ph: 'Hündürlüyü (U) və ya sayı yazın…',
         opts: [['s','Kompakt (4U–6U / 10 qutuya qədər)','Mənzil və ya kiçik ofis'],['m','Orta (9U–12U / 10–25 qutu)','Ev və ya orta ofis','Populyar'],['l','Böyük (15U–22U / 25–50 qutu)','Server otağı və ya böyük obyekt'],['xl','Döşəmə şkafı 27U–42U / topdan','Biznes mərkəzi / müəssisə'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'env', ico: 'home',
       ru: { t: 'Условия установки', h: 'Для улицы нужны УФ-стойкая ПНД-гофра и герметичность IP65.', sum: 'Условия',
@@ -647,8 +647,8 @@ export const WIZ_SCHEMAS = {
     { k: 'site', ico: 'cable',
       ru: { t: 'Подготовка площадки и питание 220В', h: 'Нужны ли бетонирование тумбы и прокладка силового кабеля?', sum: 'Площадка', ph: 'Опишите состояние въезда…',
         opts: [['ready','Основание и кабель 220В уже готовы','Только монтаж и пусконаладка'],['turnkey','Нужно сделать фундамент и кабель «под ключ»','Включим бетонирование, кабель и гофру ПНД'],['inspect','Оцените на месте при осмотре','Согласуем смету после выезда'],['other','Другое','Указать вручную']] },
-      az: { t: 'Meydançanın hazırlığı və 220V xətti', h: 'Beton bünövrə və güc kabeli çəkilişi lazımdırmı?', sum: 'Hazırlıq', ph: 'Girişin vəziyyətini yazın…',
-        opts: [['ready','Bünövrə və 220V kabel artıq hazırdır','Yalnız quraşdırma və sazlama'],['turnkey','Bünövrə və kabel «açar təhvil» lazımdır','Betonlama, kabel və PND qofra daxil'],['inspect','Yerində baxışda qiymətləndirin','Baxışdan sonra smeta təqdim edək'],['other','Digər','Əl ilə qeyd et']] } },
+      az: { t: 'Meydançanın hazırlığı və 220V xətti', h: 'Beton bünövrə və güc naqili çəkilişi lazımdırmı?', sum: 'Hazırlıq', ph: 'Girişin vəziyyətini yazın…',
+        opts: [['ready','Bünövrə və 220V naqil artıq hazırdır','Yalnız quraşdırma və sazlama'],['turnkey','Bünövrə və naqil «açar təhvil» lazımdır','Betonlama, naqil və PND qofra daxil'],['inspect','Yerində baxışda qiymətləndirin','Baxışdan sonra smeta təqdim edək'],['other','Digər','Əl ilə qeyd et']] } },
     { k: 'brand', ico: 'shield', cols2: true,
       ru: { t: 'Предпочитаемый бренд', h: 'Работаем с проверенной европейской и азиатской автоматикой.', sum: 'Бренд', ph: 'Введите бренд…',
         opts: [['CAME','CAME (Италия)','Классика для интенсивных въездов','Топ'],['Nice','Nice / BFT','Надёжная автоматика для шлагбаумов и ворот'],['Hikvision','Hikvision','Шлагбаумы + ANPR камеры + турникеты'],['ZKTeco','ZKTeco','Турникеты и шлагбаумы с СКУД'],['any','Любой (рекомендация мастера)','Оптимально по интенсивности и бюджету'],['other','Другое','Указать вручную']] },
@@ -1026,16 +1026,16 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
       const swPorts = cams <= 4 ? 4 : (cams <= 8 ? 8 : 16);
       const swQty = Math.ceil(cams / swPorts);
       const swBand = swPorts <= 4 ? [65, 95] : (swPorts <= 8 ? [115, 165] : [220, 320]);
-      addAcc('acc_poe', `PoE-коммутатор ${swPorts}-портовый`, `${swPorts}-portlu PoE kommutator`, 'Питание и передача данных для IP-камер по одному кабелю', 'IP kameralar üçün bir kabellə qidalanma və data', swQty, pcs, swBand, { cats: ['network', 'cctv'], regex: /poe.*(коммутатор|kommutator|switch)|(коммутатор|kommutator|switch).*poe|sg108pe/, excludeRegex: /видеорегистратор|videoqeydiyyatçı|qeydiyyatçı|\bnvr\b|\bdvr\b|\bxvr\b|камер|kamera|camera|ds-2c|точк.*доступ|giriş\s*nöqtə|access\s*point/ });
+      addAcc('acc_poe', `PoE-коммутатор ${swPorts}-портовый`, `${swPorts}-portlu PoE kommutator`, 'Питание и передача данных для IP-камер по одному кабелю', 'IP kameralar üçün bir naqillə qidalanma və data', swQty, pcs, swBand, { cats: ['network', 'cctv'], regex: /poe.*(коммутатор|kommutator|switch)|(коммутатор|kommutator|switch).*poe|sg108pe/, excludeRegex: /видеорегистратор|videoqeydiyyatçı|qeydiyyatçı|\bnvr\b|\bdvr\b|\bxvr\b|камер|kamera|camera|ds-2c|точк.*доступ|giriş\s*nöqtə|access\s*point/ });
       if (totalM > 0) {
-        addAcc('acc_utp', 'Кабель UTP Cat5e / Cat6 (витая пара)', 'UTP Cat5e / Cat6 kabel', `Средний расчёт ~${Math.round(perCamM * cabFactor)} м на камеру (${cams} камер)`, `Orta hesabla ~${Math.round(perCamM * cabFactor)} m / kamera (${cams} kamera)`, totalM, m, [1.2, 1.8], { cats: ['network', 'racks', 'cctv'], regex: /utp|cat6|cat5e|витая\s*пара/, excludeRegex: /коммутатор|kommutator|switch|роутер|router|маршрутизатор|marşrutlaşdırıcı|камер|kamera|camera|патч-?панел|patch-?panel|патч-?корд|patch-?kord|patch-?cord|розетк|rozetka|коннектор|konnektor|connector|başlıq/ });
+        addAcc('acc_utp', 'Кабель UTP Cat5e / Cat6 (витая пара)', 'UTP Cat5e / Cat6 naqil', `Средний расчёт ~${Math.round(perCamM * cabFactor)} м на камеру (${cams} камер)`, `Orta hesabla ~${Math.round(perCamM * cabFactor)} m / kamera (${cams} kamera)`, totalM, m, [1.2, 1.8], { cats: ['network', 'racks', 'cctv'], regex: /utp|cat6|cat5e|витая\s*пара/, excludeRegex: /коммутатор|kommutator|switch|роутер|router|маршрутизатор|marşrutlaşdırıcı|камер|kamera|camera|патч-?панел|patch-?panel|патч-?корд|patch-?kord|patch-?cord|розетк|rozetka|коннектор|konnektor|connector|başlıq/ });
       }
     } else {
       addAcc('acc_bnc', 'BNC-разъёмы (видеосигнал)', 'BNC başlıqlar (video)', 'По 2 разъёма на каждую аналоговую камеру', 'Hər analoq kameraya 2 başlıq', cams * 2, pcs, [1.5, 2.5]);
       addAcc('acc_dc', 'Разъёмы питания DC 12В', 'DC 12V qidalanma başlıqları', 'Для подключения питания камер и блока', 'Kamera və qida blokunun qoşulması üçün', cams * 2, pcs, [1, 2]);
       addAcc('acc_psu', 'Блок питания 12В (распределительный бокс)', '12V qida bloku (paylayıcı qutu)', 'Питание аналоговых камер с запасом по току', 'Analoq kameralar üçün ehtiyat güclü qidalanma', Math.max(1, Math.ceil(cams / 8)), pcs, [35, 65]);
       if (totalM > 0) {
-        addAcc('acc_coax', 'Комбинированный кабель (коаксиальный + питание)', 'Kombinə edilmiş kabel (koaksial + qida)', `Средний расчёт ~${Math.round(perCamM * cabFactor)} м на камеру (${cams} камер)`, `Orta hesabla ~${Math.round(perCamM * cabFactor)} m / kamera (${cams} kamera)`, totalM, m, [1.1, 1.7]);
+        addAcc('acc_coax', 'Комбинированный кабель (коаксиальный + питание)', 'Kombinə edilmiş naqil (koaksial + qida)', `Средний расчёт ~${Math.round(perCamM * cabFactor)} м на камеру (${cams} камер)`, `Orta hesabla ~${Math.round(perCamM * cabFactor)} m / kamera (${cams} kamera)`, totalM, m, [1.1, 1.7]);
       }
     }
 
@@ -1048,7 +1048,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
       const approxD = daysLabel(calcArchiveDays(hddUnit * hddQty, cams, mpNum), lang);
       addAcc('acc_hdd', `Жёсткий диск для видеонаблюдения (WD Purple / SkyHawk ${hddUnit} ТБ)`, `Videomüşahidə sərt diski (WD Purple / SkyHawk ${hddUnit} TB)`, `Ориентировочно ${approxD} записи`, `Təxminən ${approxD} arxiv`, hddQty, pcs, hddBand, { regex: /wd purple|skyhawk|hdd|ж[её]стк\S*\s+диск|sərt\s*disk/, excludeRegex: /видеорегистратор|videoqeydiyyatçı|qeydiyyatçı|\bnvr\b|\bdvr\b|\bxvr\b/ });
     }
-    addAcc('acc_patch', 'HDMI-кабель и патч-корд для подключения регистратора', 'HDMI kabel və patch-kord (qeydiyyatçı üçün)', 'Подключение регистратора к монитору и роутеру', 'Qeydiyyatçının monitora və routerə qoşulması', 1, pcs, [12, 22]);
+    addAcc('acc_patch', 'HDMI-кабель и патч-корд для подключения регистратора', 'HDMI naqil və patch-kord (qeydiyyatçı üçün)', 'Подключение регистратора к монитору и роутеру', 'Qeydiyyatçının monitora və routerə qoşulması', 1, pcs, [12, 22]);
     workBand = a.cab === 'done' ? [25 * cams + 40, 40 * cams + 75] : [35 * cams + 40, 55 * cams + 80];
   } else if (catId === 'intercom') {
     const isIp = a.sys !== 'analog';
@@ -1082,7 +1082,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
       addAcc('psu', 'Блок питания 12В + кнопка выхода', '12V qida bloku + çıxış düyməsi', 'Питание замка и выход изнутри', 'Kilidin qidalanması və daxildən çıxış', 1, pcs, [35, 60]);
     }
     if (a.lock !== 'ready') {
-      addAcc('cab', isIp ? 'Кабель UTP Cat6 (витая пара)' : 'Кабель 4-жильный для домофона + питание', isIp ? 'UTP Cat6 kabel' : 'Domofon üçün 4 naqilli kabel', 'Средний расчёт линии от панели до монитора', 'Paneldən monitora orta məsafə', a.obj === 'house' ? 30 : 15, m, [1.2, 1.8]);
+      addAcc('cab', isIp ? 'Кабель UTP Cat6 (витая пара)' : 'Кабель 4-жильный для домофона + питание', isIp ? 'UTP Cat6 naqil' : 'Domofon üçün 4 damarlı naqil', 'Средний расчёт линии от панели до монитора', 'Paneldən monitora orta məsafə', a.obj === 'house' ? 30 : 15, m, [1.2, 1.8]);
     }
     addAcc('mnt', 'Козырёк / монтажный короб и крепёж', 'Yağış qoruyucu / montaj qutusu və bərkidici', 'Защита вызывной панели и аккуратный монтаж', 'Çağırış panelinin qorunması və səliqəli montaj', 1, pcs, [15, 30]);
     workBand = [60 + (a.lock === 'lock_cab' ? 45 : 0) + (a.cfg === '1_2' ? 30 : 0), 110 + (a.lock === 'lock_cab' ? 80 : 0) + (a.cfg === '1_2' ? 50 : 0)];
@@ -1111,7 +1111,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
     if (a.cab !== 'done') {
       const baseM = a.area === 'xl' ? 200 : (a.area === 'l' ? 120 : (a.area === 'm' ? 70 : 40));
       const cabM = a.cab === 'partial' ? Math.round(baseM / 2) : baseM;
-      addAcc('utp', 'Кабель UTP Cat6 (100% медь)', 'UTP Cat6 kabel (100% mis)', 'Прокладка линий до точек доступа и розеток', 'Giriş nöqtələri və rozetkalara xətlər', cabM, m, [1.2, 1.8], {
+      addAcc('utp', 'Кабель UTP Cat6 (100% медь)', 'UTP Cat6 naqil (100% mis)', 'Прокладка линий до точек доступа и розеток', 'Giriş nöqtələri və rozetkalara xətlər', cabM, m, [1.2, 1.8], {
         regex: /utp|cat6|cat5e|витая\s*пара/,
         excludeRegex: /коммутатор|kommutator|switch|роутер|router|маршрутизатор|marşrutlaşdırıcı|камер|kamera|camera|патч-?панел|patch-?panel|патч-?корд|patch-?kord|patch-?cord|розетк|rozetka|коннектор|konnektor|connector|başlıq/
       });
@@ -1170,7 +1170,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
     if (a.scope === 'climate' || a.scope === 'full') {
       addAcc('clim', 'Умные термостаты / ИК-пульты', 'Ağıllı termostatlar / İQ pultlar', 'Управление кондиционерами и отоплением', 'Kondisioner və istilik idarəetməsi', Math.max(1, Math.round(rooms / 2)), pcs, [55, 95]);
     }
-    addAcc('cons', 'Клеммы, кабель и монтажный крепёж', 'Klemmalar, kabel və montaj materialları', 'Для аккуратного подключения модулей', 'Modulların səliqəli qoşulması üçün', 1, pcs, [25, 50]);
+    addAcc('cons', 'Клеммы, кабель и монтажный крепёж', 'Klemmalar, naqil və montaj materialları', 'Для аккуратного подключения модулей', 'Modulların səliqəli qoşulması üçün', 1, pcs, [25, 50]);
     workBand = [80 + rooms * 20, 140 + rooms * 35];
   } else if (catId === 'electrical') {
     const mods = a.scale === 'xl' ? 36 : (a.scale === 'l' ? 36 : (a.scale === 'm' ? 24 : 12));
@@ -1182,7 +1182,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
       addEq('led', 'LED-светильники / лента + блоки питания', 'LED çıraqlar / lent + qida blokları', 'Освещение по зонам объекта', 'Obyekt zonaları üzrə işıqlandırma', lines, pcs, [28, 55]);
     }
     if (a.task === 'turnkey') {
-      addAcc('cab', 'Силовой кабель NYM / ВВГнг (3×1.5 + 3×2.5)', 'Güc kabeli NYM / VVGng (3×1.5 + 3×2.5)', 'Ориентировочный метраж с гофрой', 'Qofra ilə təxmini metraj', lines * 15, m, [2.2, 3.5]);
+      addAcc('cab', 'Силовой кабель NYM / ВВГнг (3×1.5 + 3×2.5)', 'Güc naqili NYM / VVGng (3×1.5 + 3×2.5)', 'Ориентировочный метраж с гофрой', 'Qofra ilə təxmini metraj', lines * 15, m, [2.2, 3.5]);
     }
     addAcc('cons', 'Клеммы, шины, наконечники и крепёж', 'Klemmalar, şinlər və montaj materialları', 'Для безопасной и аккуратной сборки щита', 'Təhlükəsiz və səliqəli yığım üçün', 1, pcs, [25, 50]);
     workBand = [80 + lines * 15 + (a.task === 'turnkey' ? 150 : 0), 150 + lines * 30 + (a.task === 'turnkey' ? 350 : 0)];
@@ -1205,7 +1205,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
     if (a.mount === 'ext') {
       addAcc('ext', 'HDMI-удлинитель по витой паре Cat6 (до 50–100 м)', 'Cat6 üzərindən HDMI uzadıcı (50–100 m)', 'Передача изображения без потерь на большое расстояние', 'Uzaq məsafəyə itkisiz görüntü ötürülməsi', q, pcs, [85, 150]);
     } else {
-      addAcc('hdmi', 'Кабель HDMI 2.0 (4K) + силовой фильтр', 'HDMI 2.0 (4K) kabel + gərginlik filtri', 'Качественное подключение без помех', 'Keyfiyyətli qoşulma üçün', q, pcs, [18, 35]);
+      addAcc('hdmi', 'Кабель HDMI 2.0 (4K) + силовой фильтр', 'HDMI 2.0 (4K) naqil + gərginlik filtri', 'Качественное подключение без помех', 'Keyfiyyətli qoşulma üçün', q, pcs, [18, 35]);
     }
     workBand = a.mount === 'stand' ? [20 * q, 35 * q] : [45 * q, 80 * q];
   } else if (catId === 'ups') {
@@ -1221,7 +1221,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
       addAcc('bat', 'Внешние аккумуляторы AGM / LiFePO4 12В', 'Xarici AGM / LiFePO4 12V akkumulyatorlar', 'Для длительной автономной работы без света', 'Uzunmüddətli avtonom iş üçün', a.time === '8hp' ? 4 : 2, pcs, [130, 240], { filter: (_, hay) => classifyUpsRole(hay) === 'bat' });
     }
     if (a.form === 'rack') {
-      addAcc('pdu', 'Блок розеток PDU 19" 1U + кабели IEC', 'PDU 19" 1U rozetka bloku + IEC kabellər', 'Аккуратное распределение питания в шкафу', 'Şkafda səliqəli enerji paylanması', 1, pcs, [55, 95]);
+      addAcc('pdu', 'Блок розеток PDU 19" 1U + кабели IEC', 'PDU 19" 1U rozetka bloku + IEC naqillər', 'Аккуратное распределение питания в шкафу', 'Şkafda səliqəli enerji paylanması', 1, pcs, [55, 95]);
     }
     workBand = (a.time === '3_6h' || a.time === '8hp') ? [60, 120] : [30, 65];
   } else if (catId === 'audio') {
@@ -1230,7 +1230,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
     addEq('amp', 'Усилитель / трансляционный микшер', 'Gücləndirici / translyasiya mikşeri', 'С Bluetooth / USB и регулировкой зон', 'Bluetooth / USB və zona tənzimləməsi ilə', 1, pcs, ampBand, { regex: /усилител|gücləndirici|amplifier|микшер|mikşer|mixer|ресивер|resiver|receiver/, brand: a.brand });
     addEq('spk', 'Комплект колонок', 'Səsucaldan dəsti', 'Ориентировочное число под выбранную площадь', 'Seçilmiş sahəyə uyğun təxmini say', spkCnt, pcs, a.spk === 'sub' ? [140, 240] : [75, 135], { regex: /колонк|səsucaldan|speaker|динамик|dinamik|акустик|akustik|сабвуфер|sabvufer|subwoofer/, brand: a.brand });
     if (a.cab !== 'ready') {
-      addAcc('cab', 'Акустический кабель 2×1.5 мм² (медь)', 'Akustik kabel 2×1.5 mm² (mis)', 'Прокладка линий до каждой колонки', 'Hər səsucaldana xətt çəkilişi', spkCnt * 15, m, [1.5, 2.5]);
+      addAcc('cab', 'Акустический кабель 2×1.5 мм² (медь)', 'Akustik naqil 2×1.5 mm² (mis)', 'Прокладка линий до каждой колонки', 'Hər səsucaldana xətt çəkilişi', spkCnt * 15, m, [1.5, 2.5]);
     }
     if (a.cab === 'mic_cab') {
       addAcc('mic', 'Микрофон (настольный или радиомикрофон)', 'Mikrofon (masaüstü və ya radiomikrofon)', 'Для объявлений и выступлений', 'Elanlar və çıxışlar üçün', 1, pcs, [95, 180]);
@@ -1240,7 +1240,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
     const qty = a.size === 'xl' ? 30 : (a.size === 'l' ? 20 : (a.size === 'm' ? 12 : 6));
     if (a.kind === 'rack') {
       const rBand = a.size === 'xl' ? [680, 1150] : (a.size === 'l' ? [360, 560] : (a.size === 'm' ? [220, 340] : [130, 210]));
-      addEq('rack_cab', 'Телекоммуникационный шкаф 19"', '19" telekommunikasiya şkafı', 'Для размещения активного оборудования и кабелей', 'Aktiv avadanlıq və kabellərin yığılması üçün', 1, pcs, rBand, {
+      addEq('rack_cab', 'Телекоммуникационный шкаф 19"', '19" telekommunikasiya şkafı', 'Для размещения активного оборудования и кабелей', 'Aktiv avadanlıq və naqillərin yığılması üçün', 1, pcs, rBand, {
         regex: /шкаф|şkaf|rack|стойк|dayaq|kabinet|cabinet/,
         excludeRegex: /полк|rəf|shelf|органайзер|orqanayzer|патч|patch|pdu|розетк|rozetka/,
         brand: a.brand
@@ -1248,14 +1248,14 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
     } else if (a.kind === 'parts') {
       addEq('rack_parts', 'Комплект наполнения стойки 19"', '19" şkaf komplektləşdirmə dəsti', 'Полки, органайзеры и элементы крепления', 'Rəf, orqanayzer və bərkidicilər', 1, pcs, [90, 160], { regex: /полк|rəf|shelf|органайзер|orqanayzer|organizer|патч-?панел|patch-?panel|pdu/, brand: a.brand });
     } else {
-      addEq('rack_box', a.env === 'out' ? 'Герметичные коробки IP65 (УФ-стойкие)' : 'Монтажные коробки / кабель-канал', a.env === 'out' ? 'IP65 germetik qutular (UV davamlı)' : 'Montaj qutuları / kabel kanalı', 'Расчёт под указанный объём', 'Seçilmiş həcmə uyğun', qty, pcs, a.env === 'out' ? [12, 22] : [6, 12], { regex: /коробк|qutu|box|канал|kanal|duct|tray/, brand: a.brand });
+      addEq('rack_box', a.env === 'out' ? 'Герметичные коробки IP65 (УФ-стойкие)' : 'Монтажные коробки / кабель-канал', a.env === 'out' ? 'IP65 germetik qutular (UV davamlı)' : 'Montaj qutuları / naqil kanalı', 'Расчёт под указанный объём', 'Seçilmiş həcmə uyğun', qty, pcs, a.env === 'out' ? [12, 22] : [6, 12], { regex: /коробк|qutu|box|канал|kanal|duct|tray/, brand: a.brand });
     }
     if (a.kind === 'rack' || a.kind === 'parts') {
-      addAcc('pp', 'Патч-панель Cat6 19" + кабельный органайзер 1U', 'Cat6 19" patch-panel + 1U kabel orqanayzeri', 'Для аккуратной коммутации кабелей в шкафу', 'Şkafda səliqəli kabel yığımı üçün', 1, pcs, [45, 80]);
+      addAcc('pp', 'Патч-панель Cat6 19" + кабельный органайзер 1U', 'Cat6 19" patch-panel + 1U naqil orqanayzeri', 'Для аккуратной коммутации кабелей в шкафу', 'Şkafda səliqəli naqil yığımı üçün', 1, pcs, [45, 80]);
       addAcc('pdu', 'Блок розеток PDU 19" 1U + полка', 'PDU 19" 1U rozetka bloku + rəf', 'Питание и размещение оборудования', 'Avadanlıqların qidalanması və yerləşdirilməsi', 1, pcs, [55, 95]);
       addAcc('kit', 'Комплект крепежа M6 (винты + гайки + стяжки)', 'M6 montaj dəsti (bolt + qayka + bağlayıcı)', 'Для фиксации оборудования в направляющих', 'Avadanlığın bərkidilməsi üçün', 1, pcs, [12, 22]);
     } else {
-      addAcc('gof', a.env === 'out' ? 'Гофра-труба ПНД уличная с протяжкой' : 'Гофра-труба ПВХ с протяжкой', a.env === 'out' ? 'Çöl üçün PND qofra boru' : 'Daxili PVX qofra boru', 'Защита кабельных трасс', 'Kabel xətlərinin qoruması', qty * 5, m, a.env === 'out' ? [1.4, 2.2] : [0.8, 1.4]);
+      addAcc('gof', a.env === 'out' ? 'Гофра-труба ПНД уличная с протяжкой' : 'Гофра-труба ПВХ с протяжкой', a.env === 'out' ? 'Çöl üçün PND qofra boru' : 'Daxili PVX qofra boru', 'Защита кабельных трасс', 'Naqil xətlərinin qoruması', qty * 5, m, a.env === 'out' ? [1.4, 2.2] : [0.8, 1.4]);
     }
     workBand = a.kind === 'rack' ? (a.size === 'xl' ? [160, 280] : [75, 140]) : [45, 95];
   } else if (catId === 'barriers') {
@@ -1286,7 +1286,7 @@ export function computeEstimate(rawCatId, rawAnswers = {}, catalogItems = [], la
       addAcc('skud', 'Считыватель / терминал СКУД + карты доступа', 'SKUD oxuyucu / terminal + keçid kartları', 'Контроль прохода сотрудников', 'İşçilərin keçid nəzarəti', 1, pcs, [190, 340]);
     }
     if (a.site === 'turnkey') {
-      addAcc('pwr', 'Силовой кабель 3×2.5 + гофра ПНД уличная', 'Güc kabeli 3×2.5 + çöl PND qofra', 'Подводка питания 220В к тумбе', '220V enerjinin çəkilməsi', 30, m, [2.5, 4.0]);
+      addAcc('pwr', 'Силовой кабель 3×2.5 + гофра ПНД уличная', 'Güc naqili 3×2.5 + çöl PND qofra', 'Подводка питания 220В к тумбе', '220V enerjinin çəkilməsi', 30, m, [2.5, 4.0]);
     }
     workBand = [
       220 + (a.site === 'turnkey' ? 150 : 0) + ((a.access === 'anpr' || a.kind === 'anpr') ? 90 : 0),
