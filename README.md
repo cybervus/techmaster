@@ -1,2 +1,3 @@
 # techmaster
-easy solution to plan
+project for device installators
+by Vusal Alakbarov
