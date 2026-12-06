@@ -363,6 +363,7 @@ textarea{min-height:84px;resize:vertical}
     <div id="date"></div>
   </div>
   <div class="hact" id="hact" hidden>
+    <a class="btn ic" href="./project" style="text-decoration:none" title="Проекты и чертежи объектов">📐 Проекты</a>
     <button class="btn p" id="add" data-act="fab">Новая задача</button>
     <button class="btn ic" id="menuBtn" data-act="menu" aria-label="Меню и данные" title="Меню и данные">⋯</button>
   </div>
@@ -496,6 +497,11 @@ function getClientObjects(c) {
       stage: PROC_STAGE_IDS.has(o.stage) ? o.stage : '',
       msg: String(o.msg || '').trim(),
       pct: (o.pct !== undefined && o.pct !== '' && o.pct !== null && Number.isFinite(Number(o.pct))) ? Math.max(0, Math.min(100, Math.round(Number(o.pct)))) : null,
+      projId: String(o.projId || ''),
+      projPct: Number.isFinite(Number(o.projPct)) ? Number(o.projPct) : null,
+      projPoints: Number(o.projPoints) || 0,
+      projArea: Number(o.projArea) || 0,
+      projCableM: Number(o.projCableM) || 0,
       items: Array.isArray(o.items) ? o.items.map(normObjItem).filter(x => x.name) : [],
       services: Array.isArray(o.services) ? o.services.map(normObjSvc).filter(s => s.name) : [],
       payments: Array.isArray(o.payments) ? o.payments.map(normObjPay).filter(p => p.amount > 0) : []
@@ -1695,7 +1701,10 @@ function clientWorkspaceHtml(c) {
           <h3>${esc(obj.name)}<span class="cw-pill">${s.pct}% · ${s.doneCnt}/${s.objTasks.length} раб.</span></h3>
           ${obj.address ? `<div class="links meta"><a href="https://maps.apple.com/?q=${encodeURIComponent(obj.address)}" target="_blank" rel="noopener">${esc(obj.address)}</a></div>` : ''}
         </div>
-        <button type="button" class="btn" data-act="editobj" data-id="${c.id}" data-oid="${esc(obj.id)}">Настройки объекта</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <a class="btn p" href="./project?clientId=${encodeURIComponent(c.id)}&objId=${encodeURIComponent(obj.id)}" style="text-decoration:none">📐 Чертёж${obj.projPoints ? ` (${obj.projPoints} т.)` : ''}</a>
+          <button type="button" class="btn" data-act="editobj" data-id="${c.id}" data-oid="${esc(obj.id)}">Настройки объекта</button>
+        </div>
       </div>
       <div class="pbar">
         <div class="pbar-ok" style="width:${doneW.toFixed(1)}%"></div>
@@ -1796,7 +1805,10 @@ function clientWorkspaceHtml(c) {
     ${objTab === 'overview' ? `<div class="cw-card">
       <div class="cw-card-hd">
         <h3>Этапы и информация по объекту</h3>
-        <button type="button" class="btn" data-act="editobj" data-id="${c.id}" data-oid="${esc(obj.id)}">Настройки объекта</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <a class="btn p" href="./project?clientId=${encodeURIComponent(c.id)}&objId=${encodeURIComponent(obj.id)}" style="text-decoration:none">📐 Чертёж${obj.projPoints ? ` (${obj.projPoints} т.)` : ''}</a>
+          <button type="button" class="btn" data-act="editobj" data-id="${c.id}" data-oid="${esc(obj.id)}">Настройки объекта</button>
+        </div>
       </div>
       ${obj.msg ? `<div class="meta" style="margin-bottom:10px">💬 Сообщение для клиента: <b>${esc(obj.msg)}</b></div>` : ''}
       <div class="proc-bar" role="group" aria-label="Этап процедуры">${(() => {
@@ -2390,7 +2402,7 @@ function openObjectModal(clientId, objId) {
     const curObjs = getClientObjects(cur);
     const bRaw = Number(f.budget);
     const pRaw = String(f.pct || '').trim();
-    const updatedObj = {
+    const updatedObj = Object.assign({}, existing || {}, {
       id: existing ? existing.id : o.id,
       name: (f.name || '').trim() || 'Объект',
       address: (f.address || '').trim(),
@@ -2401,7 +2413,7 @@ function openObjectModal(clientId, objId) {
       items: existing ? existing.items : [],
       services: existing ? existing.services : [],
       payments: existing ? existing.payments : []
-    };
+    });
     const nextObjs = existing
       ? curObjs.map(x => x.id === existing.id ? updatedObj : x)
       : [...curObjs, updatedObj];
