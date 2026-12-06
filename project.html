@@ -1,0 +1,2516 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Проекты и чертежи — Techmaster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191c22" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --bg:#f4f6f9;--card:#ffffff;--elev:#ffffff;--text:#181e26;--muted:#6d7686;--line:#e7eaf0;
+  --accent:#e52520;--accent-h:#c81d18;--soft:#fdecec;--on:#ffffff;
+  --ok:#00a86b;--ok-bg:#e6f7ef;--warn:#ea7c10;--warn-bg:#fff4e5;
+  --blue:#2563eb;--blue-bg:#edf3ff;--purp:#7c3aed;--purp-bg:#f3efff;
+  --sh:0 2px 12px rgba(15,23,42,.05);--sh-lg:0 16px 40px rgba(15,23,42,.16);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1014;--card:#171a21;--elev:#1e222b;--text:#f1f4f8;--muted:#8f99a8;--line:#262b36;
+    --accent:#f03e38;--accent-h:#d62b25;--soft:#341819;--on:#ffffff;
+    --ok:#12c483;--ok-bg:#112e24;--warn:#fb923c;--warn-bg:#332211;
+    --blue:#60a5fa;--blue-bg:#17253d;--purp:#a78bfa;--purp-bg:#241c3d;
+    --sh:0 2px 14px rgba(0,0,0,.35);--sh-lg:0 18px 44px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1014;--card:#171a21;--elev:#1e222b;--text:#f1f4f8;--muted:#8f99a8;--line:#262b36;
+  --accent:#f03e38;--accent-h:#d62b25;--soft:#341819;--on:#ffffff;
+  --ok:#12c483;--ok-bg:#112e24;--warn:#fb923c;--warn-bg:#332211;
+  --blue:#60a5fa;--blue-bg:#17253d;--purp:#a78bfa;--purp-bg:#241c3d;
+  --sh:0 2px 14px rgba(0,0,0,.35);--sh-lg:0 18px 44px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{
+  margin:0 auto;max-width:1160px;background:var(--bg);color:var(--text);
+  font:14.5px/1.45 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding:env(safe-area-inset-top,0px) 14px calc(36px + env(safe-area-inset-bottom,0px));
+  overflow-x:clip;
+}
+a{color:inherit;text-decoration:none}
+
+/* Header & Breadcrumbs */
+header{
+  position:sticky;top:0;z-index:20;margin:0 -14px 12px;padding:10px 14px;
+  background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--sh);
+  display:flex;flex-direction:column;gap:8px;
+}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  flex:none;width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,#f03e38,#c81914);color:#fff;
+  display:grid;place-items:center;box-shadow:0 3px 10px rgba(229,37,32,.25);
+  transition:transform .2s ease;
+}
+.logo:hover{transform:scale(1.04)}
+.logo svg{width:24px;height:24px;display:block}
+.hdr-txt{min-width:0}
+.hdr-txt h1{margin:0;font-size:17px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-sub{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:1px}
+.sync-dot{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.sync-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);transition:background .2s}
+.sync-dot.saving::before{background:var(--warn);animation:pulse .9s infinite}
+.sync-dot.err::before{background:var(--accent)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.hact{display:flex;align-items:center;gap:6px;flex:none}
+.crumbs{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.crumbs::-webkit-scrollbar{display:none}
+.crumb{
+  flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;
+}
+.crumb:hover{background:var(--bg);color:var(--text)}
+.crumb.on{background:var(--soft);color:var(--accent);border-color:transparent;cursor:default}
+.crumb-sep{color:var(--muted);opacity:.5;font-size:12px;flex:none}
+
+/* Buttons & Inputs */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);background:var(--bg);color:var(--text);
+  border-radius:10px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;
+  cursor:pointer;transition:transform .12s ease,opacity .15s ease,background .15s ease,border-color .15s ease;
+  white-space:nowrap;
+}
+.btn:hover{border-color:var(--muted)}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn svg{width:16px;height:16px;flex:none;display:block}
+.btn.p{background:linear-gradient(135deg,#f03e38,#d61c17);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(229,37,32,.22)}
+.btn.p:hover{opacity:.94}
+.btn.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.btn.d{background:var(--soft);color:var(--accent);border-color:transparent}
+.btn.ic{padding:8px 10px;background:var(--card)}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+input,select,textarea{
+  width:100%;font:inherit;font-size:14.5px;color:var(--text);background:var(--bg);
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237b8494' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+textarea{min-height:76px;resize:vertical}
+label.lbl{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+
+/* Animations & Layout Containers */
+@keyframes lvlIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lvl-enter{animation:lvlIn .2s ease-out}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card-hd h2{margin:0;font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-hd h2 svg{width:18px;height:18px;color:var(--accent);flex:none}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.pill.blue{background:var(--blue-bg);color:var(--blue);border-color:transparent}
+.pill.red{background:var(--soft);color:var(--accent);border-color:transparent}
+.pill.purp{background:var(--purp-bg);color:var(--purp);border-color:transparent}
+
+/* KPI Tiles + Animated Ring */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (min-width:640px){.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--sh);
+  display:flex;align-items:center;gap:10px;transition:transform .15s ease;
+}
+.kpi:hover{transform:translateY(-1px)}
+.kpi-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--bg);color:var(--text)}
+.kpi-ico.red{background:var(--soft);color:var(--accent)}
+.kpi-ico.blue{background:var(--blue-bg);color:var(--blue)}
+.kpi-ico.ok{background:var(--ok-bg);color:var(--ok)}
+.kpi-ico.purp{background:var(--purp-bg);color:var(--purp)}
+.kpi-ico svg{width:18px;height:18px}
+.kpi-v{font-size:18px;font-weight:700;line-height:1.15}
+.kpi-k{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.prog-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ring-wrap{display:flex;align-items:center;gap:12px}
+.ring{width:54px;height:54px;flex:none;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--line);stroke-width:5}
+.ring-fg{fill:none;stroke:var(--ok);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .55s ease}
+
+/* Filters, Cards Grid */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.chip.on{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:680px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1020px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.item-card{
+  background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px;
+  box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;gap:10px;
+  transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;
+}
+.item-card:hover{transform:translateY(-2px);border-color:var(--muted);box-shadow:var(--sh-lg)}
+.item-top{display:flex;align-items:flex-start;gap:11px}
+.item-thumb{
+  width:46px;height:46px;border-radius:11px;flex:none;overflow:hidden;
+  background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);
+}
+.item-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.item-thumb svg{width:22px;height:22px}
+.item-ttl{font-weight:700;font-size:15px;line-height:1.25}
+.item-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.item-stats{display:flex;flex-wrap:wrap;gap:6px}
+.pbar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.pbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok));border-radius:999px;transition:width .4s ease}
+
+/* Selector Grid (Room types, Device types, Cable types) */
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px}
+.ic-opt{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:10px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);
+  color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-align:center;
+  transition:all .14s ease;
+}
+.ic-opt svg{width:20px;height:20px;color:var(--muted);transition:color .14s}
+.ic-opt:hover{border-color:var(--muted)}
+.ic-opt.on{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.ic-opt.on svg{color:var(--accent)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* Interactive 2D Blueprint Studio */
+.bp-card{padding:12px}
+.bp-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.bp-tool{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:9px;
+  border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
+}
+.bp-tool svg{width:15px;height:15px}
+.bp-tool.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.bp-subbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+.bp-stage{
+  position:relative;width:100%;height:clamp(340px,56vh,560px);border-radius:13px;
+  border:1px solid var(--line);background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+.bp-stage.mini{height:clamp(240px,38vh,360px)}
+.bp-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.bp-zoom{
+  position:absolute;top:10px;right:10px;z-index:3;display:flex;flex-direction:column;gap:4px;
+}
+.bp-zbtn{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-weight:700;font-size:15px;cursor:pointer;box-shadow:var(--sh);display:grid;place-items:center;
+}
+.bp-popup{
+  position:absolute;z-index:5;width:min(310px,calc(100% - 20px));background:var(--elev);
+  border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--sh-lg);
+  animation:lvlIn .16s ease-out;
+}
+@media (max-width:600px){
+  .bp-popup{left:10px!important;right:10px!important;bottom:10px!important;top:auto!important;width:auto}
+}
+.bp-pop-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.bp-pop-len{
+  background:var(--blue-bg);color:var(--blue);border-radius:10px;padding:8px 10px;margin:7px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.bp-pop-len b{font-size:17px}
+.bp-hint{font-size:12px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:10px}
+
+/* Photo / PDF Gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-top:8px}
+.gal-it{
+  position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+  background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.gal-it img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-pdf{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;text-align:center;color:var(--accent);font-size:11.5px;font-weight:700}
+.gal-pdf svg{width:30px;height:30px}
+.gal-tag{position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.68);color:#fff;font-size:10px;font-weight:600;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-del{
+  position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:7px;border:0;
+  background:rgba(0,0,0,.68);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;
+}
+.up-prog{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+.up-prog > i{display:block;height:100%;background:var(--blue);transition:width .2s}
+
+/* Modals, Auth & Toast */
+.ov{
+  position:fixed;inset:0;z-index:40;background:rgba(10,14,20,.56);backdrop-filter:blur(3px);
+  display:flex;align-items:flex-end;justify-content:center;padding:0;
+}
+.sheet{
+  width:100%;max-width:600px;max-height:90dvh;overflow-y:auto;background:var(--card);
+  border-radius:18px 18px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));
+  box-shadow:var(--sh-lg);border-top:1px solid var(--line);
+}
+@media (min-width:640px){
+  .ov{align-items:center;padding:20px}
+  .sheet{border-radius:18px;border:1px solid var(--line);padding:22px}
+}
+.sheet h3{margin:0 0 12px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.auth-box{max-width:420px;margin:36px auto}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;
+  background:#1c2128;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;
+  box-shadow:var(--sh-lg);max-width:calc(100vw - 28px);text-align:center;animation:lvlIn .18s ease-out;
+}
+pre.rules-code{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;overflow-x:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-row">
+    <div class="brand">
+      <a class="logo" href="./adminxana" title="Вернуться в админку">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M16.09 6.35 L16.57 2.33 L23.43 2.33 L23.91 6.35 A14.2 14.2 0 0 1 29.86 9.79 L33.58 8.19 L37.02 14.14 L33.78 16.56 A14.2 14.2 0 0 1 33.78 23.44 L37.02 25.86 L33.58 31.81 L29.86 30.21 A14.2 14.2 0 0 1 23.91 33.65 L23.43 37.67 L16.57 37.67 L16.09 33.65 A14.2 14.2 0 0 1 10.14 30.21 L6.42 31.81 L2.98 25.86 L6.22 23.44 A14.2 14.2 0 0 1 6.22 16.56 L2.98 14.14 L6.42 8.19 L10.14 9.79 A14.2 14.2 0 0 1 16.09 6.35 Z"/>
+          <circle cx="20" cy="20" r="8.8"/>
+          <path d="M20 20V14.2"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="12s" repeatCount="indefinite"/></path>
+          <path d="M20 20l4.2 2.4"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="60s" repeatCount="indefinite"/></path>
+        </svg>
+      </a>
+      <div class="hdr-txt">
+        <h1 id="pgTitle">Проекты объектов</h1>
+        <div class="hdr-sub">
+          <a href="./adminxana" style="font-weight:600;color:var(--blue)">← Админка</a>
+          <span id="syncStat" class="sync-dot" hidden>Сохранено</span>
+        </div>
+      </div>
+    </div>
+    <div class="hact" id="hact">
+      <button type="button" class="btn ic" id="themeBtn" aria-label="Сменить тему" title="Тема"></button>
+      <button type="button" class="btn p" id="topAddBtn" hidden></button>
+    </div>
+  </div>
+  <nav class="crumbs" id="crumbs" hidden aria-label="Навигация по объекту"></nav>
+</header>
+
+<main id="app"><div class="empty">Загрузка…</div></main>
+<input type="file" id="filePick" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,.jpg,.jpeg,.png" multiple hidden>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { initializeFirestore, getFirestore, persistentLocalCache, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
+import { firebaseConfig } from './firebase-config.js';
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const storage = getStorage(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache() }); } catch (e) { db = getFirestore(app); }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const r1 = n => Math.round((Number(n) || 0) * 10) / 10;
+
+/* ---------------- Dictionaries & SVG Icons ---------------- */
+const ROOM_TYPES = [
+  { id: 'room',     label: 'Комната' },
+  { id: 'hall',     label: 'Холл' },
+  { id: 'corridor', label: 'Коридор' },
+  { id: 'tech',     label: 'Тех. зона' },
+  { id: 'server',   label: 'Серверная' },
+  { id: 'other',    label: 'Другое' }
+];
+const POINT_PURPOSES = [
+  { id: 'camera', label: 'Камера',          code: 'CAM', defCable: 'utp_cat6', defH: 2.7 },
+  { id: 'motion', label: 'Датчик движения', code: 'PIR', defCable: 'utp_cat5e', defH: 2.3 },
+  { id: 'ap',     label: 'Точка доступа',   code: 'AP',  defCable: 'utp_cat6', defH: 2.9 },
+  { id: 'outlet', label: 'Розетка LAN/220', code: 'RJ',  defCable: 'utp_cat6', defH: 0.35 },
+  { id: 'audio',  label: 'Аудио колонка',   code: 'SPK', defCable: 'acoustic', defH: 2.8 },
+  { id: 'server', label: 'Точка сбора',     code: 'SRV', defCable: 'utp_cat6', defH: 1.5 },
+  { id: 'other',  label: 'Другое',          code: 'PT',  defCable: 'utp_cat6', defH: 2.2 }
+];
+const CABLE_TYPES = [
+  { id: 'utp_cat6',  label: 'UTP Cat6',             color: '#2563eb' },
+  { id: 'utp_cat5e', label: 'UTP Cat5e',            color: '#0284c7' },
+  { id: 'ftp_cat6',  label: 'FTP Cat6',             color: '#7c3aed' },
+  { id: 'coax_pwr',  label: 'Коаксиал + питание',   color: '#ea7c10' },
+  { id: 'acoustic',  label: 'Акустический 2×1.5',   color: '#db2777' },
+  { id: 'power',     label: 'Силовой 3×2.5',        color: '#e52520' },
+  { id: 'fiber',     label: 'Оптика',               color: '#00a86b' },
+  { id: 'other',     label: 'Другое',               color: '#6d7686' }
+];
+const POINT_STATUSES = [
+  { id: 'planned', label: 'Запланировано', cls: 'warn' },
+  { id: 'cabled',  label: 'Кабель протянут', cls: 'blue' },
+  { id: 'mounted', label: 'Смонтировано',  cls: 'purp' },
+  { id: 'done',    label: 'Готово',        cls: 'ok' }
+];
+
+function ico(name) {
+  switch (name) {
+    case 'indoor':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/></svg>';
+    case 'outdoor':  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7"/><path d="M7 15h10l-5-11z"/><path d="M3 22h18"/></svg>';
+    case 'floor':    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>';
+    case 'room':     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/></svg>';
+    case 'hall':     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/><path d="M12 4v16"/></svg>';
+    case 'corridor': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16"/><path d="M20 4v16"/><path d="M8 8l4 4-4 4"/><path d="M13 8l4 4-4 4"/></svg>';
+    case 'tech':     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+    case 'server':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><circle cx="7" cy="7" r=".8" fill="currentColor"/><circle cx="7" cy="17" r=".8" fill="currentColor"/></svg>';
+    case 'camera':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18"/><path d="M4.5 5v2.5A1.5 1.5 0 0 0 6 9h12a1.5 1.5 0 0 0 1.5-1.5V5"/><path d="M5.5 9a6.5 9.5 0 0 0 13 0"/><circle cx="12" cy="13.5" r="2.5"/><circle cx="12" cy="13.5" r=".6" fill="currentColor"/></svg>';
+    case 'motion':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+    case 'ap':       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1.1" fill="currentColor"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/></svg>';
+    case 'outlet':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 10v2"/><path d="M15 10v2"/><path d="M10 15h4"/></svg>';
+    case 'audio':    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="3.8"/><circle cx="12" cy="6.5" r=".9" fill="currentColor"/></svg>';
+    case 'cable':    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V7h7v10h9V6"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/></svg>';
+    case 'area':     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h4"/><path d="M9 3v4"/><path d="M15 21v-4"/><path d="M21 15h-4"/></svg>';
+    case 'pin':      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+    case 'ruler':    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M10 10l1.5 1.5"/><path d="M13 7l1.5 1.5"/><path d="M7 13l1.5 1.5"/></svg>';
+    case 'photo':    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 16l-5-5-7 7"/></svg>';
+    case 'pdf':      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/></svg>';
+    case 'sun':      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>';
+    case 'moon':     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    default:         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>';
+  }
+}
+
+/* ---------------- Theme ---------------- */
+let themePref = localStorage.getItem('tm_theme') || '';
+function applyTheme() {
+  if (themePref === 'dark' || themePref === 'light') document.documentElement.setAttribute('data-theme', themePref);
+  else document.documentElement.removeAttribute('data-theme');
+  const isDark = themePref === 'dark' || (!themePref && matchMedia('(prefers-color-scheme:dark)').matches);
+  const tb = $('#themeBtn');
+  if (tb) tb.innerHTML = isDark ? ico('sun') : ico('moon');
+}
+$('#themeBtn').onclick = () => {
+  const isDark = themePref === 'dark' || (!themePref && matchMedia('(prefers-color-scheme:dark)').matches);
+  themePref = isDark ? 'light' : 'dark';
+  localStorage.setItem('tm_theme', themePref);
+  applyTheme();
+  if (canvasState.inst) canvasState.inst.draw();
+};
+applyTheme();
+
+/* ---------------- State & Navigation ---------------- */
+let user = null, authReady = false, loadReady = false, permErr = false;
+let projects = [], clients = [];
+let typeFilter = 'all', qFilter = '';
+let nav = { lvl: 'list', pid: '', fid: '', rid: '', ptid: '' };
+let bpTool = 'select'; // 'select' | 'point' | 'route' | 'server' | 'riser' | 'calibrate'
+let bpSelectedPtId = '', bpSelectedRoomId = '', bpPointPurpose = 'camera';
+let canvasState = { inst: null };
+let pdfCache = new Map();
+let saveTimer = null, pendingUploadCtx = null, deepLinkHandled = false;
+const initQs = new URLSearchParams(location.search);
+const initClientId = initQs.get('clientId') || '';
+const initObjId = initQs.get('objId') || '';
+
+function parseHash() {
+  const qs = new URLSearchParams(location.search);
+  const hash = (location.hash || '').replace(/^#\/?/, '');
+  if (!hash) { nav = { lvl: 'list', pid: '', fid: '', rid: '', ptid: '' }; return; }
+  const parts = hash.split('/').filter(Boolean);
+  const n = { lvl: 'list', pid: '', fid: '', rid: '', ptid: '' };
+  for (let i = 0; i < parts.length; i += 2) {
+    if (parts[i] === 'b' && parts[i + 1]) { n.pid = parts[i + 1]; n.lvl = 'building'; }
+    if (parts[i] === 'f' && parts[i + 1]) { n.fid = parts[i + 1]; n.lvl = 'floor'; }
+    if (parts[i] === 'r' && parts[i + 1]) { n.rid = parts[i + 1]; n.lvl = 'room'; }
+    if (parts[i] === 'p' && parts[i + 1]) { n.ptid = parts[i + 1]; n.lvl = 'point'; }
+  }
+  if (n.lvl === 'list' && qs.get('pid')) { n.pid = qs.get('pid'); n.lvl = 'building'; }
+  nav = n;
+}
+function go(next, replace = false) {
+  let h = '#/';
+  if (next.pid) h += `b/${next.pid}`;
+  if (next.fid) h += `/f/${next.fid}`;
+  if (next.rid) h += `/r/${next.rid}`;
+  if (next.ptid) h += `/p/${next.ptid}`;
+  bpSelectedPtId = '';
+  if (replace) history.replaceState(null, '', h);
+  else location.hash = h;
+  parseHash();
+  render();
+  scrollTo({ top: 0, behavior: 'instant' });
+}
+window.addEventListener('hashchange', () => { parseHash(); bpSelectedPtId = ''; render(); });
+
+/* ---------------- Data Normalization & Calculations ---------------- */
+function roomArea(r) {
+  const l = Number(r && r.lengthM) || 0, w = Number(r && r.widthM) || 0;
+  return r2(l * w);
+}
+function ptTotalCm(pt) {
+  if (!pt) return 0;
+  const m = Math.max(0, Number(pt.lengthM) || 0);
+  const cm = Math.max(0, Math.min(99, Number(pt.lengthCm) || 0));
+  return Math.round(m * 100 + cm);
+}
+function fmtLenCm(totalCm) {
+  const c = Math.max(0, Math.round(Number(totalCm) || 0));
+  return `${Math.floor(c / 100)} м ${c % 100} см`;
+}
+function fmtLenMeters(mVal) {
+  return fmtLenCm(Math.round((Number(mVal) || 0) * 100));
+}
+function ptDisplayCable(pt) {
+  if (!pt) return '—';
+  if (pt.cableType === 'other' && pt.cableTypeCustom) return pt.cableTypeCustom;
+  return (CABLE_TYPES.find(x => x.id === pt.cableType) || CABLE_TYPES[0]).label;
+}
+function ptCableColor(pt) {
+  return (CABLE_TYPES.find(x => x.id === (pt && pt.cableType)) || CABLE_TYPES[0]).color;
+}
+function ptDisplayPurpose(pt) {
+  if (!pt) return 'Точка';
+  if (pt.purpose === 'other' && pt.purposeCustom) return pt.purposeCustom;
+  return (POINT_PURPOSES.find(x => x.id === pt.purpose) || POINT_PURPOSES[0]).label;
+}
+function roomDisplayType(r) {
+  if (!r) return 'Комната';
+  if (r.type === 'other' && r.typeCustom) return r.typeCustom;
+  return (ROOM_TYPES.find(x => x.id === r.type) || ROOM_TYPES[0]).label;
+}
+
+function normFloor(f, idx = 0) {
+  return {
+    id: String(f && f.id || uid()),
+    name: String(f && f.name || `${idx + 1} этаж`).trim(),
+    level: Number.isFinite(Number(f && f.level)) ? Number(f.level) : (idx + 1),
+    heightM: Number(f && f.heightM) > 0 ? r2(f.heightM) : 3.0,
+    risers: Array.isArray(f && f.risers) ? f.risers : [],
+    blueprint: f && f.blueprint ? f.blueprint : null,
+    photos: Array.isArray(f && f.photos) ? f.photos : [],
+    rooms: Array.isArray(f && f.rooms) ? f.rooms.map(r => ({
+      id: String(r.id || uid()),
+      name: String(r.name || 'Помещение').trim(),
+      type: ROOM_TYPES.some(t => t.id === r.type) ? r.type : 'room',
+      typeCustom: String(r.typeCustom || '').trim(),
+      lengthM: Number(r.lengthM) > 0 ? r2(r.lengthM) : 4.0,
+      widthM: Number(r.widthM) > 0 ? r2(r.widthM) : 3.5,
+      heightM: Number(r.heightM) > 0 ? r2(r.heightM) : 2.9,
+      xM: Number.isFinite(Number(r.xM)) ? r2(r.xM) : 0,
+      yM: Number.isFinite(Number(r.yM)) ? r2(r.yM) : 0,
+      isServerRoom: Boolean(r.isServerRoom),
+      photos: Array.isArray(r.photos) ? r.photos : [],
+      points: Array.isArray(r.points) ? r.points.map(pt => ({
+        id: String(pt.id || uid()),
+        code: String(pt.code || '').trim(),
+        name: String(pt.name || '').trim(),
+        purpose: POINT_PURPOSES.some(x => x.id === pt.purpose) ? pt.purpose : 'camera',
+        purposeCustom: String(pt.purposeCustom || '').trim(),
+        cableType: CABLE_TYPES.some(x => x.id === pt.cableType) ? pt.cableType : 'utp_cat6',
+        cableTypeCustom: String(pt.cableTypeCustom || '').trim(),
+        lengthM: Math.max(0, Math.floor(Number(pt.lengthM) || 0)),
+        lengthCm: Math.max(0, Math.min(99, Math.round(Number(pt.lengthCm) || 0))),
+        mountHeightM: Number.isFinite(Number(pt.mountHeightM)) ? r2(pt.mountHeightM) : 2.6,
+        reserveM: Number.isFinite(Number(pt.reserveM)) ? r2(pt.reserveM) : 1.5,
+        rx: Number.isFinite(Number(pt.rx)) ? r2(pt.rx) : 1.0,
+        ry: Number.isFinite(Number(pt.ry)) ? r2(pt.ry) : 1.0,
+        route: Array.isArray(pt.route) ? pt.route : [],
+        ortho: pt.ortho !== false,
+        status: POINT_STATUSES.some(s => s.id === pt.status) ? pt.status : 'planned',
+        note: String(pt.note || '').trim(),
+        photos: Array.isArray(pt.photos) ? pt.photos : []
+      })) : []
+    })) : []
+  };
+}
+
+function normProject(p) {
+  return {
+    id: String(p && p.id || uid()),
+    name: String(p && p.name || 'Новый объект').trim(),
+    workType: (p && (p.workType === 'outdoor' || p.workType === 'mixed')) ? p.workType : 'indoor',
+    clientId: String(p && p.clientId || '').trim(),
+    clientName: String(p && p.clientName || '').trim(),
+    objId: String(p && p.objId || '').trim(),
+    objName: String(p && p.objName || '').trim(),
+    address: String(p && p.address || '').trim(),
+    note: String(p && p.note || '').trim(),
+    floorHeightM: Number(p && p.floorHeightM) > 0 ? r2(p.floorHeightM) : 3.2,
+    defaultReserveM: Number.isFinite(Number(p && p.defaultReserveM)) ? r2(p.defaultReserveM) : 1.5,
+    serverMountHeightM: Number.isFinite(Number(p && p.serverMountHeightM)) ? r2(p.serverMountHeightM) : 1.5,
+    serverPoint: p && p.serverPoint ? p.serverPoint : null,
+    photos: Array.isArray(p && p.photos) ? p.photos : [],
+    floors: Array.isArray(p && p.floors) ? p.floors.map((f, i) => normFloor(f, i)) : [],
+    created: Number(p && p.created) || Date.now(),
+    updated: Number(p && p.updated) || Date.now()
+  };
+}
+
+function autoPackRooms(floor) {
+  let x = 0.5, y = 0.5, rowMaxW = 0;
+  const maxRowWidth = 18;
+  for (const r of floor.rooms) {
+    if (r.xM === 0 && r.yM === 0 && floor.rooms.filter(o => o.xM === 0 && o.yM === 0).length > 1) {
+      r.xM = r2(x); r.yM = r2(y);
+      x += (r.lengthM || 4) + 0.4;
+      rowMaxW = Math.max(rowMaxW, r.widthM || 3.5);
+      if (x > maxRowWidth) { x = 0.5; y += rowMaxW + 0.6; rowMaxW = 0; }
+    }
+  }
+}
+
+function findServerLocation(proj) {
+  // 1) Point marked purpose==='server' OR serverPoint override
+  for (const f of proj.floors) {
+    for (const r of f.rooms) {
+      const sp = r.points.find(pt => pt.purpose === 'server' || (proj.serverPoint && proj.serverPoint.pointId === pt.id));
+      if (sp) return { floor: f, room: r, point: sp, xM: r2(r.xM + sp.rx), yM: r2(r.yM + sp.ry), mountH: Number(sp.mountHeightM) || proj.serverMountHeightM || 1.5 };
+    }
+  }
+  // 2) Floor custom serverPoint coordinates (placed via tool without point)
+  if (proj.serverPoint && proj.serverPoint.floorId) {
+    const f = proj.floors.find(x => x.id === proj.serverPoint.floorId);
+    if (f) {
+      const r = proj.serverPoint.roomId ? f.rooms.find(x => x.id === proj.serverPoint.roomId) : null;
+      return { floor: f, room: r, point: null, xM: r2(proj.serverPoint.xM || 0), yM: r2(proj.serverPoint.yM || 0), mountH: proj.serverMountHeightM || 1.5 };
+    }
+  }
+  // 3) Any room flagged isServerRoom or type==='server'
+  for (const f of proj.floors) {
+    const r = f.rooms.find(x => x.isServerRoom || x.type === 'server');
+    if (r) return { floor: f, room: r, point: null, xM: r2(r.xM + (r.lengthM || 4) / 2), yM: r2(r.yM + (r.widthM || 3.5) / 2), mountH: proj.serverMountHeightM || 1.5 };
+  }
+  return null;
+}
+
+function pathLen2D(pts, ortho = true) {
+  let d = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = Math.abs(pts[i].xM - pts[i - 1].xM);
+    const dy = Math.abs(pts[i].yM - pts[i - 1].yM);
+    d += ortho ? (dx + dy) : Math.hypot(dx, dy);
+  }
+  return d;
+}
+
+function calcPointCableBreakdown(proj, floor, room, pt) {
+  const srv = findServerLocation(proj);
+  if (!srv) return { hasServer: false, totalM: 0, horizM: 0, vertM: 0, reserveM: Number(pt.reserveM ?? proj.defaultReserveM ?? 1.5), sameFloor: true };
+  if (srv.point && srv.point.id === pt.id) return { hasServer: true, isServerItself: true, totalM: 0, horizM: 0, vertM: 0, reserveM: 0, sameFloor: true };
+
+  const px = r2(room.xM + pt.rx), py = r2(room.yM + pt.ry);
+  const reserveM = Number.isFinite(Number(pt.reserveM)) ? Number(pt.reserveM) : (Number(proj.defaultReserveM) || 1.5);
+  const ceilingH = Number(room.heightM) || Number(floor.heightM) || 3.0;
+  const ptMount = Number.isFinite(Number(pt.mountHeightM)) ? Number(pt.mountHeightM) : 2.6;
+  const srvCeilingH = srv.room ? (Number(srv.room.heightM) || 3.0) : (Number(srv.floor.heightM) || 3.0);
+  const srvMount = Number.isFinite(Number(srv.mountH)) ? Number(srv.mountH) : 1.5;
+
+  const sameFloor = srv.floor.id === floor.id;
+  let horizM = 0;
+  let vertM = Math.abs(ceilingH - ptMount) + Math.abs(srvCeilingH - srvMount);
+
+  if (sameFloor) {
+    const poly = [{ xM: px, yM: py }, ...(Array.isArray(pt.route) ? pt.route : []), { xM: srv.xM, yM: srv.yM }];
+    horizM = pathLen2D(poly, pt.ortho !== false);
+  } else {
+    const riserPt = (floor.risers && floor.risers[0]) || { xM: srv.xM, yM: srv.yM };
+    const riserSrv = (srv.floor.risers && srv.floor.risers[0]) || riserPt;
+    const polyPt = [{ xM: px, yM: py }, ...(Array.isArray(pt.route) ? pt.route : []), { xM: riserPt.xM, yM: riserPt.yM }];
+    const polySrv = [{ xM: riserSrv.xM, yM: riserSrv.yM }, { xM: srv.xM, yM: srv.yM }];
+    horizM = pathLen2D(polyPt, pt.ortho !== false) + pathLen2D(polySrv, true);
+    const flDiff = Math.abs((Number(floor.level) || 1) - (Number(srv.floor.level) || 1));
+    vertM += flDiff * (Number(proj.floorHeightM) || 3.2);
+  }
+
+  const totalM = r2(horizM + vertM + reserveM);
+  return {
+    hasServer: true,
+    sameFloor,
+    srvLabel: srv.room ? `${srv.floor.name} → ${srv.room.name}` : srv.floor.name,
+    horizM: r2(horizM),
+    vertM: r2(vertM),
+    reserveM: r2(reserveM),
+    totalM
+  };
+}
+
+function projectStats(proj) {
+  let roomsCnt = 0, areaM2 = 0, pointsCnt = 0, cableCm = 0, doneWeight = 0;
+  const byCable = new Map();
+  for (const f of proj.floors) {
+    for (const r of f.rooms) {
+      roomsCnt++;
+      areaM2 += roomArea(r);
+      for (const pt of r.points) {
+        if (pt.purpose === 'server') continue;
+        pointsCnt++;
+        const lenCm = ptTotalCm(pt);
+        cableCm += lenCm;
+        const cName = ptDisplayCable(pt);
+        const cur = byCable.get(cName) || { label: cName, color: ptCableColor(pt), count: 0, cm: 0 };
+        cur.count++; cur.cm += lenCm;
+        byCable.set(cName, cur);
+        if (pt.status === 'done') doneWeight += 1;
+        else if (pt.status === 'mounted') doneWeight += 0.75;
+        else if (pt.status === 'cabled') doneWeight += 0.4;
+      }
+    }
+  }
+  const pct = pointsCnt ? Math.round((doneWeight / pointsCnt) * 100) : 0;
+  return {
+    floorsCnt: proj.floors.length,
+    roomsCnt,
+    areaM2: r2(areaM2),
+    pointsCnt,
+    cableCm,
+    pct,
+    byCable: [...byCable.values()]
+  };
+}
+
+function floorStats(floor) {
+  let areaM2 = 0, pointsCnt = 0, cableCm = 0;
+  for (const r of floor.rooms) {
+    areaM2 += roomArea(r);
+    for (const pt of r.points) {
+      if (pt.purpose === 'server') continue;
+      pointsCnt++;
+      cableCm += ptTotalCm(pt);
+    }
+  }
+  return { roomsCnt: floor.rooms.length, areaM2: r2(areaM2), pointsCnt, cableCm };
+}
+
+/* ---------------- Persistence (Firestore + Storage) ---------------- */
+function setSync(state, label) {
+  const el = $('#syncStat');
+  if (!el) return;
+  el.hidden = !user;
+  el.className = 'sync-dot' + (state === 'saving' ? ' saving' : (state === 'err' ? ' err' : ''));
+  el.textContent = label;
+}
+function toast(msg) {
+  const old = $('#toast'); if (old) old.remove();
+  const t = document.createElement('div');
+  t.id = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2900);
+}
+function scheduleSave(proj, immediate = false) {
+  proj.updated = Date.now();
+  setSync('saving', 'Сохранение…');
+  clearTimeout(saveTimer);
+  const run = async () => {
+    try {
+      const clean = JSON.parse(JSON.stringify(proj));
+      delete clean.id;
+      await setDoc(doc(db, 'projects', proj.id), clean);
+      // Mirror summary stats onto linked client object for upcoming Client LK progress %
+      if (proj.clientId) {
+        const st = projectStats(proj);
+        const cl = clients.find(x => x.id === proj.clientId);
+        if (cl && Array.isArray(cl.objects) && proj.objId) {
+          const nextObjs = cl.objects.map(o => o.id === proj.objId
+            ? Object.assign({}, o, { projId: proj.id, projPct: st.pct, projPoints: st.pointsCnt, projArea: st.areaM2, projCableM: r2(st.cableCm / 100) })
+            : o);
+          updateDoc(doc(db, 'clients', cl.id), { objects: nextObjs }).catch(() => {});
+        }
+      }
+      setSync('ok', 'Сохранено');
+    } catch (e) {
+      setSync('err', 'Ошибка сохранения');
+      const code = e && e.code || '';
+      if (code === 'permission-denied') {
+        permErr = true;
+        showRulesHelp('Нет прав записи в коллекцию projects Firestore.');
+      } else toast('Не удалось сохранить в Firestore');
+    }
+  };
+  if (immediate) return run();
+  saveTimer = setTimeout(run, 420);
+}
+
+async function deleteProject(proj) {
+  try {
+    await deleteDoc(doc(db, 'projects', proj.id));
+    toast('Проект удалён');
+    go({ lvl: 'list' });
+  } catch (e) {
+    toast('Ошибка удаления проекта');
+  }
+}
+
+/* ---------------- File Uploads (Storage + PDF.js lazy loader) ---------------- */
+let pdfJsLoading = null;
+async function ensurePdfJs() {
+  if (window.pdfjsLib) return window.pdfjsLib;
+  if (pdfJsLoading) return pdfJsLoading;
+  pdfJsLoading = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => {
+      try {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        res(window.pdfjsLib);
+      } catch (err) { rej(err); }
+    };
+    s.onerror = () => rej(new Error('PDF.js CDN недоступен'));
+    document.head.appendChild(s);
+  });
+  return pdfJsLoading;
+}
+
+async function renderPdfFirstPageToDataUrl(url) {
+  const key = 'pdf:' + url;
+  if (pdfCache.has(key)) return pdfCache.get(key);
+  const lib = await ensurePdfJs();
+  const pdf = await lib.getDocument({ url, withCredentials: false }).promise;
+  const page = await pdf.getPage(1);
+  const vp = page.getViewport({ scale: 1.8 });
+  const c = document.createElement('canvas');
+  c.width = vp.width; c.height = vp.height;
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  const dataUrl = c.toDataURL('image/png');
+  pdfCache.set(key, dataUrl);
+  return dataUrl;
+}
+
+function showRulesHelp(reason) {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  const rulesText = `// 1. Firestore Rules (Firebase Console -> Firestore Database -> Rules):
+match /projects/{projectId} {
+  allow read, write: if request.auth != null;
+}
+
+// 2. Storage Rules (Firebase Console -> Storage -> Rules):
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /projects/{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}`;
+  ov.innerHTML = `<div class="sheet">
+    <h3><span>Настройка доступа Firebase</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <div style="font-size:13.5px;color:var(--muted);margin-bottom:8px">${esc(reason)} Добавьте эти правила в Firebase Console для проекта <b>techmaster-it-solutions</b>:</div>
+    <pre class="rules-code">${esc(rulesText)}</pre>
+    <div class="row">
+      <button type="button" class="btn p" id="copyRules">Скопировать правила</button>
+      <button type="button" class="btn" data-x2>Закрыть</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelector('#copyRules').onclick = () => {
+    navigator.clipboard && navigator.clipboard.writeText(rulesText);
+    toast('Правила скопированы');
+  };
+}
+
+function triggerUpload(ctx) {
+  pendingUploadCtx = ctx;
+  const inp = $('#filePick');
+  inp.value = '';
+  inp.click();
+}
+
+$('#filePick').onchange = async e => {
+  const files = [...(e.target.files || [])];
+  const ctx = pendingUploadCtx;
+  pendingUploadCtx = null;
+  if (!files.length || !ctx) return;
+  const proj = projects.find(x => x.id === ctx.pid);
+  if (!proj) return;
+
+  const progEl = $('#upProgWrap');
+  const progFill = $('#upProgFill');
+  if (progEl) progEl.hidden = false;
+
+  for (let idx = 0; idx < files.length; idx++) {
+    const file = files[idx];
+    const safeName = (file.name || 'file').replace(/[^\w.\-а-яА-ЯəöüşçğıЁё]/g, '_');
+    const path = `projects/${proj.id}/${ctx.scope}/${uid()}_${safeName}`;
+    try {
+      const storageRef = sRef(storage, path);
+      const task = uploadBytesResumable(storageRef, file);
+      await new Promise((res, rej) => {
+        task.on('state_changed',
+          snap => {
+            const p = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
+            if (progFill) progFill.style.width = `${p}%`;
+          },
+          rej,
+          res
+        );
+      });
+      const url = await getDownloadURL(storageRef);
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      const rec = { id: uid(), name: file.name, url, storagePath: path, mime: file.type || '', isPdf, tag: ctx.tag || 'photo', created: Date.now() };
+      attachMediaRecord(proj, ctx, rec);
+      toast(`Загружено: ${file.name}`);
+    } catch (err) {
+      const code = err && err.code || '';
+      if (code.includes('unauthorized') || code.includes('unauthenticated') || code.includes('retry-limit')) {
+        showRulesHelp('Firebase Storage не разрешил загрузку файла (нужно включить Storage и опубликовать Storage Rules).');
+      } else {
+        toast(`Ошибка загрузки ${file.name}: ${code || 'проверьте сеть'}`);
+      }
+      break;
+    }
+  }
+  if (progEl) progEl.hidden = true;
+  if (progFill) progFill.style.width = '0%';
+  scheduleSave(proj, true);
+  render();
+};
+
+function attachMediaRecord(proj, ctx, rec) {
+  if (ctx.scope === 'building') {
+    proj.photos.push(rec);
+  } else if (ctx.scope === 'floor') {
+    const fl = proj.floors.find(x => x.id === ctx.fid);
+    if (!fl) return;
+    if (ctx.asUnderlay) {
+      fl.blueprint = { url: rec.url, name: rec.name, isPdf: rec.isPdf, storagePath: rec.storagePath, opacity: 0.48, pxPerM: fl.blueprint && fl.blueprint.pxPerM ? fl.blueprint.pxPerM : 45 };
+    } else {
+      fl.photos.push(rec);
+    }
+  } else if (ctx.scope === 'room') {
+    const fl = proj.floors.find(x => x.id === ctx.fid);
+    const rm = fl && fl.rooms.find(x => x.id === ctx.rid);
+    if (rm) rm.photos.push(rec);
+  } else if (ctx.scope === 'point') {
+    const fl = proj.floors.find(x => x.id === ctx.fid);
+    const rm = fl && fl.rooms.find(x => x.id === ctx.rid);
+    const pt = rm && rm.points.find(x => x.id === ctx.ptid);
+    if (pt) pt.photos.push(rec);
+  }
+}
+
+async function removeMedia(proj, list, recId) {
+  const idx = list.findIndex(x => x.id === recId);
+  if (idx < 0) return;
+  const rec = list[idx];
+  list.splice(idx, 1);
+  if (rec.storagePath) deleteObject(sRef(storage, rec.storagePath)).catch(() => {});
+  scheduleSave(proj, true);
+  render();
+}
+
+/* ---------------- Media Gallery & Lightbox ---------------- */
+function galleryHtml(list, scope, ids) {
+  const items = list.map(m => `<div class="gal-it" data-preview-id="${esc(m.id)}" data-scope="${esc(scope)}">
+    ${m.isPdf ? `<div class="gal-pdf">${ico('pdf')}<span>PDF</span></div>` : `<img src="${esc(m.url)}" alt="${esc(m.name)}" loading="lazy">`}
+    <span class="gal-tag">${esc(m.name || (m.isPdf ? 'Чертёж PDF' : 'Фото'))}</span>
+    <button type="button" class="gal-del" data-del-media="${esc(m.id)}" data-mscope="${esc(scope)}" title="Удалить">×</button>
+  </div>`).join('');
+  return `<div class="up-prog" id="upProgWrap" hidden><i id="upProgFill" style="width:0%"></i></div>
+    ${list.length ? `<div class="gal">${items}</div>` : `<div class="empty" style="padding:18px;margin-top:8px">Нет загруженных фото или PDF чертежей</div>`}`;
+}
+
+async function openMediaModal(m) {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet" style="max-width:820px">
+    <h3><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name || 'Файл')}</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <div id="medBody" style="display:flex;justify-content:center;align-items:center;min-height:220px;background:var(--bg);border-radius:12px;overflow:hidden;padding:8px">
+      ${m.isPdf ? '<div class="meta">Загрузка PDF превью…</div>' : `<img src="${esc(m.url)}" style="max-width:100%;max-height:66vh;border-radius:8px;object-fit:contain">`}
+    </div>
+    <div class="row">
+      <a class="btn p" href="${esc(m.url)}" target="_blank" rel="noopener">Открыть оригинал</a>
+      <button type="button" class="btn" data-x2>Закрыть</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  if (m.isPdf) {
+    try {
+      const imgUrl = await renderPdfFirstPageToDataUrl(m.url);
+      const b = ov.querySelector('#medBody');
+      if (b) b.innerHTML = `<img src="${esc(imgUrl)}" style="max-width:100%;max-height:66vh;border-radius:8px">`;
+    } catch (e) {
+      const b = ov.querySelector('#medBody');
+      if (b) b.innerHTML = `<div class="meta">Предпросмотр PDF недоступен — нажмите «Открыть оригинал».</div>`;
+    }
+  }
+}
+
+/* ---------------- Interactive 2D Blueprint Engine ---------------- */
+function mountBlueprint(opts) {
+  // opts: { proj, floor, focusRoom (optional -> single-room mode) }
+  const stage = $('#bpStage'), canvas = $('#bpCanvas');
+  if (!stage || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  const { proj, floor, focusRoom } = opts;
+
+  let cam = { ox: 36, oy: 36, scale: 34 };
+  let drag = null; // { kind: 'pan'|'room'|'pt'|'calib', ... }
+  let calibP1 = null;
+  let routeTargetPtId = '';
+  let underlayImg = null;
+
+  if (!focusRoom) autoPackRooms(floor);
+
+  // Auto-fit view cleanly
+  function fitView() {
+    const w = stage.clientWidth || 360, h = stage.clientHeight || 340;
+    let minX = 0, minY = 0, maxX = 12, maxY = 10;
+    if (focusRoom) {
+      minX = 0; minY = 0; maxX = focusRoom.lengthM || 5; maxY = focusRoom.widthM || 4;
+    } else if (floor.rooms.length) {
+      minX = Math.min(...floor.rooms.map(r => r.xM));
+      minY = Math.min(...floor.rooms.map(r => r.yM));
+      maxX = Math.max(...floor.rooms.map(r => r.xM + (r.lengthM || 4)));
+      maxY = Math.max(...floor.rooms.map(r => r.yM + (r.widthM || 3.5)));
+    }
+    const spanX = Math.max(3, maxX - minX), spanY = Math.max(3, maxY - minY);
+    const pad = 42;
+    cam.scale = Math.max(14, Math.min(85, Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY)));
+    cam.ox = (w - spanX * cam.scale) / 2 - minX * cam.scale;
+    cam.oy = (h - spanY * cam.scale) / 2 - minY * cam.scale;
+  }
+  fitView();
+
+  // Load underlay image if present on floor plan
+  if (!focusRoom && floor.blueprint && floor.blueprint.url) {
+    (async () => {
+      try {
+        const src = floor.blueprint.isPdf ? await renderPdfFirstPageToDataUrl(floor.blueprint.url) : floor.blueprint.url;
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => { underlayImg = im; draw(); };
+        im.src = src;
+      } catch (e) {}
+    })();
+  }
+
+  const m2px = m => m * cam.scale;
+  const s2w = (sx, sy) => ({ xM: (sx - cam.ox) / cam.scale, yM: (sy - cam.oy) / cam.scale });
+  const w2s = (xM, yM) => ({ sx: cam.ox + xM * cam.scale, sy: cam.oy + yM * cam.scale });
+  const snap = (v, step = 0.25) => Math.round(v / step) * step;
+
+  function themeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      bg: cs.getPropertyValue('--bg').trim(),
+      card: cs.getPropertyValue('--card').trim(),
+      text: cs.getPropertyValue('--text').trim(),
+      muted: cs.getPropertyValue('--muted').trim(),
+      line: cs.getPropertyValue('--line').trim(),
+      accent: cs.getPropertyValue('--accent').trim(),
+      blue: cs.getPropertyValue('--blue').trim(),
+      ok: cs.getPropertyValue('--ok').trim(),
+      warn: cs.getPropertyValue('--warn').trim()
+    };
+  }
+
+  function findPointAt(wx, wy) {
+    const rad = Math.max(0.32, 16 / cam.scale);
+    const rooms = focusRoom ? [focusRoom] : floor.rooms;
+    for (const r of rooms) {
+      const rx0 = focusRoom ? 0 : r.xM, ry0 = focusRoom ? 0 : r.yM;
+      for (const pt of r.points) {
+        if (Math.hypot((rx0 + pt.rx) - wx, (ry0 + pt.ry) - wy) <= rad) return { room: r, pt };
+      }
+    }
+    return null;
+  }
+
+  function findRoomAt(wx, wy) {
+    if (focusRoom) return focusRoom;
+    for (let i = floor.rooms.length - 1; i >= 0; i--) {
+      const r = floor.rooms[i];
+      if (wx >= r.xM && wx <= r.xM + r.lengthM && wy >= r.yM && wy <= r.yM + r.widthM) return r;
+    }
+    return null;
+  }
+
+  function drawOrthoPath(pts, ortho = true) {
+    if (pts.length < 2) return;
+    ctx.beginPath();
+    const p0 = w2s(pts[0].xM, pts[0].yM);
+    ctx.moveTo(p0.sx, p0.sy);
+    for (let i = 1; i < pts.length; i++) {
+      const prev = w2s(pts[i - 1].xM, pts[i - 1].yM);
+      const cur = w2s(pts[i].xM, pts[i].yM);
+      if (ortho) {
+        ctx.lineTo(cur.sx, prev.sy);
+      }
+      ctx.lineTo(cur.sx, cur.sy);
+    }
+    ctx.stroke();
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = stage.clientWidth || 360, h = stage.clientHeight || 340;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const C = themeColors();
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Subtle 1m / 0.5m engineering grid
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 1;
+    const stepM = cam.scale < 22 ? 2 : 1;
+    const startX = Math.floor((-cam.ox / cam.scale) / stepM) * stepM;
+    const endX = Math.ceil(((w - cam.ox) / cam.scale) / stepM) * stepM;
+    const startY = Math.floor((-cam.oy / cam.scale) / stepM) * stepM;
+    const endY = Math.ceil(((h - cam.oy) / cam.scale) / stepM) * stepM;
+    ctx.beginPath();
+    for (let x = startX; x <= endX; x += stepM) { const s = w2s(x, 0).sx; ctx.moveTo(s, 0); ctx.lineTo(s, h); }
+    for (let y = startY; y <= endY; y += stepM) { const s = w2s(0, y).sy; ctx.moveTo(0, s); ctx.lineTo(w, s); }
+    ctx.stroke();
+
+    // 2. Underlay PDF/JPG blueprint if loaded on floor
+    if (underlayImg && floor.blueprint) {
+      const pxPerM = Number(floor.blueprint.pxPerM) || 45;
+      const uW = (underlayImg.width / pxPerM) * cam.scale;
+      const uH = (underlayImg.height / pxPerM) * cam.scale;
+      ctx.save();
+      ctx.globalAlpha = Number(floor.blueprint.opacity ?? 0.45);
+      ctx.drawImage(underlayImg, cam.ox, cam.oy, uW, uH);
+      ctx.restore();
+    }
+
+    // 3. Rooms rectangles with labels and area
+    const rooms = focusRoom ? [focusRoom] : floor.rooms;
+    for (const r of rooms) {
+      const rx = focusRoom ? 0 : r.xM, ry = focusRoom ? 0 : r.yM;
+      const p = w2s(rx, ry);
+      const rw = m2px(r.lengthM || 4), rh = m2px(r.widthM || 3.5);
+      const isSel = r.id === bpSelectedRoomId;
+      ctx.fillStyle = r.isServerRoom || r.type === 'server' ? 'rgba(0,168,107,0.10)' : (isSel ? 'rgba(229,37,32,0.08)' : (underlayImg ? 'rgba(255,255,255,0.22)' : C.card));
+      ctx.fillRect(p.sx, p.sy, rw, rh);
+      ctx.lineWidth = isSel ? 2.4 : 1.6;
+      ctx.strokeStyle = isSel ? C.accent : (r.isServerRoom || r.type === 'server' ? C.ok : C.muted);
+      ctx.strokeRect(p.sx, p.sy, rw, rh);
+
+      if (rw > 42 && rh > 28) {
+        ctx.fillStyle = C.text;
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.fillText(r.name, p.sx + 7, p.sy + 16, Math.max(20, rw - 14));
+        ctx.fillStyle = C.muted;
+        ctx.font = '500 10.5px Inter, sans-serif';
+        ctx.fillText(`${r.lengthM}×${r.widthM}м · ${roomArea(r)}м²`, p.sx + 7, p.sy + 30, Math.max(20, rw - 14));
+      }
+    }
+
+    // 4. Cable routes (to Server room or Floor Riser)
+    const srv = findServerLocation(proj);
+    if (srv) {
+      for (const r of rooms) {
+        const rx0 = focusRoom ? 0 : r.xM, ry0 = focusRoom ? 0 : r.yM;
+        for (const pt of r.points) {
+          if (pt.purpose === 'server') continue;
+          const sameFloor = srv.floor.id === floor.id;
+          const target = sameFloor
+            ? { xM: srv.xM, yM: srv.yM }
+            : ((floor.risers && floor.risers[0]) || { xM: srv.xM, yM: srv.yM });
+          const tx = focusRoom ? (target.xM - r.xM) : target.xM;
+          const ty = focusRoom ? (target.yM - r.yM) : target.yM;
+          const ptsList = [
+            { xM: rx0 + pt.rx, yM: ry0 + pt.ry },
+            ...(Array.isArray(pt.route) ? pt.route.map(w => focusRoom ? { xM: w.xM - r.xM, yM: w.yM - r.yM } : w) : []),
+            { xM: tx, yM: ty }
+          ];
+          const isSelPt = pt.id === bpSelectedPtId;
+          ctx.save();
+          ctx.strokeStyle = ptCableColor(pt);
+          ctx.lineWidth = isSelPt ? 3 : 1.7;
+          ctx.globalAlpha = isSelPt ? 1 : 0.65;
+          if (pt.status === 'planned') ctx.setLineDash([5, 4]);
+          drawOrthoPath(ptsList, pt.ortho !== false);
+          ctx.restore();
+        }
+      }
+    }
+
+    // 5. Risers (шахты) & Standalone Server Room Marker on floor
+    if (!focusRoom) {
+      for (const ris of (floor.risers || [])) {
+        const ps = w2s(ris.xM, ris.yM);
+        ctx.fillStyle = C.warn;
+        ctx.beginPath(); ctx.rect(ps.sx - 8, ps.sy - 8, 16, 16); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = C.text; ctx.font = '700 10.5px Inter, sans-serif';
+        ctx.fillText(ris.name || 'Стояк', ps.sx + 11, ps.sy + 4);
+      }
+      if (srv && srv.floor.id === floor.id && !srv.point) {
+        const sp = w2s(srv.xM, srv.yM);
+        ctx.fillStyle = C.ok;
+        ctx.beginPath(); ctx.arc(sp.sx, sp.sy, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = C.text; ctx.font = '700 11px Inter, sans-serif';
+        ctx.fillText('Серверная', sp.sx + 13, sp.sy + 4);
+      }
+    }
+
+    // 6. Points pins
+    for (const r of rooms) {
+      const rx0 = focusRoom ? 0 : r.xM, ry0 = focusRoom ? 0 : r.yM;
+      for (const pt of r.points) {
+        const sp = w2s(rx0 + pt.rx, ry0 + pt.ry);
+        const isSel = pt.id === bpSelectedPtId;
+        const fill = pt.purpose === 'server' ? C.ok : (pt.status === 'done' ? C.ok : ptCableColor(pt));
+        ctx.beginPath();
+        ctx.arc(sp.sx, sp.sy, isSel ? 9.5 : 7, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = isSel ? 3 : 2;
+        ctx.strokeStyle = isSel ? C.text : '#ffffff';
+        ctx.stroke();
+
+        ctx.fillStyle = C.text;
+        ctx.font = (isSel ? '700 ' : '600 ') + '10.5px Inter, sans-serif';
+        ctx.fillText(pt.code || pt.name || '•', sp.sx + 9, sp.sy - 4);
+      }
+    }
+
+    // 7. Calibration line preview
+    if (calibP1) {
+      const p = w2s(calibP1.xM, calibP1.yM);
+      ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(p.sx, p.sy, 6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    renderPopup();
+  }
+
+  function renderPopup() {
+    const old = stage.querySelector('.bp-popup');
+    if (old) old.remove();
+    if (!bpSelectedPtId) return;
+    let found = null;
+    for (const r of (focusRoom ? [focusRoom] : floor.rooms)) {
+      const pt = r.points.find(x => x.id === bpSelectedPtId);
+      if (pt) { found = { room: r, pt }; break; }
+    }
+    if (!found) return;
+    const { room, pt } = found;
+    const rx0 = focusRoom ? 0 : room.xM, ry0 = focusRoom ? 0 : room.yM;
+    const scr = w2s(rx0 + pt.rx, ry0 + pt.ry);
+    const w = stage.clientWidth || 360, h = stage.clientHeight || 340;
+    const left = Math.max(10, Math.min(w - 320, scr.sx + 14));
+    const top = Math.max(10, Math.min(h - 190, scr.sy - 20));
+    const brk = calcPointCableBreakdown(proj, floor, room, pt);
+    const savedCm = ptTotalCm(pt);
+    const stObj = POINT_STATUSES.find(x => x.id === pt.status) || POINT_STATUSES[0];
+
+    const pop = document.createElement('div');
+    pop.className = 'bp-popup';
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+    pop.innerHTML = `<div class="bp-pop-hd">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0">
+          <span style="color:var(--accent);display:grid;place-items:center">${ico(pt.purpose)}</span>
+          <b style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(pt.code || pt.name || ptDisplayPurpose(pt))}</b>
+        </div>
+        <button type="button" class="btn sm" data-pop-close>×</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">${esc(room.name)} · ${esc(ptDisplayPurpose(pt))} · <b>${esc(ptDisplayCable(pt))}</b></div>
+      <div class="bp-pop-len">
+        <div>
+          <div style="font-size:11px;font-weight:600;opacity:.85">${brk.hasServer ? 'Длина до серверной' : 'Длина кабеля'}</div>
+          <b>${brk.hasServer ? esc(fmtLenMeters(brk.totalM)) : esc(fmtLenCm(savedCm))}</b>
+          ${brk.hasServer ? `<div style="font-size:11px;opacity:.85">план ${brk.horizM}м + верт. ${brk.vertM}м + запас ${brk.reserveM}м${brk.sameFloor ? '' : ' · межэтажн.'}</div>` : '<div style="font-size:11px">Укажите точку серверной на плане</div>'}
+        </div>
+        <span class="pill ${esc(stObj.cls)}">${esc(stObj.label)}</span>
+      </div>
+      <div class="row" style="margin-top:6px;gap:6px">
+        ${brk.hasServer && !brk.isServerItself ? `<button type="button" class="btn sm ok" data-pop-apply>Вписать ${esc(fmtLenMeters(brk.totalM))}</button>` : ''}
+        <button type="button" class="btn sm" data-pop-route>Трасса</button>
+        <button type="button" class="btn sm p" data-pop-open style="margin-left:auto">Открыть →</button>
+      </div>`;
+    stage.appendChild(pop);
+
+    pop.querySelector('[data-pop-close]').onclick = () => { bpSelectedPtId = ''; draw(); };
+    if (pop.querySelector('[data-pop-apply]')) {
+      pop.querySelector('[data-pop-apply]').onclick = () => {
+        const cm = Math.round(brk.totalM * 100);
+        pt.lengthM = Math.floor(cm / 100);
+        pt.lengthCm = cm % 100;
+        scheduleSave(proj, true);
+        toast(`Записано: ${pt.lengthM} м ${pt.lengthCm} см`);
+        draw();
+      };
+    }
+    pop.querySelector('[data-pop-route]').onclick = () => {
+      bpTool = 'route'; routeTargetPtId = pt.id;
+      document.querySelectorAll('.bp-tool').forEach(b => b.classList.toggle('on', b.dataset.bpt === 'route'));
+      toast('Кликайте точки изгиба трассы к серверной');
+    };
+    pop.querySelector('[data-pop-open]').onclick = () => {
+      go({ lvl: 'point', pid: proj.id, fid: floor.id, rid: room.id, ptid: pt.id });
+    };
+  }
+
+  // Pointer Interaction
+  canvas.addEventListener('pointerdown', e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const { xM, yM } = s2w(sx, sy);
+
+    if (bpTool === 'calibrate' && !focusRoom) {
+      if (!calibP1) {
+        calibP1 = { xM, yM };
+        toast('Кликните вторую точку этой же стены');
+        draw();
+      } else {
+        const dUnits = Math.hypot(xM - calibP1.xM, yM - calibP1.yM);
+        calibP1 = null;
+        bpTool = 'select';
+        document.querySelectorAll('.bp-tool').forEach(b => b.classList.toggle('on', b.dataset.bpt === 'select'));
+        if (dUnits > 0.1 && floor.blueprint) {
+          openCalibrateModal(dUnits, floor, proj, () => { fitView(); draw(); });
+        }
+      }
+      return;
+    }
+
+    if (bpTool === 'server' && !focusRoom) {
+      const rm = findRoomAt(xM, yM);
+      proj.serverPoint = { floorId: floor.id, roomId: rm ? rm.id : '', xM: snap(xM), yM: snap(yM) };
+      bpTool = 'select';
+      document.querySelectorAll('.bp-tool').forEach(b => b.classList.toggle('on', b.dataset.bpt === 'select'));
+      scheduleSave(proj, true);
+      toast('Точка сбора кабеля (Серверная) установлена');
+      draw();
+      return;
+    }
+
+    if (bpTool === 'riser' && !focusRoom) {
+      floor.risers = [{ id: uid(), name: 'Стояк', xM: snap(xM), yM: snap(yM) }];
+      bpTool = 'select';
+      document.querySelectorAll('.bp-tool').forEach(b => b.classList.toggle('on', b.dataset.bpt === 'select'));
+      scheduleSave(proj, true);
+      toast('Межэтажный стояк установлен');
+      draw();
+      return;
+    }
+
+    if (bpTool === 'point') {
+      const rm = findRoomAt(xM, yM) || (focusRoom || floor.rooms[0]);
+      if (!rm) { toast('Сначала добавьте хотя бы 1 помещение'); return; }
+      const pMeta = POINT_PURPOSES.find(x => x.id === bpPointPurpose) || POINT_PURPOSES[0];
+      const rx = focusRoom ? Math.max(0.15, Math.min((rm.lengthM || 4) - 0.15, snap(xM))) : Math.max(0.15, Math.min((rm.lengthM || 4) - 0.15, snap(xM - rm.xM)));
+      const ry = focusRoom ? Math.max(0.15, Math.min((rm.widthM || 3.5) - 0.15, snap(yM))) : Math.max(0.15, Math.min((rm.widthM || 3.5) - 0.15, snap(yM - rm.yM)));
+      const num = rm.points.filter(p => p.purpose === pMeta.id).length + 1;
+      const newPt = {
+        id: uid(),
+        code: `${pMeta.code}-${String(num).padStart(2, '0')}`,
+        name: `${pMeta.label} ${num}`,
+        purpose: pMeta.id,
+        purposeCustom: '',
+        cableType: pMeta.defCable,
+        cableTypeCustom: '',
+        lengthM: 0, lengthCm: 0,
+        mountHeightM: pMeta.defH,
+        reserveM: proj.defaultReserveM || 1.5,
+        rx, ry, route: [], ortho: true,
+        status: 'planned', note: '', photos: []
+      };
+      // Auto fill length from blueprint immediately if server room exists!
+      rm.points.push(newPt);
+      const brk = calcPointCableBreakdown(proj, floor, rm, newPt);
+      if (brk.hasServer && !brk.isServerItself) {
+        const cm = Math.round(brk.totalM * 100);
+        newPt.lengthM = Math.floor(cm / 100);
+        newPt.lengthCm = cm % 100;
+      }
+      bpSelectedPtId = newPt.id;
+      bpTool = 'select';
+      document.querySelectorAll('.bp-tool').forEach(b => b.classList.toggle('on', b.dataset.bpt === 'select'));
+      scheduleSave(proj, true);
+      toast(`Точка ${newPt.code} добавлена`);
+      draw();
+      return;
+    }
+
+    if (bpTool === 'route') {
+      const hitPt = findPointAt(xM, yM);
+      if (hitPt) {
+        routeTargetPtId = hitPt.pt.id;
+        bpSelectedPtId = hitPt.pt.id;
+        hitPt.pt.route = [];
+        toast('Трасса сброшена — кликайте углы коридоров, затем вернитесь в «Выбор»');
+        scheduleSave(proj, true);
+        draw();
+        return;
+      }
+      if (routeTargetPtId) {
+        for (const r of (focusRoom ? [focusRoom] : floor.rooms)) {
+          const pt = r.points.find(p => p.id === routeTargetPtId);
+          if (pt) {
+            pt.route = [...(pt.route || []), { xM: snap(focusRoom ? r.xM + xM : xM), yM: snap(focusRoom ? r.yM + yM : yM) }];
+            const brk = calcPointCableBreakdown(proj, floor, r, pt);
+            if (brk.hasServer) {
+              const cm = Math.round(brk.totalM * 100);
+              pt.lengthM = Math.floor(cm / 100); pt.lengthCm = cm % 100;
+            }
+            scheduleSave(proj);
+            draw();
+            break;
+          }
+        }
+      }
+      return;
+    }
+
+    // Default tool: 'select'
+    const hitPt = findPointAt(xM, yM);
+    if (hitPt) {
+      bpSelectedPtId = hitPt.pt.id;
+      bpSelectedRoomId = hitPt.room.id;
+      drag = { kind: 'pt', room: hitPt.room, pt: hitPt.pt, startSx: sx, startSy: sy, moved: false };
+      canvas.setPointerCapture(e.pointerId);
+      draw();
+      return;
+    }
+    const hitRm = !focusRoom ? findRoomAt(xM, yM) : null;
+    if (hitRm) {
+      bpSelectedPtId = '';
+      bpSelectedRoomId = hitRm.id;
+      drag = { kind: 'room', room: hitRm, offX: xM - hitRm.xM, offY: yM - hitRm.yM, moved: false };
+      canvas.setPointerCapture(e.pointerId);
+      draw();
+      return;
+    }
+    bpSelectedPtId = '';
+    bpSelectedRoomId = '';
+    drag = { kind: 'pan', startSx: sx, startSy: sy, ox: cam.ox, oy: cam.oy };
+    canvas.setPointerCapture(e.pointerId);
+    draw();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const { xM, yM } = s2w(sx, sy);
+    if (drag.kind === 'pan') {
+      cam.ox = drag.ox + (sx - drag.startSx);
+      cam.oy = drag.oy + (sy - drag.startSy);
+      draw();
+    } else if (drag.kind === 'room') {
+      drag.moved = true;
+      drag.room.xM = snap(xM - drag.offX);
+      drag.room.yM = snap(yM - drag.offY);
+      draw();
+    } else if (drag.kind === 'pt') {
+      if (Math.hypot(sx - drag.startSx, sy - drag.startSy) > 4) drag.moved = true;
+      const rx0 = focusRoom ? 0 : drag.room.xM, ry0 = focusRoom ? 0 : drag.room.yM;
+      drag.pt.rx = Math.max(0.1, Math.min((drag.room.lengthM || 4) - 0.1, snap(xM - rx0, 0.1)));
+      drag.pt.ry = Math.max(0.1, Math.min((drag.room.widthM || 3.5) - 0.1, snap(yM - ry0, 0.1)));
+      draw();
+    }
+  });
+
+  canvas.addEventListener('pointerup', () => {
+    if (drag && (drag.kind === 'room' || drag.kind === 'pt') && drag.moved) {
+      scheduleSave(proj);
+    }
+    drag = null;
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    const nextScale = Math.max(10, Math.min(120, cam.scale * factor));
+    cam.ox = sx - (sx - cam.ox) * (nextScale / cam.scale);
+    cam.oy = sy - (sy - cam.oy) * (nextScale / cam.scale);
+    cam.scale = nextScale;
+    draw();
+  }, { passive: false });
+
+  canvasState.inst = {
+    draw,
+    zoomBy: f => {
+      const w = stage.clientWidth || 360, h = stage.clientHeight || 340;
+      const next = Math.max(10, Math.min(120, cam.scale * f));
+      cam.ox = w / 2 - (w / 2 - cam.ox) * (next / cam.scale);
+      cam.oy = h / 2 - (h / 2 - cam.oy) * (next / cam.scale);
+      cam.scale = next;
+      draw();
+    },
+    fit: () => { fitView(); draw(); },
+    rotateSelectedRoom: () => {
+      if (!bpSelectedRoomId) { toast('Выберите комнату на плане'); return; }
+      const rm = floor.rooms.find(r => r.id === bpSelectedRoomId);
+      if (!rm) return;
+      const oldL = rm.lengthM; rm.lengthM = rm.widthM; rm.widthM = oldL;
+      for (const pt of rm.points) { const ox = pt.rx; pt.rx = Math.min(rm.lengthM - 0.1, pt.ry); pt.ry = Math.min(rm.widthM - 0.1, ox); }
+      scheduleSave(proj, true);
+      draw();
+    }
+  };
+  draw();
+}
+
+function openCalibrateModal(dUnits, floor, proj, done) {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<form class="sheet">
+    <h3><span>Калибровка масштаба</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <label class="lbl">Реальная длина отмеченного отрезка, м</label>
+    <input type="number" name="meters" min="0.2" step="0.05" required value="5.0" autofocus>
+    <div class="row"><button type="submit" class="btn p">Применить масштаб</button><button type="button" class="btn" data-x2>Отмена</button></div>
+  </form>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const realM = Number(e.target.meters.value);
+    if (realM > 0 && floor.blueprint) {
+      floor.blueprint.pxPerM = r2((floor.blueprint.pxPerM || 45) * (dUnits / realM));
+      scheduleSave(proj, true);
+      toast('Масштаб откалиброван');
+    }
+    ov.remove();
+    done();
+  };
+}
+
+/* ---------------- Modals for Creating / Editing Hierarchy ---------------- */
+function openNewProjectModal(preCid = '', preOid = '') {
+  const preCl = preCid ? clients.find(c => c.id === preCid) : null;
+  const preOb = (preCl && preOid && Array.isArray(preCl.objects)) ? preCl.objects.find(o => o.id === preOid) : null;
+  const defName = preOb ? preOb.name : (preCl ? preCl.name : '');
+  const defAddr = (preOb && preOb.address) || (preCl && preCl.address) || '';
+  const clOpts = `<option value="">Без привязки к клиенту</option>` +
+    clients.map(c => `<option value="${esc(c.id)}"${preCid === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<form class="sheet">
+    <h3><span>Новый объект</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <label class="lbl">Название объекта</label>
+    <input type="text" name="name" required value="${esc(defName)}" placeholder="Напр., Офис на пр. Нефтяников">
+    <label class="lbl">Тип работ</label>
+    <div class="icon-grid" style="grid-template-columns:repeat(3,1fr)" id="wtPick">
+      <button type="button" class="ic-opt on" data-wt="indoor">${ico('indoor')}<span>Indoor</span></button>
+      <button type="button" class="ic-opt" data-wt="outdoor">${ico('outdoor')}<span>Outdoor</span></button>
+      <button type="button" class="ic-opt" data-wt="mixed">${ico('floor')}<span>Оба</span></button>
+    </div>
+    <input type="hidden" name="workType" value="indoor">
+    <div class="fgrid2">
+      <div><label class="lbl">Этажей (indoor)</label><input type="number" name="floorsCount" min="0" max="50" value="1"></div>
+      <div><label class="lbl">Высота этажа, м</label><input type="number" name="floorHeightM" min="1.5" step="0.1" value="3.2"></div>
+    </div>
+    <label class="lbl">Клиент из /adminxana (для связи с ЛК)</label>
+    <select name="clientId" id="npClSel">${clOpts}</select>
+    <div id="npObjWrap" hidden><label class="lbl">Объект клиента</label><select name="objId" id="npObjSel"></select></div>
+    <label class="lbl">Адрес</label>
+    <input type="text" name="address" value="${esc(defAddr)}" placeholder="Улица, дом">
+    <div class="row"><button type="submit" class="btn p">Создать и открыть</button><button type="button" class="btn" data-x2>Отмена</button></div>
+  </form>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelectorAll('[data-wt]').forEach(b => b.onclick = () => {
+    ov.querySelectorAll('[data-wt]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    ov.querySelector('input[name=workType]').value = b.dataset.wt;
+  });
+  const clSel = ov.querySelector('#npClSel'), objWrap = ov.querySelector('#npObjWrap'), objSel = ov.querySelector('#npObjSel');
+  const syncNewObjs = () => {
+    const cl = clients.find(c => c.id === clSel.value);
+    const objs = cl && Array.isArray(cl.objects) ? cl.objects : [];
+    objWrap.hidden = !objs.length;
+    objSel.innerHTML = objs.map(o => `<option value="${esc(o.id)}"${preOid === o.id ? ' selected' : ''}>${esc(o.name)}</option>`).join('');
+  };
+  syncNewObjs();
+  clSel.onchange = syncNewObjs;
+  ov.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const cnt = Math.max(0, Math.min(50, Number(f.get('floorsCount')) || 0));
+    const cl = clients.find(c => c.id === f.get('clientId'));
+    const ob = cl && Array.isArray(cl.objects) ? cl.objects.find(o => o.id === f.get('objId')) : null;
+    const floors = [];
+    for (let i = 0; i < cnt; i++) floors.push(normFloor({ level: i + 1, name: `${i + 1} этаж`, heightM: f.get('floorHeightM') || 3.2 }, i));
+    const proj = normProject({
+      id: uid(),
+      name: f.get('name'),
+      workType: f.get('workType'),
+      clientId: cl ? cl.id : '',
+      clientName: cl ? cl.name : '',
+      objId: ob ? ob.id : '',
+      objName: ob ? ob.name : '',
+      address: f.get('address') || (ob && ob.address) || (cl && cl.address) || '',
+      floorHeightM: f.get('floorHeightM') || 3.2,
+      floors
+    });
+    projects.unshift(proj);
+    ov.remove();
+    await scheduleSave(proj, true);
+    go({ lvl: 'building', pid: proj.id });
+  };
+}
+
+function openAddFloorsModal(proj) {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<form class="sheet">
+    <h3><span>Добавить этажи</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <div class="fgrid2">
+      <div><label class="lbl">Сколько добавить</label><input type="number" name="count" min="1" max="30" value="1" required></div>
+      <div><label class="lbl">Начать с этажа №</label><input type="number" name="start" min="-3" max="50" value="${proj.floors.length + 1}"></div>
+    </div>
+    <div class="fgrid2">
+      <div><label class="lbl">Высота потолка, м</label><input type="number" name="h" min="1.5" step="0.1" value="${proj.floorHeightM || 3.0}"></div>
+      <div><label class="lbl">Комнат на этаж (шаблон)</label><input type="number" name="rooms" min="0" max="30" value="0"></div>
+    </div>
+    <div class="row"><button type="submit" class="btn p">Добавить</button><button type="button" class="btn" data-x2>Отмена</button></div>
+  </form>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const cnt = Math.max(1, Math.min(30, Number(f.get('count')) || 1));
+    const start = Number(f.get('start')) || 1;
+    const h = Number(f.get('h')) || 3.0;
+    const rCnt = Math.max(0, Math.min(30, Number(f.get('rooms')) || 0));
+    for (let i = 0; i < cnt; i++) {
+      const lv = start + i;
+      const rooms = [];
+      for (let j = 0; j < rCnt; j++) rooms.push({ id: uid(), name: `Комната ${j + 1}`, type: 'room', lengthM: 4.5, widthM: 3.5, heightM: h, xM: 0, yM: 0, points: [], photos: [] });
+      const nf = normFloor({ level: lv, name: lv === 0 ? 'Цоколь' : (lv < 0 ? `Подвал ${Math.abs(lv)}` : `${lv} этаж`), heightM: h, rooms }, proj.floors.length);
+      autoPackRooms(nf);
+      proj.floors.push(nf);
+    }
+    ov.remove();
+    scheduleSave(proj, true);
+    render();
+  };
+}
+
+function openAddRoomsModal(proj, floor) {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<form class="sheet">
+    <h3><span>Добавить помещение</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <label class="lbl">Тип помещения</label>
+    <div class="icon-grid" id="rmTypeGrid">
+      ${ROOM_TYPES.map((t, i) => `<button type="button" class="ic-opt${i === 0 ? ' on' : ''}" data-rt="${t.id}">${ico(t.id)}<span>${esc(t.label)}</span></button>`).join('')}
+    </div>
+    <input type="hidden" name="type" value="room">
+    <div id="rmCustomWrap" hidden><label class="lbl">Свой тип</label><input type="text" name="typeCustom" placeholder="Напр., Гараж, Кухня"></div>
+    <div class="fgrid2">
+      <div><label class="lbl">Название</label><input type="text" name="name" placeholder="Напр., Зал или Кабинет 1"></div>
+      <div><label class="lbl">Количество штук</label><input type="number" name="qty" min="1" max="25" value="1"></div>
+    </div>
+    <div class="fgrid3">
+      <div><label class="lbl">Длина, м</label><input type="number" name="lengthM" min="0.5" step="0.05" value="4.5" required></div>
+      <div><label class="lbl">Ширина, м</label><input type="number" name="widthM" min="0.5" step="0.05" value="3.5" required></div>
+      <div><label class="lbl">Высота, м</label><input type="number" name="heightM" min="1.5" step="0.05" value="${floor.heightM || 3.0}" required></div>
+    </div>
+    <div class="row"><button type="submit" class="btn p">Добавить</button><button type="button" class="btn" data-x2>Отмена</button></div>
+  </form>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => {
+    ov.querySelectorAll('[data-rt]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    ov.querySelector('input[name=type]').value = b.dataset.rt;
+    ov.querySelector('#rmCustomWrap').hidden = b.dataset.rt !== 'other';
+  });
+  ov.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const type = f.get('type');
+    const qty = Math.max(1, Math.min(25, Number(f.get('qty')) || 1));
+    const baseLabel = (type === 'other' && f.get('typeCustom')) ? String(f.get('typeCustom')).trim() : (ROOM_TYPES.find(t => t.id === type)?.label || 'Комната');
+    const customName = String(f.get('name') || '').trim();
+    const firstNew = [];
+    for (let i = 0; i < qty; i++) {
+      const idx = floor.rooms.length + 1;
+      const nr = {
+        id: uid(),
+        name: customName ? (qty > 1 ? `${customName} ${i + 1}` : customName) : `${baseLabel} ${idx}`,
+        type, typeCustom: String(f.get('typeCustom') || '').trim(),
+        lengthM: r2(f.get('lengthM')), widthM: r2(f.get('widthM')), heightM: r2(f.get('heightM')),
+        xM: 0, yM: 0, isServerRoom: type === 'server',
+        photos: [], points: []
+      };
+      // Position cleanly next to existing rooms
+      const rightEdge = floor.rooms.length ? Math.max(...floor.rooms.map(r => r.xM + r.lengthM)) + 0.4 : 0.5;
+      nr.xM = rightEdge > 18 ? 0.5 : r2(rightEdge);
+      nr.yM = rightEdge > 18 && floor.rooms.length ? r2(Math.max(...floor.rooms.map(r => r.yM + r.widthM)) + 0.5) : 0.5;
+      floor.rooms.push(nr);
+      firstNew.push(nr);
+    }
+    ov.remove();
+    scheduleSave(proj, true);
+    if (qty === 1 && firstNew[0]) go({ lvl: 'room', pid: proj.id, fid: floor.id, rid: firstNew[0].id });
+    else render();
+  };
+}
+
+function openAddPointModal(proj, floor, room) {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<form class="sheet">
+    <h3><span>Новая точка кабеля</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <label class="lbl">Предназначение</label>
+    <div class="icon-grid">
+      ${POINT_PURPOSES.map((p, i) => `<button type="button" class="ic-opt${i === 0 ? ' on' : ''}" data-pp="${p.id}">${ico(p.id)}<span>${esc(p.label)}</span></button>`).join('')}
+    </div>
+    <input type="hidden" name="purpose" value="camera">
+    <div id="ptCustWrap" hidden><label class="lbl">Своё назначение</label><input type="text" name="purposeCustom" placeholder="Напр., Датчик дыма, Домофон"></div>
+    <label class="lbl">Название / Маркировка</label>
+    <input type="text" name="name" placeholder="Напр., Камера у входа (оставьте пустым для авто)">
+    <label class="lbl">Тип кабеля</label>
+    <select name="cableType">${CABLE_TYPES.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('')}</select>
+    <div id="cabCustWrap" hidden><label class="lbl">Свой тип кабеля</label><input type="text" name="cableTypeCustom" placeholder="Напр., ШВВП 2×0.75"></div>
+    <div class="fgrid3">
+      <div><label class="lbl">Длина, м</label><input type="number" name="lengthM" min="0" value="0"></div>
+      <div><label class="lbl">Сантиметры, см</label><input type="number" name="lengthCm" min="0" max="99" value="0"></div>
+      <div><label class="lbl">Высота точки, м</label><input type="number" name="mountHeightM" min="0" step="0.1" value="2.7"></div>
+    </div>
+    <div class="row"><button type="submit" class="btn p">Добавить точку</button><button type="button" class="btn" data-x2>Отмена</button></div>
+  </form>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => {
+    ov.querySelectorAll('[data-pp]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const pm = POINT_PURPOSES.find(x => x.id === b.dataset.pp);
+    ov.querySelector('input[name=purpose]').value = b.dataset.pp;
+    ov.querySelector('#ptCustWrap').hidden = b.dataset.pp !== 'other';
+    if (pm) {
+      ov.querySelector('select[name=cableType]').value = pm.defCable;
+      ov.querySelector('input[name=mountHeightM]').value = pm.defH;
+    }
+  });
+  ov.querySelector('select[name=cableType]').onchange = e => {
+    ov.querySelector('#cabCustWrap').hidden = e.target.value !== 'other';
+  };
+  ov.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const pid = f.get('purpose');
+    const pm = POINT_PURPOSES.find(x => x.id === pid) || POINT_PURPOSES[0];
+    const num = room.points.filter(p => p.purpose === pid).length + 1;
+    const npt = {
+      id: uid(),
+      code: `${pm.code}-${String(num).padStart(2, '0')}`,
+      name: String(f.get('name') || '').trim() || `${pm.label} ${num}`,
+      purpose: pid,
+      purposeCustom: String(f.get('purposeCustom') || '').trim(),
+      cableType: f.get('cableType'),
+      cableTypeCustom: String(f.get('cableTypeCustom') || '').trim(),
+      lengthM: Math.max(0, Math.floor(Number(f.get('lengthM')) || 0)),
+      lengthCm: Math.max(0, Math.min(99, Math.round(Number(f.get('lengthCm')) || 0))),
+      mountHeightM: r2(f.get('mountHeightM')),
+      reserveM: proj.defaultReserveM || 1.5,
+      rx: r2((room.lengthM || 4) / 2), ry: r2((room.widthM || 3.5) / 2),
+      route: [], ortho: true, status: 'planned', note: '', photos: []
+    };
+    room.points.push(npt);
+    if (npt.lengthM === 0 && npt.lengthCm === 0) {
+      const brk = calcPointCableBreakdown(proj, floor, room, npt);
+      if (brk.hasServer && !brk.isServerItself) {
+        const cm = Math.round(brk.totalM * 100);
+        npt.lengthM = Math.floor(cm / 100); npt.lengthCm = cm % 100;
+      }
+    }
+    ov.remove();
+    scheduleSave(proj, true);
+    go({ lvl: 'point', pid: proj.id, fid: floor.id, rid: room.id, ptid: npt.id });
+  };
+}
+
+function openCableSummaryModal(proj) {
+  const st = projectStats(proj);
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet">
+    <h3><span>Итого по кабелю (${esc(proj.name)})</span><button type="button" class="btn sm" data-x>×</button></h3>
+    ${st.byCable.length ? st.byCable.map(c => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:${c.color}"></span><b>${esc(c.label)}</b><span class="pill">${c.count} точ.</span></div>
+      <b style="font-size:15px">${esc(fmtLenCm(c.cm))}</b>
+    </div>`).join('') : '<div class="empty">Точки пока не добавлены</div>'}
+    <div style="display:flex;justify-content:space-between;padding-top:12px;font-weight:700;font-size:16px">
+      <span>Всего по объекту (${st.pointsCnt} точ.)</span>
+      <span style="color:var(--accent)">${esc(fmtLenCm(st.cableCm))}</span>
+    </div>
+    <div class="row"><button type="button" class="btn" data-x2>Закрыть</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+}
+
+function openEditProjectModal(proj) {
+  const clOpts = `<option value="">Без привязки к клиенту</option>` +
+    clients.map(c => `<option value="${esc(c.id)}"${proj.clientId === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<form class="sheet">
+    <h3><span>Настройки объекта</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <label class="lbl">Название объекта</label><input type="text" name="name" required value="${esc(proj.name)}">
+    <label class="lbl">Тип работ</label>
+    <select name="workType">
+      <option value="indoor"${proj.workType === 'indoor' ? ' selected' : ''}>Indoor (внутри помещения)</option>
+      <option value="outdoor"${proj.workType === 'outdoor' ? ' selected' : ''}>Outdoor (улица / периметр)</option>
+      <option value="mixed"${proj.workType === 'mixed' ? ' selected' : ''}>Indoor + Outdoor</option>
+    </select>
+    <div class="fgrid3">
+      <div><label class="lbl">Межэтажн. перепад, м</label><input type="number" name="floorHeightM" step="0.1" min="1.5" value="${proj.floorHeightM || 3.2}"></div>
+      <div><label class="lbl">Запас кабеля, м</label><input type="number" name="defaultReserveM" step="0.1" min="0" value="${proj.defaultReserveM ?? 1.5}"></div>
+      <div><label class="lbl">Высота стойки, м</label><input type="number" name="serverMountHeightM" step="0.1" min="0" value="${proj.serverMountHeightM ?? 1.5}"></div>
+    </div>
+    <label class="lbl">Клиент</label><select name="clientId" id="epClSel">${clOpts}</select>
+    <div id="epObjWrap" hidden><label class="lbl">Объект клиента</label><select name="objId" id="epObjSel"></select></div>
+    <label class="lbl">Адрес</label><input type="text" name="address" value="${esc(proj.address)}">
+    <label class="lbl">Заметка</label><textarea name="note">${esc(proj.note)}</textarea>
+    <div class="row">
+      <button type="submit" class="btn p">Сохранить</button>
+      <button type="button" class="btn" data-x2>Отмена</button>
+      <button type="button" class="btn d" id="epDel" style="margin-left:auto">Удалить проект</button>
+    </div>
+  </form>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  const clSel = ov.querySelector('#epClSel'), objWrap = ov.querySelector('#epObjWrap'), objSel = ov.querySelector('#epObjSel');
+  const syncObjs = () => {
+    const cl = clients.find(c => c.id === clSel.value);
+    const objs = cl && Array.isArray(cl.objects) ? cl.objects : [];
+    objWrap.hidden = !objs.length;
+    objSel.innerHTML = objs.map(o => `<option value="${esc(o.id)}"${proj.objId === o.id ? ' selected' : ''}>${esc(o.name)}</option>`).join('');
+  };
+  syncObjs(); clSel.onchange = syncObjs;
+
+  let sure = false;
+  ov.querySelector('#epDel').onclick = async () => {
+    if (!sure) { sure = true; ov.querySelector('#epDel').textContent = 'Точно удалить?'; return; }
+    ov.remove(); await deleteProject(proj);
+  };
+  ov.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const cl = clients.find(c => c.id === f.get('clientId'));
+    const ob = cl && Array.isArray(cl.objects) ? cl.objects.find(o => o.id === f.get('objId')) : null;
+    proj.name = String(f.get('name') || '').trim() || proj.name;
+    proj.workType = f.get('workType');
+    proj.floorHeightM = Number(f.get('floorHeightM')) || 3.2;
+    proj.defaultReserveM = Number(f.get('defaultReserveM')) ?? 1.5;
+    proj.serverMountHeightM = Number(f.get('serverMountHeightM')) ?? 1.5;
+    proj.clientId = cl ? cl.id : ''; proj.clientName = cl ? cl.name : '';
+    proj.objId = ob ? ob.id : ''; proj.objName = ob ? ob.name : '';
+    proj.address = String(f.get('address') || '').trim();
+    proj.note = String(f.get('note') || '').trim();
+    ov.remove();
+    scheduleSave(proj, true);
+    render();
+  };
+}
+
+/* ---------------- Page Renderers ---------------- */
+function ringSvg(pct) {
+  const r = 21, c = 2 * Math.PI * r, off = c - (c * Math.max(0, Math.min(100, pct))) / 100;
+  return `<svg class="ring" viewBox="0 0 54 54"><circle class="ring-bg" cx="27" cy="27" r="${r}"/><circle class="ring-fg" cx="27" cy="27" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>`;
+}
+
+function renderProjectCardsOnly() {
+  const list = projects.filter(p => {
+    if (typeFilter !== 'all' && p.workType !== typeFilter) return false;
+    if (qFilter) {
+      const s = `${p.name} ${p.clientName} ${p.address}`.toLowerCase();
+      if (!s.includes(qFilter.toLowerCase())) return false;
+    }
+    return true;
+  }).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  if (!list.length) return `<div class="empty">Проектов пока нет. Нажмите <b>+ Новый объект</b> вверху.</div>`;
+  return `<div class="grid">${list.map(p => {
+    const st = projectStats(p);
+    const firstPhoto = p.photos.find(m => !m.isPdf);
+    const wtLbl = p.workType === 'outdoor' ? 'Outdoor' : (p.workType === 'mixed' ? 'Indoor + Outdoor' : 'Indoor');
+    const wtCls = p.workType === 'outdoor' ? 'warn' : 'blue';
+    return `<article class="item-card" data-open-proj="${esc(p.id)}">
+      <div class="item-top">
+        <div class="item-thumb">${firstPhoto ? `<img src="${esc(firstPhoto.url)}" alt="">` : ico(p.workType === 'outdoor' ? 'outdoor' : 'indoor')}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <div class="item-ttl">${esc(p.name)}</div>
+            <span class="pill ${wtCls}">${wtLbl}</span>
+          </div>
+          <div class="item-sub">${esc([p.clientName, p.address].filter(Boolean).join(' · ') || 'Без привязки к клиенту')}</div>
+        </div>
+      </div>
+      <div class="item-stats">
+        <span class="pill">${st.floorsCnt} эт.</span>
+        <span class="pill">${st.roomsCnt} помещ.</span>
+        <span class="pill">${st.areaM2} м²</span>
+        <span class="pill blue">${st.pointsCnt} точ.</span>
+        ${st.cableCm > 0 ? `<span class="pill red">${esc(fmtLenCm(st.cableCm))}</span>` : ''}
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:4px"><span>Прогресс</span><b>${st.pct}%</b></div>
+        <div class="pbar"><i style="width:${st.pct}%"></i></div>
+      </div>
+    </article>`;
+  }).join('')}</div>`;
+}
+
+function renderListPage() {
+  let totPoints = 0, totArea = 0;
+  projects.forEach(p => { const st = projectStats(p); totPoints += st.pointsCnt; totArea += st.areaM2; });
+
+  return `<div class="lvl-enter">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-ico red">${ico('indoor')}</div><div><div class="kpi-v">${projects.length}</div><div class="kpi-k">Проектов</div></div></div>
+      <div class="kpi"><div class="kpi-ico blue">${ico('area')}</div><div><div class="kpi-v">${r1(totArea)} м²</div><div class="kpi-k">Общая площадь</div></div></div>
+      <div class="kpi"><div class="kpi-ico purp">${ico('pin')}</div><div><div class="kpi-v">${totPoints}</div><div class="kpi-k">Всего точек</div></div></div>
+      <div class="kpi"><div class="kpi-ico ok">${ico('cable')}</div><div><div class="kpi-v">${projects.filter(p => p.workType !== 'outdoor').length}</div><div class="kpi-k">Indoor объектов</div></div></div>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="qSearch" placeholder="Поиск объекта, адреса, клиента…" value="${esc(qFilter)}" style="flex:1;min-width:200px">
+      <div class="chips">
+        ${[['all', 'Все'], ['indoor', 'Indoor'], ['outdoor', 'Outdoor'], ['mixed', 'Оба']].map(([k, l]) => `<button type="button" class="chip${typeFilter === k ? ' on' : ''}" data-tf="${k}">${l}</button>`).join('')}
+      </div>
+    </div>
+    <div id="projGridWrap">${renderProjectCardsOnly()}</div>
+  </div>`;
+}
+
+function renderBuildingPage(proj) {
+  const st = projectStats(proj);
+  const srv = findServerLocation(proj);
+  return `<div class="lvl-enter">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-ico red">${ico('floor')}</div><div><div class="kpi-v">${st.floorsCnt}</div><div class="kpi-k">Этажей</div></div></div>
+      <div class="kpi"><div class="kpi-ico purp">${ico('room')}</div><div><div class="kpi-v">${st.roomsCnt}</div><div class="kpi-k">Помещений</div></div></div>
+      <div class="kpi"><div class="kpi-ico blue">${ico('area')}</div><div><div class="kpi-v">${st.areaM2} м²</div><div class="kpi-k">Площадь здания</div></div></div>
+      <div class="kpi"><div class="kpi-ico ok">${ico('pin')}</div><div><div class="kpi-v">${st.pointsCnt}</div><div class="kpi-k">Всего точек</div></div></div>
+    </div>
+
+    <div class="card prog-card">
+      <div class="ring-wrap">
+        ${ringSvg(st.pct)}
+        <div>
+          <div style="font-weight:700;font-size:15px">Готовность ${st.pct}% · Кабель: ${esc(fmtLenCm(st.cableCm))}</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px">
+            ${srv ? `Серверная: <b style="color:var(--ok)">${esc(srv.floor.name)}${srv.room ? ' → ' + esc(srv.room.name) : ''}</b>` : 'Серверная не выбрана (укажите в помещении или на чертеже этажа)'}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn sm" id="cableSumBtn">${ico('cable')}<span>Смета кабеля</span></button>
+        <button type="button" class="btn sm" id="editProjBtn">${ico('tech')}<span>Параметры</span></button>
+      </div>
+    </div>
+
+    ${proj.workType === 'outdoor' ? `<div class="card"><div class="empty" style="padding:18px">Уличный режим (Outdoor): загрузите чертежи/фото участка ниже или переключите тип в Параметрах.</div></div>` : ''}
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico('floor')}<span>Этажи</span><span class="pill">${proj.floors.length}</span></h2>
+        <button type="button" class="btn p sm" id="addFloorsBtn">+ Добавить этажи</button>
+      </div>
+      ${proj.floors.length ? `<div class="grid">${proj.floors.map(fl => {
+        const fs = floorStats(fl);
+        return `<article class="item-card" data-open-floor="${esc(fl.id)}">
+          <div class="item-top">
+            <div class="item-thumb">${ico('floor')}</div>
+            <div style="flex:1;min-width:0">
+              <div class="item-ttl">${esc(fl.name)}</div>
+              <div class="item-sub">Высота ${fl.heightM || 3} м ${srv && srv.floor.id === fl.id ? '· <b style="color:var(--ok)">Серверная</b>' : ''}</div>
+            </div>
+          </div>
+          <div class="item-stats">
+            <span class="pill">${fs.roomsCnt} помещ.</span>
+            <span class="pill">${fs.areaM2} м²</span>
+            <span class="pill blue">${fs.pointsCnt} точ.</span>
+            ${fs.cableCm > 0 ? `<span class="pill red">${esc(fmtLenCm(fs.cableCm))}</span>` : ''}
+          </div>
+        </article>`;
+      }).join('')}</div>` : `<div class="empty">Этажей пока нет — нажмите <b>+ Добавить этажи</b>.</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico('photo')}<span>Фото объекта и чертежи (PDF, JPG, PNG)</span><span class="pill">${proj.photos.length}</span></h2>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm" data-up-scope="building" data-up-tag="blueprint">${ico('pdf')}<span>+ Чертёж</span></button>
+          <button type="button" class="btn sm p" data-up-scope="building" data-up-tag="building">${ico('photo')}<span>+ Фото</span></button>
+        </div>
+      </div>
+      ${galleryHtml(proj.photos, 'building', { pid: proj.id })}
+    </div>
+  </div>`;
+}
+
+function renderFloorPage(proj, floor) {
+  const fs = floorStats(floor);
+  const srv = findServerLocation(proj);
+  return `<div class="lvl-enter">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-ico purp">${ico('room')}</div><div><div class="kpi-v">${fs.roomsCnt}</div><div class="kpi-k">Помещений</div></div></div>
+      <div class="kpi"><div class="kpi-ico blue">${ico('area')}</div><div><div class="kpi-v">${fs.areaM2} м²</div><div class="kpi-k">Площадь этажа</div></div></div>
+      <div class="kpi"><div class="kpi-ico ok">${ico('pin')}</div><div><div class="kpi-v">${fs.pointsCnt}</div><div class="kpi-k">Точек этажа</div></div></div>
+      <div class="kpi"><div class="kpi-ico red">${ico('cable')}</div><div><div class="kpi-v">${esc(fmtLenCm(fs.cableCm))}</div><div class="kpi-k">Кабель этажа</div></div></div>
+    </div>
+
+    <div class="card bp-card">
+      <div class="card-hd" style="margin-bottom:8px">
+        <h2>${ico('ruler')}<span>Интерактивный чертёж этажа</span></h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn sm" id="bpUploadOverlay">${ico('pdf')}<span>Подложка PDF/Фото</span></button>
+          ${floor.blueprint ? `<button type="button" class="btn sm" data-bpt="calibrate">${ico('ruler')}<span>Масштаб</span></button><button type="button" class="btn sm d" id="bpDelOverlay">Убрать</button>` : ''}
+        </div>
+      </div>
+      <div class="bp-tools">
+        <button type="button" class="bp-tool${bpTool === 'select' ? ' on' : ''}" data-bpt="select">👆 Выбор / Двигать</button>
+        <button type="button" class="bp-tool${bpTool === 'point' ? ' on' : ''}" data-bpt="point">📍 Поставить точку</button>
+        <select id="bpPtPurpose" style="width:auto;padding:5px 28px 5px 9px;font-size:12.5px">
+          ${POINT_PURPOSES.map(p => `<option value="${p.id}"${bpPointPurpose === p.id ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}
+        </select>
+        <button type="button" class="bp-tool${bpTool === 'route' ? ' on' : ''}" data-bpt="route">〰️ Трасса 90°</button>
+        <button type="button" class="bp-tool${bpTool === 'server' ? ' on' : ''}" data-bpt="server">🖥️ Серверная</button>
+        <button type="button" class="bp-tool${bpTool === 'riser' ? ' on' : ''}" data-bpt="riser">🪜 Стояк</button>
+        <button type="button" class="bp-tool" id="bpRotRoom">↻ 90°</button>
+      </div>
+      <div class="bp-subbar">
+        <span>${srv ? `Точка сбора: <b style="color:var(--ok)">${esc(srv.floor.name)}${srv.room ? ' → ' + esc(srv.room.name) : ''}</b>` : '<b style="color:var(--warn)">Нажмите «🖥️ Серверная» и кликните точку сбора кабеля на плане</b>'}</span>
+        ${floor.blueprint ? `<label style="display:inline-flex;align-items:center;gap:6px">Прозрачность подложки <input type="range" id="bpAlpha" min="0.1" max="0.9" step="0.05" value="${floor.blueprint.opacity ?? 0.45}" style="width:90px;padding:0;border:0"></label>` : ''}
+      </div>
+      <div class="bp-stage" id="bpStage">
+        <canvas class="bp-canvas" id="bpCanvas"></canvas>
+        <div class="bp-zoom">
+          <button type="button" class="bp-zbtn" id="bpZIn">+</button>
+          <button type="button" class="bp-zbtn" id="bpZOut">−</button>
+          <button type="button" class="bp-zbtn" id="bpZFit" title="Поместить" style="font-size:12px">⊡</button>
+        </div>
+      </div>
+      <div class="bp-hint">
+        <span>Перетаскивайте комнаты и точки на плане.</span>
+        <span>Нажмите на любую точку — откроется поп-ап с расчётной длиной кабеля до серверной.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico('room')}<span>Помещения этажа</span><span class="pill">${floor.rooms.length}</span></h2>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm" id="editFloorBtn">${ico('tech')}<span>Этаж</span></button>
+          <button type="button" class="btn p sm" id="addRoomBtn">+ Добавить помещение</button>
+        </div>
+      </div>
+      ${floor.rooms.length ? `<div class="grid">${floor.rooms.map(rm => {
+        const area = roomArea(rm);
+        return `<article class="item-card" data-open-room="${esc(rm.id)}">
+          <div class="item-top">
+            <div class="item-thumb">${ico(rm.type)}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                <div class="item-ttl">${esc(rm.name)}</div>
+                <span class="pill">${esc(roomDisplayType(rm))}</span>
+              </div>
+              <div class="item-sub">${rm.lengthM} × ${rm.widthM} × ${rm.heightM} м · <b>${area} м²</b></div>
+            </div>
+          </div>
+          <div class="item-stats">
+            <span class="pill blue">${rm.points.length} точ.</span>
+            ${rm.isServerRoom || rm.type === 'server' ? '<span class="pill ok">🖥️ Серверная</span>' : ''}
+          </div>
+        </article>`;
+      }).join('')}</div>` : `<div class="empty">Помещений пока нет — нажмите <b>+ Добавить помещение</b>.</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico('photo')}<span>Фото и чертежи этажа</span><span class="pill">${floor.photos.length}</span></h2>
+        <button type="button" class="btn sm p" data-up-scope="floor" data-up-tag="floor">${ico('photo')}<span>+ Фото / PDF</span></button>
+      </div>
+      ${galleryHtml(floor.photos, 'floor', { pid: proj.id, fid: floor.id })}
+    </div>
+  </div>`;
+}
+
+function renderRoomPage(proj, floor, room) {
+  const area = roomArea(room);
+  const vol = r2(area * (Number(room.heightM) || 0));
+  const srv = findServerLocation(proj);
+  return `<div class="lvl-enter">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-ico blue">${ico('area')}</div><div><div class="kpi-v" id="rmKpiArea">${area} м²</div><div class="kpi-k" id="rmKpiDims">Площадь (${room.lengthM}×${room.widthM})</div></div></div>
+      <div class="kpi"><div class="kpi-ico purp">${ico('floor')}</div><div><div class="kpi-v" id="rmKpiH">${room.heightM} м</div><div class="kpi-k" id="rmKpiVol">Высота (${vol} м³)</div></div></div>
+      <div class="kpi"><div class="kpi-ico ok">${ico('pin')}</div><div><div class="kpi-v">${room.points.length}</div><div class="kpi-k">Точек кабеля</div></div></div>
+      <div class="kpi"><div class="kpi-ico red">${ico('server')}</div><div><div class="kpi-v">${room.isServerRoom ? 'Да' : 'Нет'}</div><div class="kpi-k">Точка сбора (Серверная)</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico(room.type)}<span>Параметры и замеры помещения</span></h2>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm ${room.isServerRoom ? 'ok' : ''}" id="toggleSrvBtn">${ico('server')}<span>${room.isServerRoom ? '✓ Это серверная' : 'Сделать серверной'}</span></button>
+          <button type="button" class="btn sm d" id="delRoomBtn">Удалить</button>
+        </div>
+      </div>
+      <div class="fgrid2">
+        <div><label class="lbl">Название</label><input type="text" id="rmName" value="${esc(room.name)}"></div>
+        <div><label class="lbl">Тип помещения</label>
+          <select id="rmType">${ROOM_TYPES.map(t => `<option value="${t.id}"${room.type === t.id ? ' selected' : ''}>${esc(t.label)}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div id="rmTypeCustW" ${room.type === 'other' ? '' : 'hidden'}><label class="lbl">Свой тип</label><input type="text" id="rmTypeCust" value="${esc(room.typeCustom)}"></div>
+      <div class="fgrid3">
+        <div><label class="lbl">Длина, м</label><input type="number" id="rmLen" step="0.05" min="0.5" value="${room.lengthM}"></div>
+        <div><label class="lbl">Ширина, м</label><input type="number" id="rmWid" step="0.05" min="0.5" value="${room.widthM}"></div>
+        <div><label class="lbl">Высота, м</label><input type="number" id="rmHei" step="0.05" min="1.5" value="${room.heightM}"></div>
+      </div>
+    </div>
+
+    <div class="card bp-card">
+      <div class="card-hd" style="margin-bottom:6px">
+        <h2>${ico('ruler')}<span id="rmPlanTtl">Схема помещения (${room.lengthM} × ${room.widthM} м)</span></h2>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="bp-tool${bpTool === 'select' ? ' on' : ''}" data-bpt="select">👆 Выбор</button>
+          <button type="button" class="bp-tool${bpTool === 'point' ? ' on' : ''}" data-bpt="point">📍 Точка</button>
+          <select id="bpPtPurpose" style="width:auto;padding:5px 26px 5px 8px;font-size:12px">
+            ${POINT_PURPOSES.map(p => `<option value="${p.id}"${bpPointPurpose === p.id ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="bp-stage mini" id="bpStage">
+        <canvas class="bp-canvas" id="bpCanvas"></canvas>
+        <div class="bp-zoom">
+          <button type="button" class="bp-zbtn" id="bpZIn">+</button>
+          <button type="button" class="bp-zbtn" id="bpZOut">−</button>
+          <button type="button" class="bp-zbtn" id="bpZFit" style="font-size:12px">⊡</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico('pin')}<span>Точки кабеля в помещении</span><span class="pill">${room.points.length}</span></h2>
+        <button type="button" class="btn p sm" id="addPtBtn">+ Добавить точку</button>
+      </div>
+      ${room.points.length ? `<div class="grid">${room.points.map(pt => {
+        const brk = calcPointCableBreakdown(proj, floor, room, pt);
+        const stObj = POINT_STATUSES.find(s => s.id === pt.status) || POINT_STATUSES[0];
+        const saved = ptTotalCm(pt);
+        return `<article class="item-card" data-open-pt="${esc(pt.id)}">
+          <div class="item-top">
+            <div class="item-thumb">${ico(pt.purpose)}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                <div class="item-ttl">${esc(pt.code || '')} ${esc(pt.name || ptDisplayPurpose(pt))}</div>
+                <span class="pill ${stObj.cls}">${esc(stObj.label)}</span>
+              </div>
+              <div class="item-sub">${esc(ptDisplayPurpose(pt))} · <b>${esc(ptDisplayCable(pt))}</b></div>
+            </div>
+          </div>
+          <div class="item-stats">
+            <span class="pill red">До серверной: ${saved > 0 ? esc(fmtLenCm(saved)) : (brk.hasServer ? esc(fmtLenMeters(brk.totalM)) + ' (авто)' : '—')}</span>
+            <span class="pill">Выс. ${pt.mountHeightM} м</span>
+          </div>
+        </article>`;
+      }).join('')}</div>` : `<div class="empty">Точек пока нет — поставьте на схеме выше или нажмите <b>+ Добавить точку</b>.</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico('photo')}<span>Фото помещения</span><span class="pill">${room.photos.length}</span></h2>
+        <button type="button" class="btn sm p" data-up-scope="room" data-up-tag="room">${ico('photo')}<span>+ Фото / PDF</span></button>
+      </div>
+      ${galleryHtml(room.photos, 'room', { pid: proj.id, fid: floor.id, rid: room.id })}
+    </div>
+  </div>`;
+}
+
+function renderPointPage(proj, floor, room, pt) {
+  const brk = calcPointCableBreakdown(proj, floor, room, pt);
+  return `<div class="lvl-enter">
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico(pt.purpose)}<span>${esc(pt.code || 'Точка')} — Карточка точки</span></h2>
+        <button type="button" class="btn sm d" id="delPtBtn">Удалить</button>
+      </div>
+      <div class="fgrid2">
+        <div><label class="lbl">Код</label><input type="text" id="ptCode" value="${esc(pt.code)}"></div>
+        <div><label class="lbl">Название</label><input type="text" id="ptName" value="${esc(pt.name)}"></div>
+      </div>
+
+      <label class="lbl">Предназначение точки</label>
+      <div class="icon-grid" id="ptPurpGrid">
+        ${POINT_PURPOSES.map(p => `<button type="button" class="ic-opt${pt.purpose === p.id ? ' on' : ''}" data-sp="${p.id}">${ico(p.id)}<span>${esc(p.label)}</span></button>`).join('')}
+      </div>
+      <div id="ptPurpCustW" ${pt.purpose === 'other' ? '' : 'hidden'}><label class="lbl">Своё предназначение</label><input type="text" id="ptPurpCust" value="${esc(pt.purposeCustom)}"></div>
+
+      <label class="lbl">Тип кабеля</label>
+      <div class="chips" style="flex-wrap:wrap;margin-bottom:4px" id="ptCabChips">
+        ${CABLE_TYPES.map(c => `<button type="button" class="chip${pt.cableType === c.id ? ' on' : ''}" data-sc="${c.id}">${esc(c.label)}</button>`).join('')}
+      </div>
+      <div id="ptCabCustW" ${pt.cableType === 'other' ? '' : 'hidden'}><label class="lbl">Свой тип кабеля</label><input type="text" id="ptCabCust" value="${esc(pt.cableTypeCustom)}"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico('cable')}<span>Длина кабеля до серверной</span></h2>
+        ${brk.hasServer && !brk.isServerItself ? `<button type="button" class="btn sm ok" id="applyAutoLenBtn">⚡ Вписать авто (${esc(fmtLenMeters(brk.totalM))})</button>` : ''}
+      </div>
+      <div class="fgrid2">
+        <div><label class="lbl">Метры (м)</label><input type="number" id="ptLenM" min="0" step="1" value="${pt.lengthM}"></div>
+        <div><label class="lbl">Сантиметры (см)</label><input type="number" id="ptLenCm" min="0" max="99" step="1" value="${pt.lengthCm}"></div>
+      </div>
+      <div class="fgrid2">
+        <div><label class="lbl">Высота установки точки, м</label><input type="number" id="ptMountH" min="0" step="0.1" value="${pt.mountHeightM}"></div>
+        <div><label class="lbl">Запас кабеля, м</label><input type="number" id="ptResM" min="0" step="0.1" value="${pt.reserveM}"></div>
+      </div>
+      ${brk.hasServer ? `<div class="bp-pop-len" style="margin-top:10px">
+        <div>
+          <div style="font-size:11.5px;font-weight:600">Авторасчёт с чертежа (${esc(brk.srvLabel)})</div>
+          <b>${brk.isServerItself ? 'Это точка сбора (Серверная)' : esc(fmtLenMeters(brk.totalM))}</b>
+          ${brk.isServerItself ? '' : `<div style="font-size:11.5px">Трасса ${brk.horizM} м + вертикаль ${brk.vertM} м + запас ${brk.reserveM} м</div>`}
+        </div>
+        <button type="button" class="btn sm" id="goFloorPlanBtn">К трассе →</button>
+      </div>` : `<div class="meta" style="margin-top:8px;color:var(--warn)">Укажите Серверную на чертеже этажа, чтобы длина считалась автоматически.</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>${ico('tech')}<span>Статус монтажа</span></h2></div>
+      <div class="chips" style="flex-wrap:wrap" id="ptStatChips">
+        ${POINT_STATUSES.map(s => `<button type="button" class="chip${pt.status === s.id ? ' on' : ''}" data-ss="${s.id}">${esc(s.label)}</button>`).join('')}
+      </div>
+      <label class="lbl">Заметка</label>
+      <textarea id="ptNote" placeholder="Комментарий по точке, проходу, высоте…">${esc(pt.note)}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>${ico('photo')}<span>Фото точки / узла</span><span class="pill">${pt.photos.length}</span></h2>
+        <button type="button" class="btn sm p" data-up-scope="point" data-up-tag="point">${ico('photo')}<span>+ Фото / PDF</span></button>
+      </div>
+      ${galleryHtml(pt.photos, 'point', { pid: proj.id, fid: floor.id, rid: room.id, ptid: pt.id })}
+    </div>
+  </div>`;
+}
+
+/* ---------------- Master Render & Wire Events ---------------- */
+function authHtml() {
+  return `<div class="card auth-box">
+    <h2 style="margin:0 0 6px;font-size:18px">Вход в проекты Techmaster</h2>
+    <div style="color:var(--muted);font-size:13px;margin-bottom:10px">Используйте логин и пароль администратора Firebase.</div>
+    <form id="loginForm">
+      <label class="lbl">Почта</label><input type="email" name="email" required autocomplete="username">
+      <label class="lbl">Пароль</label><input type="password" name="password" required autocomplete="current-password">
+      <div id="lErr" style="color:var(--accent);font-size:13px;margin-top:8px"></div>
+      <div class="row"><button class="btn p" id="lBtn" type="submit" style="flex:1">Войти</button></div>
+    </form>
+  </div>`;
+}
+
+function render() {
+  canvasState.inst = null;
+  if (!authReady) { $('#app').innerHTML = '<div class="empty">Загрузка…</div>'; return; }
+  if (!user) {
+    $('#pgTitle').textContent = 'Вход в /project';
+    $('#topAddBtn').hidden = true; $('#crumbs').hidden = true; $('#syncStat').hidden = true;
+    $('#app').innerHTML = authHtml();
+    $('#loginForm').onsubmit = async e => {
+      e.preventDefault();
+      $('#lBtn').disabled = true; $('#lErr').textContent = '';
+      try { await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
+      catch (err) { $('#lErr').textContent = 'Неверная почта или пароль'; $('#lBtn').disabled = false; }
+    };
+    return;
+  }
+
+  $('#syncStat').hidden = false;
+  if (!loadReady) { $('#app').innerHTML = '<div class="empty">Загрузка проектов…</div>'; return; }
+
+  const proj = nav.pid ? projects.find(p => p.id === nav.pid) : null;
+  const floor = proj && nav.fid ? proj.floors.find(f => f.id === nav.fid) : null;
+  const room = floor && nav.rid ? floor.rooms.find(r => r.id === nav.rid) : null;
+  const pt = room && nav.ptid ? room.points.find(p => p.id === nav.ptid) : null;
+
+  let lvl = nav.lvl;
+  if (lvl === 'point' && !pt) lvl = room ? 'room' : (floor ? 'floor' : (proj ? 'building' : 'list'));
+  if (lvl === 'room' && !room) lvl = floor ? 'floor' : (proj ? 'building' : 'list');
+  if (lvl === 'floor' && !floor) lvl = proj ? 'building' : 'list';
+  if (lvl === 'building' && !proj) lvl = 'list';
+
+  // Breadcrumbs
+  const crumbs = [{ lbl: 'Проекты', go: { lvl: 'list' } }];
+  if (proj) crumbs.push({ lbl: proj.name, go: { lvl: 'building', pid: proj.id } });
+  if (floor) crumbs.push({ lbl: floor.name, go: { lvl: 'floor', pid: proj.id, fid: floor.id } });
+  if (room) crumbs.push({ lbl: room.name, go: { lvl: 'room', pid: proj.id, fid: floor.id, rid: room.id } });
+  if (pt) crumbs.push({ lbl: pt.code || pt.name, go: { lvl: 'point', pid: proj.id, fid: floor.id, rid: room.id, ptid: pt.id } });
+
+  const cEl = $('#crumbs');
+  cEl.hidden = lvl === 'list';
+  cEl.innerHTML = crumbs.map((c, idx) => {
+    const isLast = idx === crumbs.length - 1;
+    return `${idx > 0 ? '<span class="crumb-sep">›</span>' : ''}<button type="button" class="crumb${isLast ? ' on' : ''}" data-crumb="${idx}">${esc(c.lbl)}</button>`;
+  }).join('');
+  cEl.querySelectorAll('[data-crumb]').forEach(b => b.onclick = () => {
+    const target = crumbs[Number(b.dataset.crumb)];
+    if (target) go(target.go);
+  });
+
+  // Header Title & Top Action Button
+  const topAdd = $('#topAddBtn');
+  topAdd.hidden = false;
+  if (lvl === 'list') { $('#pgTitle').textContent = 'Проекты объектов'; topAdd.textContent = '+ Новый объект'; topAdd.onclick = () => openNewProjectModal(); }
+  else if (lvl === 'building') { $('#pgTitle').textContent = proj.name; topAdd.textContent = '+ Этажи'; topAdd.onclick = () => openAddFloorsModal(proj); }
+  else if (lvl === 'floor') { $('#pgTitle').textContent = `${proj.name} · ${floor.name}`; topAdd.textContent = '+ Помещение'; topAdd.onclick = () => openAddRoomsModal(proj, floor); }
+  else if (lvl === 'room') { $('#pgTitle').textContent = room.name; topAdd.textContent = '+ Точка'; topAdd.onclick = () => openAddPointModal(proj, floor, room); }
+  else if (lvl === 'point') { $('#pgTitle').textContent = `${pt.code || 'Точка'} · ${room.name}`; topAdd.textContent = '← К комнате'; topAdd.onclick = () => go({ lvl: 'room', pid: proj.id, fid: floor.id, rid: room.id }); }
+
+  // Page HTML
+  const appEl = $('#app');
+  if (lvl === 'list') appEl.innerHTML = renderListPage();
+  else if (lvl === 'building') appEl.innerHTML = renderBuildingPage(proj);
+  else if (lvl === 'floor') appEl.innerHTML = renderFloorPage(proj, floor);
+  else if (lvl === 'room') appEl.innerHTML = renderRoomPage(proj, floor, room);
+  else if (lvl === 'point') appEl.innerHTML = renderPointPage(proj, floor, room, pt);
+
+  wireEvents({ lvl, proj, floor, room, pt });
+}
+
+function wireEvents(ctx) {
+  const { lvl, proj, floor, room, pt } = ctx;
+
+  if (lvl === 'list') {
+    const bindCards = () => document.querySelectorAll('[data-open-proj]').forEach(c => c.onclick = () => go({ lvl: 'building', pid: c.dataset.openProj }));
+    const q = $('#qSearch');
+    if (q) q.oninput = e => { qFilter = e.target.value; $('#projGridWrap').innerHTML = renderProjectCardsOnly(); bindCards(); };
+    document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { typeFilter = b.dataset.tf; $('#projGridWrap').innerHTML = renderProjectCardsOnly(); document.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('on', x === b)); bindCards(); });
+    bindCards();
+    return;
+  }
+
+  // Shared media gallery actions
+  document.querySelectorAll('[data-up-scope]').forEach(b => b.onclick = () => triggerUpload({
+    scope: b.dataset.upScope, tag: b.dataset.upTag, pid: proj.id, fid: floor?.id, rid: room?.id, ptid: pt?.id
+  }));
+  const getList = sc => sc === 'building' ? proj.photos : (sc === 'floor' ? floor.photos : (sc === 'room' ? room.photos : pt.photos));
+  document.querySelectorAll('[data-del-media]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    removeMedia(proj, getList(b.dataset.mscope), b.dataset.delMedia);
+  });
+  document.querySelectorAll('[data-preview-id]').forEach(el => el.onclick = e => {
+    if (e.target.closest('[data-del-media]')) return;
+    const item = getList(el.dataset.scope).find(m => m.id === el.dataset.previewId);
+    if (item) openMediaModal(item);
+  });
+
+  if (lvl === 'building') {
+    $('#addFloorsBtn').onclick = () => openAddFloorsModal(proj);
+    $('#editProjBtn').onclick = () => openEditProjectModal(proj);
+    $('#cableSumBtn').onclick = () => openCableSummaryModal(proj);
+    document.querySelectorAll('[data-open-floor]').forEach(c => c.onclick = () => go({ lvl: 'floor', pid: proj.id, fid: c.dataset.openFloor }));
+  }
+
+  if (lvl === 'floor') {
+    mountBlueprint({ proj, floor });
+    $('#addRoomBtn').onclick = () => openAddRoomsModal(proj, floor);
+    $('#bpUploadOverlay').onclick = () => triggerUpload({ scope: 'floor', asUnderlay: true, pid: proj.id, fid: floor.id });
+    if ($('#bpDelOverlay')) $('#bpDelOverlay').onclick = () => { floor.blueprint = null; scheduleSave(proj, true); render(); };
+    if ($('#bpAlpha')) $('#bpAlpha').oninput = e => { if (floor.blueprint) { floor.blueprint.opacity = Number(e.target.value); canvasState.inst?.draw(); scheduleSave(proj); } };
+    document.querySelectorAll('[data-bpt]').forEach(b => b.onclick = () => {
+      bpTool = b.dataset.bpt;
+      document.querySelectorAll('[data-bpt]').forEach(x => x.classList.toggle('on', x === b));
+      if (bpTool === 'calibrate') toast('Кликните 2 точки известной стены на подложке');
+      if (bpTool === 'point') toast('Кликните по помещению на плане для добавления точки');
+    });
+    $('#bpPtPurpose').onchange = e => { bpPointPurpose = e.target.value; };
+    $('#bpRotRoom').onclick = () => canvasState.inst?.rotateSelectedRoom();
+    $('#bpZIn').onclick = () => canvasState.inst?.zoomBy(1.22);
+    $('#bpZOut').onclick = () => canvasState.inst?.zoomBy(0.82);
+    $('#bpZFit').onclick = () => canvasState.inst?.fit();
+    document.querySelectorAll('[data-open-room]').forEach(c => c.onclick = () => go({ lvl: 'room', pid: proj.id, fid: floor.id, rid: c.dataset.openRoom }));
+    $('#editFloorBtn').onclick = () => {
+      const ov = document.createElement('div');
+      ov.className = 'ov';
+      ov.innerHTML = `<form class="sheet">
+        <h3><span>Этаж</span><button type="button" class="btn sm" data-x>×</button></h3>
+        <label class="lbl">Название</label><input type="text" name="name" value="${esc(floor.name)}" required>
+        <div class="fgrid2">
+          <div><label class="lbl">Уровень №</label><input type="number" name="level" value="${floor.level}"></div>
+          <div><label class="lbl">Высота потолка, м</label><input type="number" name="heightM" step="0.1" value="${floor.heightM || 3}"></div>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn p">Сохранить</button>
+          <button type="button" class="btn d" id="delFl" style="margin-left:auto">Удалить этаж</button>
+        </div>
+      </form>`;
+      document.body.appendChild(ov);
+      ov.onclick = e => { if (e.target === ov) ov.remove(); };
+      ov.querySelector('[data-x]').onclick = () => ov.remove();
+      let sure = false;
+      ov.querySelector('#delFl').onclick = () => {
+        if (!sure) { sure = true; ov.querySelector('#delFl').textContent = 'Точно?'; return; }
+        proj.floors = proj.floors.filter(f => f.id !== floor.id);
+        ov.remove(); scheduleSave(proj, true); go({ lvl: 'building', pid: proj.id });
+      };
+      ov.querySelector('form').onsubmit = e => {
+        e.preventDefault();
+        floor.name = e.target.name.value.trim(); floor.level = Number(e.target.level.value); floor.heightM = Number(e.target.heightM.value) || 3;
+        ov.remove(); scheduleSave(proj, true); render();
+      };
+    };
+  }
+
+  if (lvl === 'room') {
+    mountBlueprint({ proj, floor, focusRoom: room });
+    $('#addPtBtn').onclick = () => openAddPointModal(proj, floor, room);
+    document.querySelectorAll('[data-bpt]').forEach(b => b.onclick = () => {
+      bpTool = b.dataset.bpt;
+      document.querySelectorAll('[data-bpt]').forEach(x => x.classList.toggle('on', x === b));
+    });
+    $('#bpPtPurpose').onchange = e => { bpPointPurpose = e.target.value; };
+    $('#bpZIn').onclick = () => canvasState.inst?.zoomBy(1.22);
+    $('#bpZOut').onclick = () => canvasState.inst?.zoomBy(0.82);
+    $('#bpZFit').onclick = () => canvasState.inst?.fit();
+    $('#rmName').oninput = e => { room.name = e.target.value; $('#pgTitle').textContent = room.name; scheduleSave(proj); };
+    $('#rmType').onchange = e => { room.type = e.target.value; $('#rmTypeCustW').hidden = room.type !== 'other'; scheduleSave(proj); };
+    $('#rmTypeCust').oninput = e => { room.typeCustom = e.target.value; scheduleSave(proj); };
+    const updDims = () => {
+      room.lengthM = Math.max(0.5, r2($('#rmLen').value));
+      room.widthM = Math.max(0.5, r2($('#rmWid').value));
+      room.heightM = Math.max(1.5, r2($('#rmHei').value));
+      const a = roomArea(room), v = r2(a * room.heightM);
+      if ($('#rmKpiArea')) $('#rmKpiArea').textContent = `${a} м²`;
+      if ($('#rmKpiDims')) $('#rmKpiDims').textContent = `Площадь (${room.lengthM}×${room.widthM})`;
+      if ($('#rmKpiH')) $('#rmKpiH').textContent = `${room.heightM} м`;
+      if ($('#rmKpiVol')) $('#rmKpiVol').textContent = `Высота (${v} м³)`;
+      if ($('#rmPlanTtl')) $('#rmPlanTtl').textContent = `Схема помещения (${room.lengthM} × ${room.widthM} м)`;
+      canvasState.inst?.fit();
+      scheduleSave(proj);
+    };
+    ['#rmLen', '#rmWid', '#rmHei'].forEach(sel => $(sel).oninput = updDims);
+    $('#toggleSrvBtn').onclick = () => {
+      const next = !room.isServerRoom;
+      proj.floors.forEach(f => f.rooms.forEach(r => { r.isServerRoom = false; }));
+      room.isServerRoom = next;
+      if (next) proj.serverPoint = { floorId: floor.id, roomId: room.id, xM: r2(room.xM + room.lengthM / 2), yM: r2(room.yM + room.widthM / 2) };
+      scheduleSave(proj, true); render();
+    };
+    let sureRm = false;
+    $('#delRoomBtn').onclick = () => {
+      if (!sureRm) { sureRm = true; $('#delRoomBtn').textContent = 'Точно?'; return; }
+      floor.rooms = floor.rooms.filter(r => r.id !== room.id);
+      scheduleSave(proj, true); go({ lvl: 'floor', pid: proj.id, fid: floor.id });
+    };
+    document.querySelectorAll('[data-open-pt]').forEach(c => c.onclick = () => go({ lvl: 'point', pid: proj.id, fid: floor.id, rid: room.id, ptid: c.dataset.openPt }));
+  }
+
+  if (lvl === 'point') {
+    $('#ptCode').oninput = e => { pt.code = e.target.value; scheduleSave(proj); };
+    $('#ptName').oninput = e => { pt.name = e.target.value; scheduleSave(proj); };
+    document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
+      pt.purpose = b.dataset.sp;
+      document.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x === b));
+      $('#ptPurpCustW').hidden = pt.purpose !== 'other';
+      scheduleSave(proj, true);
+    });
+    $('#ptPurpCust').oninput = e => { pt.purposeCustom = e.target.value; scheduleSave(proj); };
+    document.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => {
+      pt.cableType = b.dataset.sc;
+      document.querySelectorAll('[data-sc]').forEach(x => x.classList.toggle('on', x === b));
+      $('#ptCabCustW').hidden = pt.cableType !== 'other';
+      scheduleSave(proj, true);
+    });
+    $('#ptCabCust').oninput = e => { pt.cableTypeCustom = e.target.value; scheduleSave(proj); };
+    $('#ptLenM').oninput = e => { pt.lengthM = Math.max(0, Math.floor(Number(e.target.value) || 0)); scheduleSave(proj); };
+    $('#ptLenCm').oninput = e => { pt.lengthCm = Math.max(0, Math.min(99, Math.round(Number(e.target.value) || 0))); scheduleSave(proj); };
+    $('#ptMountH').oninput = e => { pt.mountHeightM = Math.max(0, r2(e.target.value)); scheduleSave(proj); };
+    $('#ptResM').oninput = e => { pt.reserveM = Math.max(0, r2(e.target.value)); scheduleSave(proj); };
+    $('#ptNote').oninput = e => { pt.note = e.target.value; scheduleSave(proj); };
+    document.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => {
+      pt.status = b.dataset.ss;
+      document.querySelectorAll('[data-ss]').forEach(x => x.classList.toggle('on', x === b));
+      scheduleSave(proj, true);
+    });
+    if ($('#applyAutoLenBtn')) {
+      $('#applyAutoLenBtn').onclick = () => {
+        const brk = calcPointCableBreakdown(proj, floor, room, pt);
+        const cm = Math.round(brk.totalM * 100);
+        pt.lengthM = Math.floor(cm / 100); pt.lengthCm = cm % 100;
+        $('#ptLenM').value = pt.lengthM; $('#ptLenCm').value = pt.lengthCm;
+        scheduleSave(proj, true); toast(`Применено: ${pt.lengthM} м ${pt.lengthCm} см`);
+      };
+    }
+    if ($('#goFloorPlanBtn')) {
+      $('#goFloorPlanBtn').onclick = () => { bpSelectedPtId = pt.id; go({ lvl: 'floor', pid: proj.id, fid: floor.id }); };
+    }
+    let surePt = false;
+    $('#delPtBtn').onclick = () => {
+      if (!surePt) { surePt = true; $('#delPtBtn').textContent = 'Точно?'; return; }
+      room.points = room.points.filter(p => p.id !== pt.id);
+      scheduleSave(proj, true); go({ lvl: 'room', pid: proj.id, fid: floor.id, rid: room.id });
+    };
+  }
+}
+
+/* ---------------- Firebase Subscriptions ---------------- */
+let unsubs = [];
+parseHash();
+render();
+
+onAuthStateChanged(auth, u => {
+  unsubs.forEach(fn => { try { fn(); } catch (e) {} });
+  unsubs = [];
+  user = u; authReady = true; loadReady = false;
+  if (!u) { projects = []; clients = []; render(); return; }
+
+  unsubs.push(onSnapshot(collection(db, 'projects'), snap => {
+    projects = snap.docs.map(d => normProject(Object.assign({ id: d.id }, d.data())));
+    loadReady = true; permErr = false;
+    setSync('ok', 'Сохранено');
+    if (!deepLinkHandled && (initClientId || initObjId) && nav.lvl === 'list') {
+      deepLinkHandled = true;
+      const found = projects.find(p => (!initClientId || p.clientId === initClientId) && (!initObjId || p.objId === initObjId));
+      if (found) { go({ lvl: 'building', pid: found.id }, true); return; }
+      setTimeout(() => openNewProjectModal(initClientId, initObjId), 60);
+    }
+    render();
+  }, err => {
+    loadReady = true; permErr = true;
+    setSync('err', 'Нет доступа');
+    render();
+    showRulesHelp('Нет прав чтения коллекции projects в Firestore.');
+  }));
+
+  unsubs.push(onSnapshot(collection(db, 'clients'), snap => {
+    clients = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    render();
+  }, () => {}));
+});
+</script>
+</body>
+</html>
