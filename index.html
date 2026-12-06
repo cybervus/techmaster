@@ -1563,6 +1563,28 @@ function renderCartBar() {
   $('#cartSum').innerHTML = `<span>${esc(L.cartCount(cnt))}</span><b>${tot > 0 ? esc(fmtPrice(tot)) : esc(L.priceAsk)}</b>`;
 }
 
+function syncUrlState(push = true) {
+  try {
+    const url = new URL(window.location.href);
+    if (mode === 'cat' && activeCat && activeCat !== 'all') {
+      url.searchParams.set('cat', activeCat);
+      url.searchParams.delete('wiz');
+    } else if (mode === 'all') {
+      url.searchParams.set('cat', 'all');
+      url.searchParams.delete('wiz');
+    } else if (mode === 'home') {
+      url.searchParams.delete('cat');
+      url.searchParams.delete('wiz');
+      url.searchParams.delete('from');
+      url.searchParams.delete('view');
+    }
+    if (url.href !== window.location.href) {
+      if (push) history.pushState({ mode, activeCat }, '', url);
+      else history.replaceState({ mode, activeCat }, '', url);
+    }
+  } catch (e) {}
+}
+
 function renderHome(L) {
   // If user typed in global search on Home screen, show search results right away
   let html = `<div class="toolbar">
@@ -1580,7 +1602,7 @@ function renderHome(L) {
     if (!res.length) {
       html += `<div class="empty"><div>${esc(L.notFound)}</div><div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="btn p" id="emptyCustomBtn">${esc(L.addOwnBtn)}</button></div></div>`;
     } else {
-      html += '<div class="plist">' + shown.map(productCardHtml).join('') + '</div>';
+      html += `<div class="${viewMode === 'grid' ? 'pgrid' : 'plist'}">` + shown.map(p => productCardHtml(p, false)).join('') + '</div>';
       if (rest > 0) html += `<div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="btn" id="moreBtn">${esc(L.showMore(rest))}</button></div>`;
     }
     $('#app').innerHTML = html;
@@ -1608,7 +1630,6 @@ function renderHome(L) {
     return `<button type="button" class="ccard" data-pickcat="${c.id}">
       <div class="ccard-top">
         <div class="cicon ${c.tone}">${catIconSvg(c.id)}</div>
-        ${c.hasWiz ? `<span class="cbadge-wiz">${esc(L.wizBadge)}</span>` : ''}
       </div>
       <div class="ctitle">${esc(info.t)}</div>
       <div class="cdesc">${esc(info.d)}</div>
@@ -1626,23 +1647,17 @@ function renderHome(L) {
   $('#app').querySelectorAll('[data-pickcat]').forEach(b => b.onclick = () => {
     const cid = b.dataset.pickcat;
     activeCat = cid;
+    subCatFilter = 'all';
     brandFilter = 'all';
     stockOnly = false;
     searchQ = '';
-    pageLimit = 30;
-    const catMeta = SHOP_CATS.find(x => x.id === cid);
-    if (catMeta && catMeta.hasWiz) {
-      wizCat = cid;
-      wizStep = 0;
-      wizDir = 'next';
-      mode = 'wiz';
-    } else {
-      mode = 'cat';
-    }
+    pageLimit = 36;
+    mode = 'cat';
+    syncUrlState(true);
     render();
     window.scrollTo(0, 0);
   });
-  $('#allCatBtn').onclick = () => { activeCat = 'all'; brandFilter = 'all'; stockOnly = false; searchQ = ''; pageLimit = 30; mode = 'all'; render(); window.scrollTo(0, 0); };
+  $('#allCatBtn').onclick = () => { activeCat = 'all'; subCatFilter = 'all'; brandFilter = 'all'; stockOnly = false; searchQ = ''; pageLimit = 36; mode = 'all'; syncUrlState(true); render(); window.scrollTo(0, 0); };
 }
 
 /* 17 iOS-Safari-safe native SVG SMIL animated icons */
@@ -2161,7 +2176,6 @@ function renderCatalogView(L) {
   let mainHtml = `<div class="cat-main">
     <div class="back-bar">
       <button type="button" class="back-btn" id="catBack">${esc(L.backCats)}</button>
-      ${catMeta && catMeta.hasWiz ? `<button type="button" class="btn p sm" id="catStartWiz">${esc(L.startWizBtn)}</button>` : ''}
     </div>
     <div class="sec-head"><h2>${esc(catInfo ? catInfo.t : L.allCatsTitle)}</h2><span>${filtered.length}</span></div>
     <div class="cat-bar">
@@ -2191,6 +2205,11 @@ function renderCatalogView(L) {
     mainHtml += `<div class="subcat-strip">
       <button type="button" class="scpill${subCatFilter === 'all' ? ' on' : ''}" data-msub="all">${esc(L.allSubcats)}</button>
       ${usedSubCats.map(sc => `<button type="button" class="scpill${subCatFilter === sc ? ' on' : ''}" data-msub="${esc(sc)}">${esc(SUBCAT_META[sc][lang] || SUBCAT_META[sc].ru)}</button>`).join('')}
+    </div>`;
+  } else if (usedBrands.length > 1) {
+    mainHtml += `<div class="subcat-strip">
+      <button type="button" class="scpill${brandFilter === 'all' ? ' on' : ''}" data-mbr="all">${esc(L.allBrands)}</button>
+      ${usedBrands.map(b => `<button type="button" class="scpill${brandFilter === b ? ' on' : ''}" data-mbr="${esc(b)}">${esc(b)}</button>`).join('')}
     </div>`;
   }
 
@@ -2225,16 +2244,15 @@ function renderCatalogView(L) {
 
   $('#app').innerHTML = `<div class="cat-layout">${sideHtml}${mainHtml}</div>`;
 
-  $('#catBack').onclick = () => { mode = 'home'; searchQ = ''; subCatFilter = 'all'; brandFilter = 'all'; render(); window.scrollTo(0, 0); };
-  if ($('#catStartWiz')) $('#catStartWiz').onclick = () => { wizCat = activeCat; wizStep = 0; wizDir = 'next'; mode = 'wiz'; render(); window.scrollTo(0, 0); };
+  $('#catBack').onclick = () => { mode = 'home'; searchQ = ''; subCatFilter = 'all'; brandFilter = 'all'; syncUrlState(true); render(); window.scrollTo(0, 0); };
   const qInp = $('#qInp');
   qInp.oninput = () => { searchQ = qInp.value; pageLimit = 36; renderListOnly(); };
   if ($('#qClr')) $('#qClr').onclick = () => { searchQ = ''; pageLimit = 36; render(); };
   $('#sortSel').onchange = e => { sortBy = e.target.value || 'def'; pageLimit = 36; render(); };
   $('#app').querySelectorAll('[data-vm]').forEach(b => b.onclick = () => { viewMode = b.dataset.vm || 'grid'; render(); });
-  $('#app').querySelectorAll('[data-scat]').forEach(b => b.onclick = () => { activeCat = b.dataset.scat; subCatFilter = 'all'; brandFilter = 'all'; pageLimit = 36; render(); window.scrollTo(0, 0); });
+  $('#app').querySelectorAll('[data-scat]').forEach(b => b.onclick = () => { activeCat = b.dataset.scat; mode = activeCat === 'all' ? 'all' : 'cat'; subCatFilter = 'all'; brandFilter = 'all'; pageLimit = 36; syncUrlState(true); render(); window.scrollTo(0, 0); });
   $('#app').querySelectorAll('[data-ssub],[data-msub]').forEach(b => b.onclick = () => { subCatFilter = b.dataset.ssub || b.dataset.msub || 'all'; pageLimit = 36; render(); });
-  $('#app').querySelectorAll('[data-sbr]').forEach(b => b.onclick = () => { brandFilter = b.dataset.sbr || 'all'; pageLimit = 36; render(); });
+  $('#app').querySelectorAll('[data-sbr],[data-mbr]').forEach(b => b.onclick = () => { brandFilter = b.dataset.sbr || b.dataset.mbr || 'all'; pageLimit = 36; render(); });
   $('#app').querySelectorAll('[data-sstk]').forEach(b => b.onclick = () => { stockOnly = b.dataset.sstk === '1'; pageLimit = 36; render(); });
   if ($('#sideReset')) $('#sideReset').onclick = () => { subCatFilter = 'all'; brandFilter = 'all'; stockOnly = false; pageLimit = 36; render(); };
   if ($('#openFltBtn')) $('#openFltBtn').onclick = () => openFiltersModal(usedBrands, usedSubCats);
@@ -2650,7 +2668,7 @@ function openCheckout(prefillComment, ctxArg = null) {
   drawSheet();
 }
 
-$('#homeBrand').onclick = () => { clearWizAutoTimer(); orderDone = null; mode = 'home'; searchQ = ''; render(); window.scrollTo(0, 0); };
+$('#homeBrand').onclick = () => { clearWizAutoTimer(); orderDone = null; mode = 'home'; searchQ = ''; subCatFilter = 'all'; brandFilter = 'all'; syncUrlState(true); render(); window.scrollTo(0, 0); };
 $('#openCartBtn').onclick = () => openCheckout();
 $('#hdrCartBtn').onclick = () => openCheckout();
 if ($('#hdrCustomBtn')) $('#hdrCustomBtn').onclick = openCustomModal;
@@ -2661,35 +2679,72 @@ document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
   render();
 });
 
-// Prefill from ?from=reg&cat=... or tm-client-draft
+window.addEventListener('popstate', () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const rawCat = params.get('cat');
+    clearWizAutoTimer();
+    orderDone = null;
+    subCatFilter = 'all';
+    brandFilter = 'all';
+    stockOnly = false;
+    searchQ = '';
+    pageLimit = 36;
+    if (rawCat === 'all') {
+      mode = 'all';
+      activeCat = 'all';
+    } else {
+      const normCat = rawCat ? normalizeShopCat(rawCat) : '';
+      if (normCat && CAT_IDS.includes(normCat)) {
+        mode = 'cat';
+        activeCat = normCat;
+      } else {
+        mode = 'home';
+      }
+    }
+    render();
+    window.scrollTo(0, 0);
+  } catch (e) {}
+});
+
+// Prefill from ?cat=... or ?wiz=1&cat=... or ?from=reg&cat=...
 (function applyRegBridge() {
   try {
     const params = new URLSearchParams(window.location.search);
     const rawCat = params.get('cat');
+    if (rawCat === 'all') {
+      activeCat = 'all';
+      mode = 'all';
+      return;
+    }
     const draft = loadClientDraft();
     const normCat = rawCat ? normalizeShopCat(rawCat) : '';
     if (normCat && CAT_IDS.includes(normCat)) {
       wizCat = normCat;
       activeCat = normCat;
-      const dAns = (draft && normalizeShopCat(draft.taskCat) === normCat && draft.answers) ? draft.answers : null;
-      if (dAns) {
-        if (normCat === 'cctv') {
-          Object.assign(wizAns, dAns);
-        } else {
-          wizExtraAns[normCat] = { ...dAns };
+      if (params.get('wiz') === '1' || params.get('from') === 'reg') {
+        const dAns = (draft && normalizeShopCat(draft.taskCat) === normCat && draft.answers) ? draft.answers : null;
+        if (dAns) {
+          if (normCat === 'cctv') {
+            Object.assign(wizAns, dAns);
+          } else {
+            wizExtraAns[normCat] = { ...dAns };
+          }
+        } else if (draft && draft.objectType) {
+          const mappedObj = mapObjectTypeToWizObj(normCat, draft.objectType);
+          if (normCat === 'cctv') wizAns.obj = mappedObj;
+          else wizExtraAns[normCat] = { obj: mappedObj };
         }
-      } else if (draft && draft.objectType) {
-        const mappedObj = mapObjectTypeToWizObj(normCat, draft.objectType);
-        if (normCat === 'cctv') wizAns.obj = mappedObj;
-        else wizExtraAns[normCat] = { obj: mappedObj };
-      }
-      const ansKeys = dAns ? Object.keys(dAns).filter(k => k !== 'obj' && k !== 'objOther' && dAns[k]) : [];
-      if (ansKeys.length >= 2 || params.get('view') === 'res') {
-        syncWizEstimateDraft(true);
-        mode = 'wiz_res';
+        const ansKeys = dAns ? Object.keys(dAns).filter(k => k !== 'obj' && k !== 'objOther' && dAns[k]) : [];
+        if (ansKeys.length >= 2 || params.get('view') === 'res') {
+          syncWizEstimateDraft(true);
+          mode = 'wiz_res';
+        } else {
+          wizStep = 0;
+          mode = 'wiz';
+        }
       } else {
-        wizStep = 0;
-        mode = 'wiz';
+        mode = 'cat';
       }
     }
   } catch (e) {}
