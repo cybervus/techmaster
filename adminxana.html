@@ -21,7 +21,7 @@
 :root[data-theme="dark"]{--bg:#0f1115;--card:#191c22;--text:#f1f3f6;--muted:#8e97a6;--line:#272c35;--accent:#f03e38;--accent-h:#d92d27;--soft:#331819;--on:#ffffff;--danger:#f03e38;--ok:#10c988;--ok-bg:#112e24;--warn:#fb923c;--warn-bg:#332211;--blue:#60a5fa;--blue-bg:#17253d;--sh:0 2px 12px rgba(0,0,0,.35);color-scheme:dark}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
-html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-x:clip}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;padding:0 14px 96px;max-width:640px;margin-inline:auto;overflow-x:clip}
 header{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -14px 10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--sh)}
@@ -319,8 +319,8 @@ textarea{min-height:84px;resize:vertical}
 .otab.on .otab-sub{color:rgba(255,255,255,.85)}
 .cw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--line);padding:4px;border-radius:12px}
 .cw-tab{border:0;background:transparent;border-radius:9px;padding:9px 8px;font:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .12s,color .12s}
-.cw-tab:hover{color:var(--ink)}
-.cw-tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cw-tab:hover{color:var(--text)}
+.cw-tab.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .cw-tab .cw-pill{margin:0}
 .cw-wfilters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .cw-wf{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
