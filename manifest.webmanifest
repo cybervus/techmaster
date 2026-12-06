@@ -1,7 +1,7 @@
 {
   "name": "Задачи и клиенты",
   "short_name": "Задачи",
-  "start_url": "./",
+  "start_url": "./adminxana",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f6f8",

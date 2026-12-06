@@ -623,8 +623,8 @@ function progressHtml() {
 function footLinksHtml() {
   const L = I18N[lang];
   const shopHref = state.taskCat && state.taskCat !== 'other'
-    ? `shop.html?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`
-    : `shop.html?lang=${lang}`;
+    ? `./?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`
+    : `./?lang=${lang}`;
   return `<div class="card-foot">
     <a class="tel-link" href="tel:${MASTER_PHONE}">${esc(MASTER_PHONE_DISPLAY)}</a>
     <span>·</span>
@@ -884,8 +884,8 @@ function doneHtml() {
   const est = p.estimate;
   const estTxt = (est && est.totalMax > 0) ? fmtRange(est.totalMin, est.totalMax) : L.estAfterInspect;
   const shopHref = state.taskCat && state.taskCat !== 'other'
-    ? `shop.html?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`
-    : `shop.html?lang=${lang}`;
+    ? `./?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`
+    : `./?lang=${lang}`;
 
   const roadmapHtml = `<div class="roadmap">
     <div class="roadmap-t">${esc(L.roadmapTitle)}</div>
@@ -1087,7 +1087,7 @@ function wireStep(qs, estStep, contactStep) {
       $('#goShopBtn').onclick = () => {
         const est = currentEstimate();
         saveDraftSnapshot(est);
-        window.location.href = `shop.html?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`;
+        window.location.href = `./?from=reg&cat=${encodeURIComponent(state.taskCat)}&lang=${lang}`;
       };
     }
   } else if (step === contactStep) {

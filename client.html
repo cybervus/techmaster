@@ -628,7 +628,7 @@ body.auth-mode header,body.auth-mode main{position:relative;z-index:2}
       <div class="auth-links">
         <a href="register.html" id="lRegLink">Qeydiyyat</a>
         <span>·</span>
-        <a href="shop.html" id="lShopLink">Mağaza</a>
+        <a href="./" id="lShopLink">Mağaza</a>
       </div>
       <div class="auth-ov" id="authOv" hidden>
         <div class="auth-spin" id="authSpin"></div>
@@ -1292,7 +1292,7 @@ function renderCabinet() {
     html += `<div class="obj-grid">${cardsHtml}</div>`;
     html += contactBarHtml('ovChatBtn', 'ovChatBadge');
     html += `<div class="sub-acts">
-      <a class="btn" href="shop.html">${esc(L.openShop)}</a>
+      <a class="btn" href="./">${esc(L.openShop)}</a>
       ${anyCal ? `<button type="button" class="btn" id="toggleCalBtn">${esc(showCalPanel ? L.hideCalBtn : L.showCalBtn)}</button>` : ''}
     </div>`;
 
@@ -1414,7 +1414,7 @@ function renderCabinet() {
           : `<div class="empty-s">${esc(L.objGoodsEmpty)}</div>`}
         <div class="shop-foot">
           <span>${m.itemsSum > 0 ? `${esc(L.itemsTotal)}: <b>${esc(fmtAzn0(m.itemsSum))}</b>` : ''}</span>
-          <a class="btn p" href="shop.html">${esc(L.openShop)}</a>
+          <a class="btn p" href="./">${esc(L.openShop)}</a>
         </div>
       </section>`;
     } else {
