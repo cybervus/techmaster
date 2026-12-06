@@ -381,15 +381,18 @@ textarea{min-height:84px;resize:vertical}
 </nav>
 <input type="file" id="impfile" accept=".json,application/json" hidden>
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   initializeFirestore,
   getFirestore,
   persistentLocalCache,
+  persistentMultipleTabManager,
+  memoryLocalCache,
   collection,
   doc,
   getDoc,
+  getDocsFromServer,
   setDoc,
   updateDoc,
   deleteDoc,
@@ -397,7 +400,7 @@ import {
   writeBatch,
   arrayUnion,
   increment
-} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 import { PROC_STAGES } from './tm-procedure.js';
 const PROC_STAGE_IDS = new Set(PROC_STAGES.map(s => s.id));
@@ -407,9 +410,19 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 let db;
 try {
-  db = initializeFirestore(app, { localCache: persistentLocalCache() });
+  db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    experimentalAutoDetectLongPolling: true
+  });
 } catch (e) {
-  db = getFirestore(app);
+  try {
+    db = initializeFirestore(app, {
+      localCache: memoryLocalCache(),
+      experimentalAutoDetectLongPolling: true
+    });
+  } catch (e2) {
+    db = getFirestore(app);
+  }
 }
 
 const $ = s => document.querySelector(s);
@@ -425,6 +438,7 @@ let reqErr = false, prodErr = false, ordErr = false, chatErr = false, staffErr =
 let view = 'tasks', filter = 'today', shopTab = 'orders', msgFilter = 'all', clientFilter = '', staffFilter = '';
 let activeClientId = '', activeObjId = '', objTab = 'items', workFilter = 'all', clientQuery = '', taskQuery = '';
 let user = null, authReady = false, ready = 0, armed = null, unsubs = [], catTimer = null, staffTimer = null, openChatId = null, openChatMeta = null;
+let slowTimer = null, rescueTimer = null, secTimer = null, authEpoch = 0;
 const staffKeyCache = new Map();
 let staffSalt = null, staffRunning = false, staffDirty = false, staffChecked = false;
 const sname = id => { const s = staff.find(x => x.id === id); return s ? s.name : ''; };
@@ -3652,11 +3666,15 @@ document.addEventListener('submit', async e => {
 // --- Auth & Firestore subscriptions ---
 render();
 onAuthStateChanged(auth, u => {
+  const epoch = ++authEpoch;
   unsubs.forEach(fn => { try { fn(); } catch (e) {} });
   unsubs = [];
   if (portalTimer) { clearTimeout(portalTimer); portalTimer = null; }
   if (catTimer) { clearTimeout(catTimer); catTimer = null; }
   if (staffTimer) { clearTimeout(staffTimer); staffTimer = null; }
+  if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+  if (rescueTimer) { clearTimeout(rescueTimer); rescueTimer = null; }
+  if (secTimer) { clearTimeout(secTimer); secTimer = null; }
   user = u;
   authReady = true;
   clients = [];
@@ -3691,20 +3709,104 @@ onAuthStateChanged(auth, u => {
   if (!navigator.onLine) {
     note('Нет связи: показаны сохранённые данные, изменения синхронизируются при появлении сети.');
   }
-  const timer = setTimeout(() => {
-    if (ready < 2) note('Данные загружаются медленно — проверьте подключение или правила Firestore.');
-  }, 10000);
 
-  const sub = (col, set) => {
-    let first = true;
-    const unsub = onSnapshot(collection(db, col), s => {
-      set(s.docs.map(d => Object.assign({ id: d.id }, d.data())));
-      if (first) { first = false; ready++; }
-      if (!s.metadata.fromCache) { clearTimeout(timer); if (navigator.onLine) note(''); }
+  let gotClients = false, gotTasks = false, secondaryStarted = false;
+
+  const checkStaffInit = () => {
+    if (!staffChecked && staff.length && ready >= 2) {
+      staffChecked = true;
+      getDoc(doc(db, 'pub', 'staff')).then(snap => {
+        if (snap.exists() && snap.data().salt) staffSalt = snap.data().salt;
+        else scheduleStaffPortal(600);
+      }).catch(() => {});
+    }
+  };
+
+  const startSecondary = () => {
+    if (secondaryStarted || epoch !== authEpoch || !user) return;
+    secondaryStarted = true;
+    unsubs.push(onSnapshot(collection(db, 'requests'), s => {
+      if (epoch !== authEpoch) return;
+      reqErr = false;
+      requests = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
       render();
-      if (ready >= 2) checkInitialPortal();
+    }, () => {
+      if (epoch !== authEpoch) return;
+      reqErr = true;
+      render();
+    }));
+    unsubs.push(onSnapshot(collection(db, 'orders'), s => {
+      if (epoch !== authEpoch) return;
+      ordErr = false;
+      orders = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      render();
+    }, () => {
+      if (epoch !== authEpoch) return;
+      ordErr = true;
+      render();
+    }));
+    unsubs.push(onSnapshot(collection(db, 'chats'), s => {
+      if (epoch !== authEpoch) return;
+      chatErr = false;
+      chats = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      render();
+      if (openChatId) renderAdminChatLog();
+    }, () => {
+      if (epoch !== authEpoch) return;
+      chatErr = true;
+      render();
+    }));
+    unsubs.push(onSnapshot(collection(db, 'staff'), s => {
+      if (epoch !== authEpoch) return;
+      staffErr = false;
+      staff = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      render();
+      checkStaffInit();
+    }, () => {
+      if (epoch !== authEpoch) return;
+      staffErr = true;
+      render();
+    }));
+    unsubs.push(onSnapshot(collection(db, 'staff_updates'), s => {
+      if (epoch !== authEpoch) return;
+      const docs = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      applyStaffUpdates(docs);
+    }, () => {}));
+    // Defer heavy 421-doc catalog subscription until core workspace is loaded
+    unsubs.push(onSnapshot(collection(db, 'products'), s => {
+      if (epoch !== authEpoch) return;
+      prodErr = false;
+      products = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      render();
+    }, () => {
+      if (epoch !== authEpoch) return;
+      prodErr = true;
+      render();
+    }));
+  };
+
+  const markReady = (fromServer = true) => {
+    ready = (gotClients ? 1 : 0) + (gotTasks ? 1 : 0);
+    if (ready >= 2) {
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+      if (rescueTimer) { clearTimeout(rescueTimer); rescueTimer = null; }
+      if (fromServer && navigator.onLine) note('');
+      startSecondary();
+      checkStaffInit();
+      checkInitialPortal();
+    }
+  };
+
+  const sub = (col, onDone) => {
+    const unsub = onSnapshot(collection(db, col), s => {
+      if (epoch !== authEpoch) return;
+      const rows = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      onDone(rows, !s.metadata.fromCache);
+      render();
     }, err => {
-      clearTimeout(timer);
+      if (epoch !== authEpoch) return;
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+      if (rescueTimer) { clearTimeout(rescueTimer); rescueTimer = null; }
       note(err && err.code === 'permission-denied'
         ? 'Нет доступа к базе: проверьте User UID в правилах Firestore.'
         : 'Ошибка загрузки данных из Firestore.');
@@ -3713,60 +3815,49 @@ onAuthStateChanged(auth, u => {
     });
     unsubs.push(unsub);
   };
-  sub('clients', v => clients = v);
-  sub('tasks', v => tasks = v);
-  unsubs.push(onSnapshot(collection(db, 'requests'), s => {
-    reqErr = false;
-    requests = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    render();
-  }, () => {
-    reqErr = true;
-    render();
-  }));
-  unsubs.push(onSnapshot(collection(db, 'products'), s => {
-    prodErr = false;
-    products = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    render();
-  }, () => {
-    prodErr = true;
-    render();
-  }));
-  unsubs.push(onSnapshot(collection(db, 'orders'), s => {
-    ordErr = false;
-    orders = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    render();
-  }, () => {
-    ordErr = true;
-    render();
-  }));
-  unsubs.push(onSnapshot(collection(db, 'chats'), s => {
-    chatErr = false;
-    chats = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    render();
-    if (openChatId) renderAdminChatLog();
-  }, () => {
-    chatErr = true;
-    render();
-  }));
-  unsubs.push(onSnapshot(collection(db, 'staff'), s => {
-    staffErr = false;
-    staff = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    render();
-    if (!staffChecked && staff.length && ready >= 2) {
-      staffChecked = true;
-      getDoc(doc(db, 'pub', 'staff')).then(snap => {
-        if (snap.exists() && snap.data().salt) staffSalt = snap.data().salt;
-        else scheduleStaffPortal(600);
-      }).catch(() => {});
+
+  // Load core collections first so initial render is instant
+  sub('clients', (rows, fromSrv) => { clients = rows; gotClients = true; markReady(fromSrv); });
+  sub('tasks', (rows, fromSrv) => { tasks = rows; gotTasks = true; markReady(fromSrv); });
+
+  // Secondary collections start automatically shortly after or as soon as core arrives
+  secTimer = setTimeout(startSecondary, 1400);
+
+  // If WebChannel Listen stalls, rescue immediately via direct HTTPS RunQuery
+  rescueTimer = setTimeout(async () => {
+    if (epoch !== authEpoch || !user || ready >= 2 || !navigator.onLine) return;
+    try {
+      const jobs = [];
+      if (!gotClients) jobs.push(getDocsFromServer(collection(db, 'clients')).then(s => {
+        if (epoch !== authEpoch) return;
+        clients = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        gotClients = true;
+      }));
+      if (!gotTasks) jobs.push(getDocsFromServer(collection(db, 'tasks')).then(s => {
+        if (epoch !== authEpoch) return;
+        tasks = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        gotTasks = true;
+      }));
+      await Promise.all(jobs);
+      if (epoch !== authEpoch) return;
+      markReady(true);
+      render();
+    } catch (err) {
+      if (epoch !== authEpoch) return;
+      if (err && err.code === 'permission-denied') {
+        if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+        note('Нет доступа к базе: проверьте User UID в правилах Firestore.');
+        ready = 2;
+        render();
+      }
     }
-  }, () => {
-    staffErr = true;
-    render();
-  }));
-  unsubs.push(onSnapshot(collection(db, 'staff_updates'), s => {
-    const docs = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    applyStaffUpdates(docs);
-  }, () => {}));
+  }, 3500);
+
+  slowTimer = setTimeout(() => {
+    if (epoch === authEpoch && ready < 2) {
+      note('Данные загружаются медленно — проверьте подключение или правила Firestore.');
+    }
+  }, 12000);
 });
 </script>
 </body>

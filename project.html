@@ -334,7 +334,7 @@ pre.rules-code{background:var(--bg);border:1px solid var(--line);border-radius:1
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { initializeFirestore, getFirestore, persistentLocalCache, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, doc, getDoc, getDocsFromServer, setDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
 import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
 import { firebaseConfig } from './firebase-config.js';
@@ -343,7 +343,21 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const storage = getStorage(app);
 let db;
-try { db = initializeFirestore(app, { localCache: persistentLocalCache() }); } catch (e) { db = getFirestore(app); }
+try {
+  db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    experimentalAutoDetectLongPolling: true
+  });
+} catch (e) {
+  try {
+    db = initializeFirestore(app, {
+      localCache: memoryLocalCache(),
+      experimentalAutoDetectLongPolling: true
+    });
+  } catch (e2) {
+    db = getFirestore(app);
+  }
+}
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3648,21 +3662,24 @@ function wireEvents(ctx) {
 }
 
 /* ---------------- Firebase Subscriptions ---------------- */
-let unsubs = [];
+let unsubs = [], projRescueTimer = null, projAuthEpoch = 0;
 parseHash();
 render();
 
 onAuthStateChanged(auth, u => {
+  const epoch = ++projAuthEpoch;
   unsubs.forEach(fn => { try { fn(); } catch (e) {} });
   unsubs = [];
+  if (projRescueTimer) { clearTimeout(projRescueTimer); projRescueTimer = null; }
   user = u; authReady = true; loadReady = false;
   if (!u) { projects = []; clients = []; render(); return; }
   loadAiConfigFromCloud();
 
-  unsubs.push(onSnapshot(collection(db, 'projects'), snap => {
-    projects = snap.docs.map(d => normProject(Object.assign({ id: d.id }, d.data())));
+  const applyProjectsDocs = docs => {
+    projects = docs.map(d => normProject(Object.assign({ id: d.id }, d.data())));
     loadReady = true; permErr = false;
     setSync('ok', 'Сохранено');
+    if (projRescueTimer) { clearTimeout(projRescueTimer); projRescueTimer = null; }
     if (!deepLinkHandled && (initClientId || initObjId) && nav.lvl === 'list') {
       deepLinkHandled = true;
       const found = projects.find(p => (!initClientId || p.clientId === initClientId) && (!initObjId || p.objId === initObjId));
@@ -3670,7 +3687,14 @@ onAuthStateChanged(auth, u => {
       setTimeout(() => openNewProjectModal(initClientId, initObjId), 60);
     }
     render();
+  };
+
+  unsubs.push(onSnapshot(collection(db, 'projects'), snap => {
+    if (epoch !== projAuthEpoch) return;
+    applyProjectsDocs(snap.docs);
   }, err => {
+    if (epoch !== projAuthEpoch) return;
+    if (projRescueTimer) { clearTimeout(projRescueTimer); projRescueTimer = null; }
     loadReady = true; permErr = true;
     setSync('err', 'Нет доступа');
     render();
@@ -3678,9 +3702,25 @@ onAuthStateChanged(auth, u => {
   }));
 
   unsubs.push(onSnapshot(collection(db, 'clients'), snap => {
+    if (epoch !== projAuthEpoch) return;
     clients = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
     render();
   }, () => {}));
+
+  projRescueTimer = setTimeout(async () => {
+    if (epoch !== projAuthEpoch || !user || loadReady || !navigator.onLine) return;
+    try {
+      const snap = await getDocsFromServer(collection(db, 'projects'));
+      if (epoch !== projAuthEpoch || loadReady) return;
+      applyProjectsDocs(snap.docs);
+    } catch (err) {
+      if (epoch !== projAuthEpoch) return;
+      if (err && err.code === 'permission-denied') {
+        loadReady = true; permErr = true; setSync('err', 'Нет доступа'); render();
+        showRulesHelp('Нет прав чтения коллекции projects в Firestore.');
+      }
+    }
+  }, 3500);
 });
 </script>
 </body>
