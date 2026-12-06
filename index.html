@@ -1050,12 +1050,22 @@ function catIconSvg(cat) {
   }
 }
 
+function safeImgUrl(raw) {
+  const s = raw ? String(raw).trim() : '';
+  if (!/^https?:\/\//i.test(s)) return '';
+  if (!/[^\x00-\x7F\s]/.test(s)) return s;
+  try { return encodeURI(decodeURI(s)); } catch (e) {
+    return s.replace(/[\s\u0080-\uFFFF]+/g, m => encodeURIComponent(m));
+  }
+}
+
 function thumbHtml(p, extraCls = '') {
   const cat = detectShopCat(p);
-  const hasImg = Boolean(p && p.img && /^https?:\/\//i.test(String(p.img).trim()));
+  const imgUrl = safeImgUrl(p && p.img);
+  const hasImg = Boolean(imgUrl);
   const cls = `pthumb ${catTone(cat)}${hasImg ? ' has-img' : ''}${extraCls ? ' ' + extraCls : ''}`;
   if (hasImg) {
-    return `<div class="${cls}"><img class="pimg" src="${esc(p.img.trim())}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.remove('has-img');this.nextElementSibling.hidden=false"><span hidden aria-hidden="true">${catIconSvg(cat)}</span></div>`;
+    return `<div class="${cls}"><img class="pimg" src="${esc(imgUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.remove('has-img');if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span hidden aria-hidden="true">${catIconSvg(cat)}</span></div>`;
   }
   return `<div class="${cls}" aria-hidden="true">${catIconSvg(cat)}</div>`;
 }
@@ -1458,9 +1468,10 @@ function productCardHtml(p, forceList = false) {
   const waLink = `<a class="wa-btn" href="${esc(waProductUrl(p))}" target="_blank" rel="noopener" title="${esc(L.waQuick)}" aria-label="${esc(L.waQuick)}">${WA_SVG}</a>`;
 
   if (viewMode === 'grid' && !forceList) {
-    const imgUrl = p.img && /^https?:\/\//i.test(String(p.img).trim()) ? String(p.img).trim() : '';
+    const imgUrl = safeImgUrl(p && p.img);
+    const fbTile = imgUrl ? thumbHtml(Object.assign({}, p, { img: '' })).replace('<div ', '<div hidden style="display:none" ') : '';
     const mediaHtml = imgUrl
-      ? `<img src="${esc(imgUrl)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+      ? `<img src="${esc(imgUrl)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb){fb.hidden=false;fb.style.display='';}">${fbTile}`
       : thumbHtml(p);
     const priceHtml = hasPrice
       ? `<div class="ptile-price">${esc(fmtPrice(p.price))}${p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>`
@@ -2327,9 +2338,9 @@ function openProductModal(p) {
         <h2>${esc(catLbl || L.pageTitle)}</h2>
         <button type="button" class="btn" id="dmClose" aria-label="${esc(L.close)}">×</button>
       </div>
-      ${p.img && /^https?:\/\//i.test(String(p.img).trim()) ? `<div class="det-photo"><img src="${esc(p.img.trim())}" alt="${esc(p.name)}" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true"></div>` : ''}
+      ${safeImgUrl(p.img) ? `<div class="det-photo"><img src="${esc(safeImgUrl(p.img))}" alt="${esc(p.name)}" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true;var fb=this.parentElement.nextElementSibling&&this.parentElement.nextElementSibling.querySelector('[data-det-fb]');if(fb){fb.hidden=false;fb.style.display='';}"></div>` : ''}
       <div class="det-top">
-        ${p.img && /^https?:\/\//i.test(String(p.img).trim()) ? '' : thumbHtml(p, 'det-thumb')}
+        ${safeImgUrl(p.img) ? thumbHtml(Object.assign({}, p, { img: '' }), 'det-thumb').replace('<div ', '<div hidden style="display:none" data-det-fb="1" ') : thumbHtml(p, 'det-thumb')}
         <div style="flex:1;min-width:0">
           <div style="font-weight:700;font-size:16px;line-height:1.3">${esc(p.name)}</div>
           <div style="margin-top:5px"><span class="sdot ${inStk ? 'ok' : 'warn'}" style="font-size:12.5px">${esc(inStk ? L.inStock : L.byOrder)}</span></div>
