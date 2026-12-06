@@ -232,6 +232,29 @@ label.lbl{display:block;font-size:12px;font-weight:600;color:var(--muted);margin
 }
 .bp-pop-len b{font-size:17px}
 .bp-hint{font-size:12px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:10px}
+.bp-tool.ai{background:var(--purp-bg);color:var(--purp);border-color:transparent}
+.bp-tool.ai:hover{border-color:var(--purp)}
+.bp-page-bar{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 4px;font-size:12px;font-weight:600}
+.bp-page-bar button{border:0;background:transparent;color:var(--text);cursor:pointer;padding:2px 6px;border-radius:6px;font:inherit;font-weight:700}
+.bp-page-bar button:hover:not(:disabled){background:var(--card)}
+.bp-page-bar button:disabled{opacity:.35;cursor:default}
+
+/* AI Detection Review & Gallery Actions */
+.det-preview-wrap{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;margin-bottom:10px}
+.det-preview-canvas{width:100%;max-height:36dvh;display:block;object-fit:contain;cursor:pointer}
+.det-list{display:flex;flex-direction:column;gap:7px;max-height:34dvh;overflow-y:auto;padding-right:2px}
+.det-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--bg);transition:border-color .14s}
+.det-row.sel{border-color:var(--blue);background:var(--blue-bg)}
+.det-row.off{opacity:.52}
+.det-row-main{display:grid;grid-template-columns:1fr;gap:6px;min-width:0}
+@media (min-width:520px){.det-row-main{grid-template-columns:1.2fr 1fr auto}}
+.det-num{width:22px;height:22px;border-radius:7px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.gal-act{
+  position:absolute;top:5px;left:5px;padding:3px 7px;border-radius:7px;border:0;
+  background:rgba(37,99,235,.9);color:#fff;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .9s linear infinite}
 
 /* Photo / PDF Gallery */
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-top:8px}
@@ -297,6 +320,7 @@ pre.rules-code{background:var(--bg);border:1px solid var(--line);border-radius:1
       </div>
     </div>
     <div class="hact" id="hact">
+      <button type="button" class="btn ic" id="aiCfgBtn" aria-label="Настройки AI (Gemini Vision)" title="Настройки AI (Gemini Vision)" hidden></button>
       <button type="button" class="btn ic" id="themeBtn" aria-label="Сменить тему" title="Тема"></button>
       <button type="button" class="btn p" id="topAddBtn" hidden></button>
     </div>
@@ -308,10 +332,11 @@ pre.rules-code{background:var(--bg);border:1px solid var(--line);border-radius:1
 <input type="file" id="filePick" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,.jpg,.jpeg,.png" multiple hidden>
 
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { initializeFirestore, getFirestore, persistentLocalCache, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { initializeFirestore, getFirestore, persistentLocalCache, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
+import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
@@ -382,6 +407,8 @@ function ico(name) {
     case 'ruler':    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M10 10l1.5 1.5"/><path d="M13 7l1.5 1.5"/><path d="M7 13l1.5 1.5"/></svg>';
     case 'photo':    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 16l-5-5-7 7"/></svg>';
     case 'pdf':      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/></svg>';
+    case 'sparkles': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3v4"/><path d="M21 5h-4"/><path d="M5 17v4"/><path d="M7 19H3"/></svg>';
+    case 'rect':     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke-dasharray="4 3"/></svg>';
     case 'sun':      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>';
     case 'moon':     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     default:         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>';
@@ -411,11 +438,24 @@ let user = null, authReady = false, loadReady = false, permErr = false;
 let projects = [], clients = [];
 let typeFilter = 'all', qFilter = '';
 let nav = { lvl: 'list', pid: '', fid: '', rid: '', ptid: '' };
-let bpTool = 'select'; // 'select' | 'point' | 'route' | 'server' | 'riser' | 'calibrate'
+let bpTool = 'select'; // 'select' | 'drawRoom' | 'point' | 'route' | 'server' | 'riser' | 'calibrate'
 let bpSelectedPtId = '', bpSelectedRoomId = '', bpPointPurpose = 'camera';
+let bpPreviewBoxes = null; // temporary candidate rooms shown on blueprint during review
 let canvasState = { inst: null };
 let pdfCache = new Map();
 let saveTimer = null, pendingUploadCtx = null, deepLinkHandled = false;
+const AI_MODELS = [
+  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (точный, рекомендуется)' },
+  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (быстрый)' },
+  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (максимально быстрый)' }
+];
+const AI_CFG_LS_KEY = 'tm_planner_ai_cfg_v1';
+let aiConfig = (() => {
+  const def = { provider: 'firebase_ai', model: 'gemini-4-hydrogen', geminiApiKey: '', appCheckSiteKey: '', saveCloud: true, updated: 0 };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(AI_CFG_LS_KEY) || '{}')); } catch (e) { return def; }
+})();
+let appCheckInitKey = '';
+if ($('#aiCfgBtn')) { $('#aiCfgBtn').innerHTML = ico('sparkles'); $('#aiCfgBtn').onclick = () => openAiSettingsModal(); }
 const initQs = new URLSearchParams(location.search);
 const initClientId = initQs.get('clientId') || '';
 const initObjId = initQs.get('objId') || '';
@@ -768,35 +808,1024 @@ async function ensurePdfJs() {
   return pdfJsLoading;
 }
 
-async function renderPdfFirstPageToDataUrl(url) {
-  const key = 'pdf:' + url;
+async function renderPdfPageData(url, pageNum = 1) {
+  const safeReqPage = Math.max(1, Number(pageNum) || 1);
+  const key = `pdf:${url}#${safeReqPage}`;
   if (pdfCache.has(key)) return pdfCache.get(key);
   const lib = await ensurePdfJs();
   const pdf = await lib.getDocument({ url, withCredentials: false }).promise;
-  const page = await pdf.getPage(1);
-  const vp = page.getViewport({ scale: 1.8 });
+  const pageCount = pdf.numPages || 1;
+  const safePage = Math.max(1, Math.min(pageCount, safeReqPage));
+  const page = await pdf.getPage(safePage);
+  const baseVp = page.getViewport({ scale: 1 });
+  const maxBase = Math.max(baseVp.width || 1, baseVp.height || 1);
+  const scale = Math.max(1.2, Math.min(3.0, 2100 / maxBase));
+  const vp = page.getViewport({ scale });
   const c = document.createElement('canvas');
-  c.width = vp.width; c.height = vp.height;
-  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  c.width = Math.max(1, Math.round(vp.width));
+  c.height = Math.max(1, Math.round(vp.height));
+  const cctx = c.getContext('2d');
+  cctx.fillStyle = '#ffffff';
+  cctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: cctx, viewport: vp }).promise;
+
+  let pdfTextItems = [];
+  try {
+    const tc = await page.getTextContent();
+    for (const it of (tc.items || [])) {
+      const txt = String(it.str || '').trim();
+      if (!txt) continue;
+      const m = lib.Util.transform(vp.transform, it.transform);
+      const xNorm = Math.max(0, Math.min(1000, Math.round((m[4] / c.width) * 1000)));
+      const yNorm = Math.max(0, Math.min(1000, Math.round((m[5] / c.height) * 1000)));
+      pdfTextItems.push({ text: txt, xNorm, yNorm });
+    }
+  } catch (e) {}
+
   const dataUrl = c.toDataURL('image/png');
-  pdfCache.set(key, dataUrl);
-  return dataUrl;
+  const out = { dataUrl, width: c.width, height: c.height, pageCount, pageNum: safePage, pdfTextItems };
+  c.width = 0; c.height = 0;
+  pdfCache.set(key, out);
+  pdfCache.set(`pdf:${url}#${safePage}`, out);
+  return out;
+}
+
+async function renderPdfFirstPageToDataUrl(url, pageNum = 1) {
+  const res = await renderPdfPageData(url, pageNum);
+  return res.dataUrl;
+}
+
+/* ---------------- AI Config, Gemini Vision & CAD/CV Recognition ---------------- */
+function persistAiConfigLocal() {
+  try { localStorage.setItem(AI_CFG_LS_KEY, JSON.stringify(aiConfig)); } catch (e) {}
+}
+
+async function loadAiConfigFromCloud() {
+  if (!user) return;
+  try {
+    const snap = await getDoc(doc(db, 'app_settings', 'ai_planner'));
+    if (snap.exists()) {
+      const d = snap.data() || {};
+      aiConfig = Object.assign({}, aiConfig, {
+        provider: d.provider === 'gemini_api' ? 'gemini_api' : 'firebase_ai',
+        model: d.model || aiConfig.model || 'gemini-4-hydrogen',
+        geminiApiKey: typeof d.geminiApiKey === 'string' ? d.geminiApiKey : aiConfig.geminiApiKey,
+        appCheckSiteKey: typeof d.appCheckSiteKey === 'string' ? d.appCheckSiteKey : aiConfig.appCheckSiteKey,
+        saveCloud: true,
+        updated: Number(d.updated) || 0
+      });
+      persistAiConfigLocal();
+    }
+  } catch (e) {}
+}
+
+async function saveAiConfig(nextCfg) {
+  aiConfig = Object.assign({}, aiConfig, nextCfg, { updated: Date.now() });
+  persistAiConfigLocal();
+  if (aiConfig.saveCloud && user) {
+    try {
+      await setDoc(doc(db, 'app_settings', 'ai_planner'), {
+        provider: aiConfig.provider === 'gemini_api' ? 'gemini_api' : 'firebase_ai',
+        model: String(aiConfig.model || 'gemini-4-hydrogen').slice(0, 100),
+        geminiApiKey: String(aiConfig.geminiApiKey || '').slice(0, 256),
+        appCheckSiteKey: String(aiConfig.appCheckSiteKey || '').slice(0, 256),
+        updated: aiConfig.updated
+      });
+    } catch (e) {
+      toast('Сохранено локально (проверьте Firestore Rules для app_settings)');
+    }
+  }
+}
+
+async function ensureAppCheckIfNeeded() {
+  const key = String(aiConfig.appCheckSiteKey || '').trim();
+  if (!key || appCheckInitKey === key) return;
+  const mod = await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js');
+  mod.initializeAppCheck(app, {
+    provider: new mod.ReCaptchaEnterpriseProvider(key),
+    isTokenAutoRefreshEnabled: true
+  });
+  appCheckInitKey = key;
+}
+
+function parseJsonSafe(raw) {
+  let s = String(raw || '').trim();
+  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) s = fence[1].trim();
+  const first = s.indexOf('{'), last = s.lastIndexOf('}');
+  if (first >= 0 && last > first) s = s.slice(first, last + 1);
+  return JSON.parse(s);
+}
+
+const GEMINI_DETECT_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    rooms: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          type: { type: 'string', enum: ['room', 'hall', 'corridor', 'tech', 'server', 'other'] },
+          box_2d: { type: 'array', items: { type: 'integer' } },
+          labeledAreaM2: { type: 'number' },
+          labeledLengthM: { type: 'number' },
+          labeledWidthM: { type: 'number' },
+          isServerCandidate: { type: 'boolean' }
+        },
+        required: ['name', 'type', 'box_2d', 'labeledAreaM2', 'labeledLengthM', 'labeledWidthM', 'isServerCandidate']
+      }
+    },
+    scaleHints: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          label: { type: 'string' },
+          meters: { type: 'number' },
+          axis: { type: 'string', enum: ['x', 'y'] },
+          spanNorm: { type: 'integer' }
+        },
+        required: ['label', 'meters', 'axis', 'spanNorm']
+      }
+    },
+    summaryNote: { type: 'string' }
+  },
+  required: ['rooms', 'scaleHints', 'summaryNote']
+};
+
+function buildFirebaseDetectSchema() {
+  return Schema.object({
+    properties: {
+      rooms: Schema.array({
+        items: Schema.object({
+          properties: {
+            name: Schema.string({ description: 'Short room label from plan or sequential name in Russian' }),
+            type: Schema.enumString({ enum: ['room', 'hall', 'corridor', 'tech', 'server', 'other'] }),
+            box_2d: Schema.array({ items: Schema.integer(), description: '[ymin, xmin, ymax, xmax] normalized 0..1000' }),
+            labeledAreaM2: Schema.number({ description: 'Area written on plan in m2, or 0 if not visible' }),
+            labeledLengthM: Schema.number({ description: 'Horizontal width in meters from plan dimensions, or 0' }),
+            labeledWidthM: Schema.number({ description: 'Vertical height in meters from plan dimensions, or 0' }),
+            isServerCandidate: Schema.boolean({ description: 'True if server/rack/telecom/MDB/shield room' })
+          }
+        })
+      }),
+      scaleHints: Schema.array({
+        items: Schema.object({
+          properties: {
+            label: Schema.string(),
+            meters: Schema.number(),
+            axis: Schema.enumString({ enum: ['x', 'y'] }),
+            spanNorm: Schema.integer()
+          }
+        })
+      }),
+      summaryNote: Schema.string()
+    }
+  });
+}
+
+async function prepareBlueprintPayload(bp) {
+  if (!bp || !bp.url) throw new Error('Подложка не загружена');
+  let origW = 0, origH = 0, pageCount = 1, pageNum = Number(bp.pageNum) || 1, pdfTextItems = [];
+  let srcUrl = bp.url;
+  if (bp.isPdf) {
+    const pd = await renderPdfPageData(bp.url, pageNum);
+    srcUrl = pd.dataUrl;
+    origW = pd.width; origH = pd.height; pageCount = pd.pageCount; pageNum = pd.pageNum;
+    pdfTextItems = pd.pdfTextItems || [];
+  }
+
+  const im = new Image();
+  if (!bp.isPdf) im.crossOrigin = 'anonymous';
+  await new Promise((res, rej) => {
+    im.onload = res;
+    im.onerror = () => rej(new Error('CORS_OR_LOAD'));
+    im.src = srcUrl;
+  });
+  if (!origW) { origW = im.naturalWidth || im.width; origH = im.naturalHeight || im.height; }
+
+  const maxSide = 1920;
+  const sc = Math.min(1, maxSide / Math.max(origW || 1, origH || 1));
+  const aw = Math.max(1, Math.round(origW * sc));
+  const ah = Math.max(1, Math.round(origH * sc));
+  const c = document.createElement('canvas');
+  c.width = aw; c.height = ah;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, aw, ah);
+  ctx.drawImage(im, 0, 0, aw, ah);
+
+  let dataUrl = c.toDataURL('image/png');
+  let mimeType = 'image/png';
+  if (dataUrl.length > 3400000) {
+    dataUrl = c.toDataURL('image/jpeg', 0.90);
+    mimeType = 'image/jpeg';
+  }
+  const base64 = dataUrl.split(',')[1] || '';
+  c.width = 0; c.height = 0;
+  return { base64, mimeType, dataUrl, width: origW, height: origH, pageCount, pageNum, pdfTextItems };
+}
+
+function buildPlanVisionPrompt(floorName, pdfTextItems) {
+  const txtBlock = (pdfTextItems && pdfTextItems.length)
+    ? `\nExtracted vector CAD text positions [x(0..1000), y(0..1000)]:\n${pdfTextItems.slice(0, 220).map(t => `[${t.xNorm},${t.yNorm}]="${t.text}"`).join(' | ')}`
+    : '';
+  return `Analyze this architectural 2D floor plan image for "${floorName || 'Floor'}".
+Detect EVERY enclosed interior room, hall, corridor, bathroom/WC, kitchen, utility/technical zone, and server/telecom closet bounded by architectural walls.
+Rules:
+1. For each room, return tight interior bounding box "box_2d" as integers [ymin, xmin, ymax, xmax] normalized strictly to 0..1000 relative to THIS image.
+2. Ignore the outer sheet margin, title block / drawing stamp (штамп), legend tables, general notes, and exterior space outside the building walls.
+3. Do NOT treat furniture, desks, beds, sanitary fixtures, or door swing arcs as walls/separate rooms. Do treat wall-separated partitions as distinct rooms.
+4. Set "name" to the room label seen inside/near that room (in Russian or exact original wording like "Офис 1", "Холл", "С/У", "Коридор", "Серверная"). If unlabeled, name sequentially ("Комната 1", "Коридор 1", etc.).
+5. Classify "type" accurately into: "room" (office, bedroom, hall room, cabinet, kitchen, WC), "hall" (lobby/foyer/hall), "corridor" (corridor/hallway), "tech" (electrical/utility/storage/stairs), "server" (server room/rack/telecom/MDF/IDF/щитовая), "other".
+6. Set "isServerCandidate": true ONLY if the label/icons indicate a server room, telecom rack, MDB, weak-current closet (Серверная/Кроссовая/РЭК/Щитовая).
+7. Read any numeric measurements printed on the plan for that room: "labeledAreaM2" (m2), "labeledLengthM" (horizontal X meters, convert mm e.g. 4500 -> 4.5, cm e.g. 450 -> 4.5), "labeledWidthM" (vertical Y meters). Use 0 if not readable.
+8. In "scaleHints", list up to 5 clear exterior/grid dimension lines readable on the drawing ("meters", "axis": "x" or "y", "spanNorm": integer length 1..1000 along that axis, "label").
+Return ONLY valid JSON.${txtBlock}`;
+}
+
+async function recognizeBlueprintWithGemini(payload, floor) {
+  const prompt = buildPlanVisionPrompt(floor.name, payload.pdfTextItems);
+  const modelName = aiConfig.model || 'gemini-4-hydrogen';
+
+  if (aiConfig.provider === 'gemini_api') {
+    const key = String(aiConfig.geminiApiKey || '').trim();
+    if (!key) throw Object.assign(new Error('Не указан Gemini API Key'), { code: 'NO_API_KEY' });
+    const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.7.0/+esm');
+    const client = new GoogleGenAI({ apiKey: key });
+    const interaction = await client.interactions.create({
+      model: modelName,
+      system_instruction: 'You are an expert architectural CAD and floor-plan spatial extractor. Output strict JSON only.',
+      input: [
+        { type: 'text', text: prompt },
+        { type: 'image', data: payload.base64, mime_type: payload.mimeType }
+      ],
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: GEMINI_DETECT_JSON_SCHEMA
+      },
+      store: false
+    });
+    return parseJsonSafe(interaction.output_text);
+  }
+
+  await ensureAppCheckIfNeeded();
+  const ai = getAI(app, { backend: new GoogleAIBackend() });
+  const model = getGenerativeModel(ai, {
+    model: modelName,
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseSchema: buildFirebaseDetectSchema(),
+      temperature: 0.1
+    }
+  });
+  const res = await model.generateContent([
+    prompt,
+    { inlineData: { data: payload.base64, mimeType: payload.mimeType } }
+  ]);
+  return parseJsonSafe(res.response.text());
+}
+
+function inferRoomTypeFromText(txt) {
+  const s = String(txt || '').toLowerCase();
+  if (/сервер|кроссов|server|rack|mdf|idf|слаботоч|щитов/i.test(s)) return { type: 'server', srv: true };
+  if (/коридор|corridor|dəhliz|dehliz|проход/i.test(s)) return { type: 'corridor', srv: false };
+  if (/холл|фойе|вестиб|ресеп|hall|lobby|foye/i.test(s)) return { type: 'hall', srv: false };
+  if (/тех|котель|вент|кладов|шахт|лестн|tech|util|anbar/i.test(s)) return { type: 'tech', srv: false };
+  return { type: 'room', srv: false };
+}
+
+async function recognizeBlueprintLocally(payload) {
+  const im = new Image();
+  await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = payload.dataUrl; });
+  const maxS = 720;
+  const sc = Math.min(1, maxS / Math.max(im.width || 1, im.height || 1));
+  const aw = Math.max(40, Math.round(im.width * sc));
+  const ah = Math.max(40, Math.round(im.height * sc));
+  const c = document.createElement('canvas');
+  c.width = aw; c.height = ah;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, aw, ah);
+  ctx.drawImage(im, 0, 0, aw, ah);
+  const imgData = ctx.getImageData(0, 0, aw, ah).data;
+  c.width = 0; c.height = 0;
+
+  const n = aw * ah;
+  const rawWall = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const o = i * 4;
+    const lum = 0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2];
+    if (lum < 158) rawWall[i] = 1;
+  }
+  // Morphological 3x3 dilation to bridge dashed lines and narrow door gaps
+  const wall = new Uint8Array(n);
+  for (let y = 1; y < ah - 1; y++) {
+    for (let x = 1; x < aw - 1; x++) {
+      const idx = y * aw + x;
+      if (rawWall[idx] || rawWall[idx - 1] || rawWall[idx + 1] || rawWall[idx - aw] || rawWall[idx + aw] ||
+          rawWall[idx - aw - 1] || rawWall[idx - aw + 1] || rawWall[idx + aw - 1] || rawWall[idx + aw + 1]) {
+        wall[idx] = 1;
+      }
+    }
+  }
+
+  const visited = new Uint8Array(n);
+  const queue = new Int32Array(n);
+  const floodFrom = (seeds, markExterior) => {
+    let head = 0, tail = 0;
+    for (const s of seeds) {
+      if (!wall[s] && !visited[s]) { visited[s] = markExterior ? 2 : 1; queue[tail++] = s; }
+    }
+    while (head < tail) {
+      const cur = queue[head++];
+      const x = cur % aw, y = (cur - x) / aw;
+      const nb = [x > 0 ? cur - 1 : -1, x < aw - 1 ? cur + 1 : -1, y > 0 ? cur - aw : -1, y < ah - 1 ? cur + aw : -1];
+      for (const nx of nb) {
+        if (nx >= 0 && !wall[nx] && !visited[nx]) {
+          visited[nx] = markExterior ? 2 : 1;
+          queue[tail++] = nx;
+        }
+      }
+    }
+    return tail;
+  };
+
+  // Flood exterior margins first
+  const edgeSeeds = [];
+  for (let x = 0; x < aw; x++) { edgeSeeds.push(x, (ah - 1) * aw + x); }
+  for (let y = 0; y < ah; y++) { edgeSeeds.push(y * aw, y * aw + (aw - 1)); }
+  floodFrom(edgeSeeds, true);
+
+  const candidates = [];
+  for (let i = 0; i < n; i++) {
+    if (wall[i] || visited[i]) continue;
+    let head = 0, tail = 0;
+    visited[i] = 1; queue[tail++] = i;
+    let minX = aw, maxX = 0, minY = ah, maxY = 0;
+    while (head < tail) {
+      const cur = queue[head++];
+      const x = cur % aw, y = (cur - x) / aw;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      const nb = [x > 0 ? cur - 1 : -1, x < aw - 1 ? cur + 1 : -1, y > 0 ? cur - aw : -1, y < ah - 1 ? cur + aw : -1];
+      for (const nx of nb) {
+        if (nx >= 0 && !wall[nx] && !visited[nx]) { visited[nx] = 1; queue[tail++] = nx; }
+      }
+    }
+    const bw = maxX - minX + 1, bh = maxY - minY + 1;
+    const areaFrac = tail / n;
+    if (bw < 14 || bh < 14 || areaFrac < 0.0025 || areaFrac > 0.7) continue;
+    const pad = 2;
+    const ymin = Math.max(0, Math.round(((minY - pad) / ah) * 1000));
+    const xmin = Math.max(0, Math.round(((minX - pad) / aw) * 1000));
+    const ymax = Math.min(1000, Math.round(((maxY + pad) / ah) * 1000));
+    const xmax = Math.min(1000, Math.round(((maxX + pad) / aw) * 1000));
+    candidates.push({ ymin, xmin, ymax, xmax, pxCount: tail });
+  }
+
+  candidates.sort((a, b) => (a.ymin - b.ymin) || (a.xmin - b.xmin));
+  const texts = payload.pdfTextItems || [];
+  const rooms = candidates.slice(0, 45).map((b, idx) => {
+    const insideTxt = texts.filter(t => t.xNorm >= b.xmin && t.xNorm <= b.xmax && t.yNorm >= b.ymin && t.yNorm <= b.ymax).map(t => t.text).join(' ');
+    const areaMatch = insideTxt.match(/(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:м2|м²|m2|кв\.?\s*м)/i);
+    const labeledAreaM2 = areaMatch ? Number(areaMatch[1].replace(',', '.')) || 0 : 0;
+    const inf = inferRoomTypeFromText(insideTxt);
+    const cleanTxt = insideTxt.replace(/\d+(?:[.,]\d+)?\s*(?:м2|м²|m2|кв\.?\s*м)/gi, '').trim();
+    const baseName = cleanTxt && cleanTxt.length <= 32 ? cleanTxt : `${(ROOM_TYPES.find(t => t.id === inf.type) || ROOM_TYPES[0]).label} ${idx + 1}`;
+    return {
+      name: baseName,
+      type: inf.type,
+      box_2d: [b.ymin, b.xmin, b.ymax, b.xmax],
+      labeledAreaM2,
+      labeledLengthM: 0,
+      labeledWidthM: 0,
+      isServerCandidate: inf.srv
+    };
+  });
+
+  return {
+    rooms,
+    scaleHints: [],
+    summaryNote: rooms.length ? `Локально найдено контуров: ${rooms.length}` : 'Замкнутые контуры не найдены — попробуйте Gemini Vision или обведите вручную.'
+  };
+}
+
+function estimatePxPerM(rawRooms, scaleHints, imgW, imgH, floorBp) {
+  if (floorBp && floorBp.isCalibrated && Number(floorBp.pxPerM) > 0) {
+    return { pxPerM: r2(floorBp.pxPerM), isEstimated: true, source: 'По вашей калибровке «Масштаб»' };
+  }
+  const ratios = [];
+  for (const h of (scaleHints || [])) {
+    const m = Number(h && h.meters) || 0, sn = Number(h && h.spanNorm) || 0;
+    if (m > 0.3 && sn > 10) {
+      const spanPx = (sn / 1000) * (h.axis === 'y' ? imgH : imgW);
+      const r = spanPx / m;
+      if (r >= 8 && r <= 320) ratios.push(r);
+    }
+  }
+  for (const rm of (rawRooms || [])) {
+    const b = Array.isArray(rm.box_2d) ? rm.box_2d : [];
+    if (b.length !== 4) continue;
+    const bwPx = Math.max(1, ((b[3] - b[1]) / 1000) * imgW);
+    const bhPx = Math.max(1, ((b[2] - b[0]) / 1000) * imgH);
+    const lM = Number(rm.labeledLengthM) || 0, wM = Number(rm.labeledWidthM) || 0, aM2 = Number(rm.labeledAreaM2) || 0;
+    if (lM >= 0.4 && lM <= 100) { const r = bwPx / lM; if (r >= 8 && r <= 320) ratios.push(r); }
+    if (wM >= 0.4 && wM <= 100) { const r = bhPx / wM; if (r >= 8 && r <= 320) ratios.push(r); }
+    if (aM2 >= 0.5 && aM2 <= 5000) { const r = Math.sqrt((bwPx * bhPx) / aM2); if (r >= 8 && r <= 320) ratios.push(r); }
+  }
+  if (ratios.length) {
+    ratios.sort((a, b) => a - b);
+    const mid = ratios[Math.floor(ratios.length / 2)];
+    return { pxPerM: r2(mid), isEstimated: true, source: 'Авто-масштаб по размерам/площадям на чертеже' };
+  }
+  return { pxPerM: r2((floorBp && floorBp.pxPerM) || 45), isEstimated: false, source: 'Стандартный масштаб (при необходимости уточните «Масштаб»)' };
+}
+
+function normalizeDetectedRooms(raw, payload) {
+  const list = Array.isArray(raw && raw.rooms) ? raw.rooms : [];
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i] || {};
+    const b = Array.isArray(item.box_2d) ? item.box_2d.map(Number) : [];
+    if (b.length !== 4 || b.some(v => !Number.isFinite(v))) continue;
+    let ymin = Math.max(0, Math.min(990, b[0]));
+    let xmin = Math.max(0, Math.min(990, b[1]));
+    let ymax = Math.max(ymin + 12, Math.min(1000, b[2]));
+    let xmax = Math.max(xmin + 12, Math.min(1000, b[3]));
+    if ((ymax - ymin) * (xmax - xmin) < 160 && !(Number(item.labeledAreaM2) >= 1)) continue;
+    const inf = inferRoomTypeFromText(item.name);
+    const type = ROOM_TYPES.some(t => t.id === item.type) ? item.type : inf.type;
+    out.push({
+      uid: uid(),
+      keep: true,
+      name: String(item.name || '').trim() || `Помещение ${out.length + 1}`,
+      type,
+      ymin, xmin, ymax, xmax,
+      labeledAreaM2: r2(item.labeledAreaM2 || 0),
+      labeledLengthM: r2(item.labeledLengthM || 0),
+      labeledWidthM: r2(item.labeledWidthM || 0),
+      isServerCandidate: Boolean(item.isServerCandidate || type === 'server' || inf.srv)
+    });
+  }
+  return out;
+}
+
+async function runFloorBlueprintRecognition(proj, floor, mode = 'gemini') {
+  if (!floor.blueprint || !floor.blueprint.url) {
+    toast('Сначала загрузите подложку PDF или фото');
+    return;
+  }
+  const spinOv = document.createElement('div');
+  spinOv.className = 'ov';
+  spinOv.innerHTML = `<div class="sheet" style="max-width:400px;text-align:center">
+    <div style="display:flex;justify-content:center;margin:8px 0 12px;color:var(--purp)">
+      <span class="spin" style="width:36px;height:36px;display:grid;place-items:center">${ico('sparkles')}</span>
+    </div>
+    <h3 style="justify-content:center;margin-bottom:6px">${mode === 'local' ? 'Поиск контуров на чертеже…' : 'Gemini Vision анализирует чертёж…'}</h3>
+    <div class="meta" id="aiBusyMsg">Подготовка изображения и векторных меток PDF…</div>
+  </div>`;
+  document.body.appendChild(spinOv);
+
+  try {
+    const payload = await prepareBlueprintPayload(floor.blueprint);
+    if (floor.blueprint.isPdf) {
+      floor.blueprint.pageCount = payload.pageCount;
+      floor.blueprint.pageNum = payload.pageNum;
+    }
+    const busyEl = spinOv.querySelector('#aiBusyMsg');
+    if (busyEl) {
+      busyEl.textContent = mode === 'local'
+        ? 'Выделяем стены и замкнутые помещения…'
+        : `Распознавание стен и надписей (${payload.pdfTextItems.length ? `вектор + CAD метки (${payload.pdfTextItems.length})` : 'скан / фото'})…`;
+    }
+
+    const raw = mode === 'local'
+      ? await recognizeBlueprintLocally(payload)
+      : await recognizeBlueprintWithGemini(payload, floor);
+    spinOv.remove();
+
+    const items = normalizeDetectedRooms(raw, payload);
+    if (!items.length) {
+      if (mode !== 'local') {
+        openRecognitionFallbackModal(proj, floor, 'Gemini Vision не выделил чётких помещений на этом изображении. Попробовать быстрый локальный поиск контуров?');
+      } else {
+        toast('Помещения не найдены — используйте «Обвести комнату» на схеме');
+      }
+      return;
+    }
+    const scaleEst = estimatePxPerM(items, raw && raw.scaleHints, payload.width, payload.height, floor.blueprint);
+    openDetectReviewModal(proj, floor, payload, items, scaleEst, String((raw && raw.summaryNote) || ''));
+  } catch (err) {
+    spinOv.remove();
+    const msg = String(err && (err.message || err.code) || err || '');
+    if (msg === 'CORS_OR_LOAD') {
+      toast('Браузер заблокировал чтение картинки (проверьте CORS для Firebase Storage)');
+      return;
+    }
+    if (err && err.code === 'NO_API_KEY') {
+      toast('Укажите Gemini API Key или переключитесь на Firebase AI Logic');
+      openAiSettingsModal();
+      return;
+    }
+    openAiErrorModal(proj, floor, msg);
+  }
+}
+
+function openRecognitionFallbackModal(proj, floor, text) {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet" style="max-width:460px">
+    <h3><span>Распознавание чертежа</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <div style="font-size:13.5px;color:var(--muted)">${esc(text)}</div>
+    <div class="row">
+      <button type="button" class="btn p" id="fbLocal">⚡ Локальный поиск контуров</button>
+      <button type="button" class="btn" id="fbDraw">▭ Обвести вручную</button>
+      <button type="button" class="btn" data-x2>Закрыть</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelector('#fbLocal').onclick = () => { ov.remove(); runFloorBlueprintRecognition(proj, floor, 'local'); };
+  ov.querySelector('#fbDraw').onclick = () => { ov.remove(); bpTool = 'drawRoom'; render(); toast('Обведите комнату на чертеже одним движением'); };
+}
+
+function openAiErrorModal(proj, floor, errMsg) {
+  const isAiLogicOff = /permission|not enabled|ailogic|app-check|appcheck|403|forbidden|api_not|disabled/i.test(errMsg);
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet" style="max-width:520px">
+    <h3><span>Не удалось вызвать Gemini Vision</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <div style="font-size:13px;color:var(--accent);background:var(--soft);padding:9px 11px;border-radius:10px;margin-bottom:8px;word-break:break-word">${esc(errMsg)}</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.5">
+      ${isAiLogicOff
+        ? 'Если используете <b>Firebase AI Logic</b>, нужно 1 раз включить <b>Build → AI Logic → Get started</b> (Gemini Developer API) в Firebase Console — либо в <b>Настройках AI</b> указать ваш прямой ключ Google AI Studio.'
+        : 'Вы можете открыть настройки AI (сменить модель/способ подключения) или прямо сейчас запустить локальное распознавание в браузере.'}
+    </div>
+    <div class="row">
+      <button type="button" class="btn p" id="errOpenCfg">${ico('tech')}<span>Настройки AI</span></button>
+      <button type="button" class="btn" id="errRunLocal">⚡ Локальный поиск (без AI)</button>
+      <button type="button" class="btn" data-x2>Закрыть</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelector('#errOpenCfg').onclick = () => { ov.remove(); openAiSettingsModal(); };
+  ov.querySelector('#errRunLocal').onclick = () => { ov.remove(); runFloorBlueprintRecognition(proj, floor, 'local'); };
+}
+
+function openAfterUploadRecognizeModal(proj, floor) {
+  const bp = floor.blueprint;
+  if (!bp) return;
+  let chosenPage = Number(bp.pageNum) || 1;
+  let totalPages = Number(bp.pageCount) || 1;
+
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet" style="max-width:520px">
+    <h3><span>Чертёж загружен</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <div class="det-preview-wrap" style="min-height:150px;display:grid;place-items:center">
+      <img id="upPrevImg" alt="" style="max-width:100%;max-height:32dvh;object-fit:contain;display:block">
+    </div>
+    <div id="upPageRow" hidden style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <span class="meta" id="upPageLbl">Страница PDF: 1 / 1</span>
+      <div class="bp-page-bar">
+        <button type="button" id="upPgPrev">‹</button>
+        <span id="upPgVal">1</span>
+        <button type="button" id="upPgNext">›</button>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--muted)">Распознать стены и автоматически создать помещения этажа «<b>${esc(floor.name)}</b>»?</div>
+    <div class="row">
+      <button type="button" class="btn p" id="upRunAi">${ico('sparkles')}<span>Распознать через Gemini Vision</span></button>
+      <button type="button" class="btn" id="upRunLoc">⚡ Локально</button>
+      <button type="button" class="btn" data-x2>Только подложка</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+
+  const imgEl = ov.querySelector('#upPrevImg');
+  const pgRow = ov.querySelector('#upPageRow');
+  const pgLbl = ov.querySelector('#upPageLbl');
+  const pgVal = ov.querySelector('#upPgVal');
+
+  const refreshPrev = async () => {
+    if (!bp.isPdf) { imgEl.src = bp.url; return; }
+    try {
+      const pd = await renderPdfPageData(bp.url, chosenPage);
+      chosenPage = pd.pageNum; totalPages = pd.pageCount;
+      bp.pageNum = chosenPage; bp.pageCount = totalPages;
+      imgEl.src = pd.dataUrl;
+      pgRow.hidden = totalPages <= 1;
+      pgLbl.textContent = `Страница PDF: ${chosenPage} / ${totalPages}`;
+      pgVal.textContent = String(chosenPage);
+      ov.querySelector('#upPgPrev').disabled = chosenPage <= 1;
+      ov.querySelector('#upPgNext').disabled = chosenPage >= totalPages;
+    } catch (e) {}
+  };
+  refreshPrev();
+
+  ov.querySelector('#upPgPrev').onclick = () => { if (chosenPage > 1) { chosenPage--; refreshPrev(); scheduleSave(proj); render(); } };
+  ov.querySelector('#upPgNext').onclick = () => { if (chosenPage < totalPages) { chosenPage++; refreshPrev(); scheduleSave(proj); render(); } };
+  ov.querySelector('#upRunAi').onclick = () => { ov.remove(); runFloorBlueprintRecognition(proj, floor, 'gemini'); };
+  ov.querySelector('#upRunLoc').onclick = () => { ov.remove(); runFloorBlueprintRecognition(proj, floor, 'local'); };
+}
+
+function openDetectReviewModal(proj, floor, payload, items, scaleEst, summaryNote) {
+  let pxPerM = Math.max(8, Math.min(350, Number(scaleEst.pxPerM) || 45));
+  let selectedUid = items[0] ? items[0].uid : '';
+  let replaceMode = floor.rooms.length > 0 ? 'add' : 'replace';
+
+  const boxMeters = it => {
+    const xM = Math.max(0.05, r2(((it.xmin / 1000) * payload.width) / pxPerM));
+    const yM = Math.max(0.05, r2(((it.ymin / 1000) * payload.height) / pxPerM));
+    const lengthM = Math.max(0.5, r2((((it.xmax - it.xmin) / 1000) * payload.width) / pxPerM));
+    const widthM = Math.max(0.5, r2((((it.ymax - it.ymin) / 1000) * payload.height) / pxPerM));
+    return { xM, yM, lengthM, widthM, area: r2(lengthM * widthM) };
+  };
+
+  bpPreviewBoxes = items;
+  canvasState.inst?.draw();
+
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet" style="max-width:740px">
+    <h3>
+      <span style="display:flex;align-items:center;gap:7px">${ico('sparkles')}<span>Найдено помещений: <b id="detCntLbl">${items.length}</b></span></span>
+      <button type="button" class="btn sm" data-x>×</button>
+    </h3>
+    ${summaryNote ? `<div class="meta" style="margin:-6px 0 8px">${esc(summaryNote)}</div>` : ''}
+    <div class="det-preview-wrap">
+      <canvas class="det-preview-canvas" id="detPrevCanvas"></canvas>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:8px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+        <div style="font-size:12px;color:var(--muted);flex:1;min-width:170px">${esc(scaleEst.source)}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <label style="font-size:12px;font-weight:600">px/м:</label>
+          <input type="number" id="detPxPerM" step="0.5" min="8" max="350" value="${pxPerM}" style="width:82px;padding:5px 8px;font-size:13px">
+          <button type="button" class="btn sm" id="detFitSelectedBtn" title="Указать реальную длину выбранного помещения и пересчитать весь этаж">Подогнать размер…</button>
+        </div>
+      </div>
+      <div id="detFitRow" hidden style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">
+        <span style="font-size:12px;font-weight:600" id="detFitLbl">Длина комнаты, м:</span>
+        <input type="number" id="detFitVal" step="0.05" min="0.4" max="200" style="width:92px;padding:5px 8px;font-size:13px">
+        <button type="button" class="btn sm ok" id="detFitApply">Пересчитать</button>
+        <button type="button" class="btn sm" id="detFitCancel">Скрыть</button>
+      </div>
+    </div>
+    <div class="det-list" id="detList"></div>
+    ${floor.rooms.length ? `<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px">
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="detMode" value="add" checked style="width:auto"> Добавить к текущим (${floor.rooms.length})</label>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="detMode" value="replace" style="width:auto"> Заменить помещения этажа</label>
+    </div>` : ''}
+    <div class="row">
+      <button type="button" class="btn p" id="detApplyBtn">Создать помещения (<span id="detApplyCnt">${items.length}</span>)</button>
+      <button type="button" class="btn" id="detAllToggle">Снять/выбрать все</button>
+      <button type="button" class="btn" data-x2 style="margin-left:auto">Отмена</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+
+  const closeModal = () => { bpPreviewBoxes = null; canvasState.inst?.draw(); ov.remove(); };
+  ov.onclick = e => { if (e.target === ov) closeModal(); };
+  ov.querySelector('[data-x]').onclick = closeModal;
+  ov.querySelector('[data-x2]').onclick = closeModal;
+  ov.querySelectorAll('input[name="detMode"]').forEach(r => r.onchange = () => { if (r.checked) replaceMode = r.value; });
+
+  const prevCanvas = ov.querySelector('#detPrevCanvas');
+  const prevImg = new Image();
+  prevImg.src = payload.dataUrl;
+
+  const drawPreviewCanvas = () => {
+    if (!prevImg.complete || !prevImg.naturalWidth) return;
+    const maxW = Math.min(700, prevCanvas.parentElement?.clientWidth || 640);
+    const ratio = prevImg.naturalHeight / prevImg.naturalWidth;
+    const cw = Math.max(240, Math.round(maxW));
+    const ch = Math.max(150, Math.round(cw * ratio));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    prevCanvas.width = Math.round(cw * dpr);
+    prevCanvas.height = Math.round(ch * dpr);
+    prevCanvas.style.height = `${Math.min(260, ch)}px`;
+    const pctx = prevCanvas.getContext('2d');
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pctx.drawImage(prevImg, 0, 0, cw, ch);
+    items.forEach((it, idx) => {
+      const x = (it.xmin / 1000) * cw, y = (it.ymin / 1000) * ch;
+      const w = ((it.xmax - it.xmin) / 1000) * cw, h = ((it.ymax - it.ymin) / 1000) * ch;
+      const isSel = it.uid === selectedUid;
+      pctx.save();
+      pctx.fillStyle = !it.keep ? 'rgba(120,120,130,0.12)' : (it.isServerCandidate ? 'rgba(0,168,107,0.22)' : (isSel ? 'rgba(229,37,32,0.22)' : 'rgba(37,99,235,0.18)'));
+      pctx.strokeStyle = !it.keep ? '#8f99a8' : (it.isServerCandidate ? '#00a86b' : (isSel ? '#e52520' : '#2563eb'));
+      pctx.lineWidth = isSel ? 2.5 : 1.5;
+      if (!it.keep) pctx.setLineDash([4, 3]);
+      pctx.fillRect(x, y, w, h);
+      pctx.strokeRect(x, y, w, h);
+      pctx.fillStyle = !it.keep ? '#6d7686' : (it.isServerCandidate ? '#00a86b' : (isSel ? '#e52520' : '#2563eb'));
+      pctx.fillRect(x, y, 20, 16);
+      pctx.fillStyle = '#fff';
+      pctx.font = '700 10.5px Inter, sans-serif';
+      pctx.fillText(String(idx + 1), x + 5, y + 12);
+      pctx.restore();
+    });
+  };
+  prevImg.onload = drawPreviewCanvas;
+
+  prevCanvas.onclick = e => {
+    const r = prevCanvas.getBoundingClientRect();
+    const xNorm = ((e.clientX - r.left) / Math.max(1, r.width)) * 1000;
+    const yNorm = ((e.clientY - r.top) / Math.max(1, r.height)) * 1000;
+    const hit = [...items].reverse().find(it => xNorm >= it.xmin && xNorm <= it.xmax && yNorm >= it.ymin && yNorm <= it.ymax);
+    if (hit) { selectedUid = hit.uid; renderDetList(); drawPreviewCanvas(); }
+  };
+
+  const renderDetList = () => {
+    const keepCnt = items.filter(x => x.keep).length;
+    ov.querySelector('#detApplyCnt').textContent = String(keepCnt);
+    ov.querySelector('#detApplyBtn').disabled = keepCnt === 0;
+    ov.querySelector('#detList').innerHTML = items.map((it, idx) => {
+      const m = boxMeters(it);
+      return `<div class="det-row${it.uid === selectedUid ? ' sel' : ''}${it.keep ? '' : ' off'}" data-drow="${esc(it.uid)}">
+        <div style="display:flex;align-items:center;gap:6px">
+          <input type="checkbox" data-dchk="${esc(it.uid)}" ${it.keep ? 'checked' : ''} style="width:17px;height:17px">
+          <span class="det-num" style="${it.isServerCandidate ? 'background:var(--ok)' : ''}">${idx + 1}</span>
+        </div>
+        <div class="det-row-main">
+          <input type="text" data-dname="${esc(it.uid)}" value="${esc(it.name)}" style="padding:5px 8px;font-size:13px">
+          <select data-dtype="${esc(it.uid)}" style="padding:5px 26px 5px 8px;font-size:12.5px">
+            ${ROOM_TYPES.map(t => `<option value="${t.id}"${it.type === t.id ? ' selected' : ''}>${esc(t.label)}</option>`).join('')}
+          </select>
+          <span class="pill blue" style="justify-self:start">${m.lengthM}×${m.widthM}м · ${m.area}м²</span>
+        </div>
+        <button type="button" class="btn sm ${it.isServerCandidate ? 'ok' : ''}" data-dsrv="${esc(it.uid)}" title="Пометить как Серверная">🖥️</button>
+      </div>`;
+    }).join('');
+
+    ov.querySelectorAll('[data-drow]').forEach(row => row.onclick = e => {
+      if (e.target.closest('input,select,button')) return;
+      selectedUid = row.dataset.drow;
+      renderDetList(); drawPreviewCanvas();
+    });
+    ov.querySelectorAll('[data-dchk]').forEach(ch => ch.onchange = () => {
+      const it = items.find(x => x.uid === ch.dataset.dchk);
+      if (it) { it.keep = ch.checked; renderDetList(); drawPreviewCanvas(); }
+    });
+    ov.querySelectorAll('[data-dname]').forEach(inp => inp.oninput = () => {
+      const it = items.find(x => x.uid === inp.dataset.dname);
+      if (it) it.name = inp.value;
+    });
+    ov.querySelectorAll('[data-dtype]').forEach(sel => sel.onchange = () => {
+      const it = items.find(x => x.uid === sel.dataset.dtype);
+      if (it) { it.type = sel.value; if (it.type === 'server') it.isServerCandidate = true; renderDetList(); drawPreviewCanvas(); }
+    });
+    ov.querySelectorAll('[data-dsrv]').forEach(btn => btn.onclick = () => {
+      const id = btn.dataset.dsrv;
+      items.forEach(x => { x.isServerCandidate = x.uid === id ? !x.isServerCandidate : false; });
+      renderDetList(); drawPreviewCanvas();
+    });
+  };
+  renderDetList();
+
+  ov.querySelector('#detPxPerM').oninput = e => {
+    const v = Number(e.target.value);
+    if (v >= 5 && v <= 400) { pxPerM = v; renderDetList(); }
+  };
+  ov.querySelector('#detFitSelectedBtn').onclick = () => {
+    const target = items.find(x => x.uid === selectedUid) || items.find(x => x.keep);
+    if (!target) return;
+    const cur = boxMeters(target);
+    const row = ov.querySelector('#detFitRow');
+    ov.querySelector('#detFitLbl').textContent = `Горизонт. длина «${target.name}», м:`;
+    ov.querySelector('#detFitVal').value = String(target.labeledLengthM || cur.lengthM);
+    row.hidden = false;
+    ov.querySelector('#detFitVal').focus();
+  };
+  ov.querySelector('#detFitCancel').onclick = () => { ov.querySelector('#detFitRow').hidden = true; };
+  ov.querySelector('#detFitApply').onclick = () => {
+    const target = items.find(x => x.uid === selectedUid) || items.find(x => x.keep);
+    if (!target) return;
+    const realLen = Number(String(ov.querySelector('#detFitVal').value || '').replace(',', '.'));
+    if (realLen >= 0.4 && realLen <= 200) {
+      const spanPx = ((target.xmax - target.xmin) / 1000) * payload.width;
+      pxPerM = r2(Math.max(8, Math.min(350, spanPx / realLen)));
+      ov.querySelector('#detPxPerM').value = pxPerM;
+      scaleEst.isEstimated = true;
+      renderDetList();
+      ov.querySelector('#detFitRow').hidden = true;
+    }
+  };
+  ov.querySelector('#detAllToggle').onclick = () => {
+    const allOn = items.every(x => x.keep);
+    items.forEach(x => { x.keep = !allOn; });
+    renderDetList(); drawPreviewCanvas();
+  };
+  ov.querySelector('#detApplyBtn').onclick = () => {
+    const chosen = items.filter(x => x.keep);
+    if (!chosen.length) return;
+    floor.blueprint.pxPerM = r2(pxPerM);
+    if (scaleEst.isEstimated) floor.blueprint.isCalibrated = true;
+    const newRooms = chosen.map(it => {
+      const m = boxMeters(it);
+      const isSrv = Boolean(it.isServerCandidate || it.type === 'server');
+      return {
+        id: uid(),
+        name: String(it.name || 'Помещение').trim(),
+        type: ROOM_TYPES.some(t => t.id === it.type) ? it.type : 'room',
+        typeCustom: '',
+        lengthM: m.lengthM,
+        widthM: m.widthM,
+        heightM: floor.heightM || 3.0,
+        xM: m.xM,
+        yM: m.yM,
+        isServerRoom: isSrv,
+        photos: [],
+        points: []
+      };
+    });
+    if (replaceMode === 'replace') floor.rooms = newRooms;
+    else floor.rooms.push(...newRooms);
+
+    const srvRoom = floor.rooms.find(r => r.isServerRoom);
+    if (srvRoom && !proj.serverPoint) {
+      proj.serverPoint = {
+        floorId: floor.id,
+        roomId: srvRoom.id,
+        xM: r2(srvRoom.xM + srvRoom.lengthM / 2),
+        yM: r2(srvRoom.yM + srvRoom.widthM / 2)
+      };
+    }
+    bpPreviewBoxes = null;
+    ov.remove();
+    scheduleSave(proj, true);
+    toast(`Создано помещений: ${newRooms.length}`);
+    render();
+  };
+}
+
+function openAiSettingsModal() {
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<form class="sheet" style="max-width:540px">
+    <h3><span style="display:flex;align-items:center;gap:7px">${ico('sparkles')}<span>Настройки Gemini Vision</span></span><button type="button" class="btn sm" data-x>×</button></h3>
+    <label class="lbl">Способ подключения</label>
+    <select name="provider" id="aiProvSel">
+      <option value="firebase_ai"${aiConfig.provider === 'firebase_ai' ? ' selected' : ''}>Firebase AI Logic (без API-ключа — рекомендуется)</option>
+      <option value="gemini_api"${aiConfig.provider === 'gemini_api' ? ' selected' : ''}>Google AI Studio (прямой API-ключ)</option>
+    </select>
+    <div id="aiFbHint" style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45" ${aiConfig.provider === 'firebase_ai' ? '' : 'hidden'}>
+      Включается в Firebase Console → <b>Build → AI Logic → Get started</b> (Gemini Developer API). Если включён App Check, укажите ниже reCAPTCHA Enterprise Site Key.
+    </div>
+    <div id="aiKeyWrap" ${aiConfig.provider === 'gemini_api' ? '' : 'hidden'}>
+      <label class="lbl">Gemini API Key (Google AI Studio)</label>
+      <input type="password" name="geminiApiKey" value="${esc(aiConfig.geminiApiKey || '')}" placeholder="AIza...">
+    </div>
+    <div id="aiAppChkWrap" ${aiConfig.provider === 'firebase_ai' ? '' : 'hidden'}>
+      <label class="lbl">Firebase App Check Site Key (опционально)</label>
+      <input type="text" name="appCheckSiteKey" value="${esc(aiConfig.appCheckSiteKey || '')}" placeholder="reCAPTCHA Enterprise Site Key (если включён App Check)">
+    </div>
+    <label class="lbl">Модель Gemini</label>
+    <select name="model">
+      ${AI_MODELS.map(m => `<option value="${m.id}"${(aiConfig.model || 'gemini-4-hydrogen') === m.id ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}
+    </select>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer">
+      <input type="checkbox" name="saveCloud" ${aiConfig.saveCloud !== false ? 'checked' : ''} style="width:17px;height:17px">
+      <span>Синхронизировать настройки для моего Admin-аккаунта (Firestore)</span>
+    </label>
+    <div id="aiTestStat" style="font-size:12.5px;margin-top:8px"></div>
+    <div class="row">
+      <button type="submit" class="btn p">Сохранить</button>
+      <button type="button" class="btn" id="aiTestBtn">Проверить связь</button>
+      <button type="button" class="btn" data-x2 style="margin-left:auto">Закрыть</button>
+    </div>
+  </form>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+
+  const provSel = ov.querySelector('#aiProvSel');
+  const syncVis = () => {
+    const isDirect = provSel.value === 'gemini_api';
+    ov.querySelector('#aiKeyWrap').hidden = !isDirect;
+    ov.querySelector('#aiFbHint').hidden = isDirect;
+    ov.querySelector('#aiAppChkWrap').hidden = isDirect;
+  };
+  provSel.onchange = syncVis;
+
+  const readForm = () => {
+    const f = new FormData(ov.querySelector('form'));
+    return {
+      provider: f.get('provider') === 'gemini_api' ? 'gemini_api' : 'firebase_ai',
+      model: String(f.get('model') || 'gemini-4-hydrogen'),
+      geminiApiKey: String(f.get('geminiApiKey') || '').trim(),
+      appCheckSiteKey: String(f.get('appCheckSiteKey') || '').trim(),
+      saveCloud: Boolean(f.get('saveCloud'))
+    };
+  };
+
+  ov.querySelector('#aiTestBtn').onclick = async () => {
+    const stEl = ov.querySelector('#aiTestStat');
+    stEl.style.color = 'var(--muted)';
+    stEl.textContent = 'Проверка подключения к Gemini…';
+    await saveAiConfig(readForm());
+    try {
+      if (aiConfig.provider === 'gemini_api') {
+        if (!aiConfig.geminiApiKey) throw new Error('Введите Gemini API Key');
+        const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.7.0/+esm');
+        const client = new GoogleGenAI({ apiKey: aiConfig.geminiApiKey });
+        const ix = await client.interactions.create({ model: aiConfig.model, input: 'Reply with OK', store: false });
+        stEl.style.color = 'var(--ok)';
+        stEl.textContent = `Подключено (${aiConfig.model}): ${String(ix.output_text || 'OK').slice(0, 40)}`;
+      } else {
+        await ensureAppCheckIfNeeded();
+        const ai = getAI(app, { backend: new GoogleAIBackend() });
+        const model = getGenerativeModel(ai, { model: aiConfig.model });
+        const r = await model.generateContent('Reply with OK');
+        stEl.style.color = 'var(--ok)';
+        stEl.textContent = `Firebase AI Logic работает (${aiConfig.model}): ${String(r.response.text() || 'OK').slice(0, 40)}`;
+      }
+    } catch (e) {
+      stEl.style.color = 'var(--accent)';
+      stEl.textContent = `Ошибка: ${e && (e.message || e.code) || e}`;
+    }
+  };
+
+  ov.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    await saveAiConfig(readForm());
+    ov.remove();
+    toast('Настройки Gemini Vision сохранены');
+  };
+}
+
+function openAssignBlueprintModal(proj, mediaRec) {
+  if (!proj.floors.length) { toast('Сначала добавьте хотя бы 1 этаж'); return; }
+  const ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<form class="sheet" style="max-width:440px">
+    <h3><span>Отправить чертёж на план этажа</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Файл: <b>${esc(mediaRec.name)}</b></div>
+    <label class="lbl">Выберите этаж</label>
+    <select name="fid">${proj.floors.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select>
+    <div class="row">
+      <button type="submit" class="btn p">Открыть на этаже и распознать</button>
+      <button type="button" class="btn" data-x2>Отмена</button>
+    </div>
+  </form>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('[data-x]').onclick = () => ov.remove();
+  ov.querySelector('[data-x2]').onclick = () => ov.remove();
+  ov.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const fid = e.target.fid.value;
+    const fl = proj.floors.find(x => x.id === fid);
+    if (!fl) return;
+    fl.blueprint = {
+      url: mediaRec.url,
+      name: mediaRec.name,
+      isPdf: Boolean(mediaRec.isPdf),
+      storagePath: mediaRec.storagePath || '',
+      opacity: 0.48,
+      pxPerM: fl.blueprint && fl.blueprint.pxPerM ? fl.blueprint.pxPerM : 45,
+      pageNum: 1,
+      pageCount: 1,
+      isCalibrated: false
+    };
+    ov.remove();
+    scheduleSave(proj, true);
+    go({ lvl: 'floor', pid: proj.id, fid: fl.id });
+    setTimeout(() => openAfterUploadRecognizeModal(proj, fl), 120);
+  };
 }
 
 function showRulesHelp(reason) {
   const ov = document.createElement('div');
   ov.className = 'ov';
-  const rulesText = `// 1. Firestore Rules (Firebase Console -> Firestore Database -> Rules):
-match /projects/{projectId} {
-  allow read, write: if request.auth != null;
-}
-
-// 2. Storage Rules (Firebase Console -> Storage -> Rules):
+  const rulesText = `// Storage Rules (Firebase Console -> Storage -> Rules):
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'hkIvxZ31qHX1Xg2lSLmXm0Y4com1';
+    }
     match /projects/{allPaths=**} {
-      allow read, write: if request.auth != null;
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && request.resource != null && request.resource.size <= 25 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+      allow delete: if isAdmin();
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }`;
@@ -874,6 +1903,23 @@ $('#filePick').onchange = async e => {
   if (progFill) progFill.style.width = '0%';
   scheduleSave(proj, true);
   render();
+
+  if (ctx.asUnderlay) {
+    const fl = proj.floors.find(x => x.id === ctx.fid);
+    if (fl && fl.blueprint) {
+      if (fl.blueprint.isPdf) {
+        try {
+          const pd = await renderPdfPageData(fl.blueprint.url, fl.blueprint.pageNum || 1);
+          fl.blueprint.pageCount = pd.pageCount;
+          fl.blueprint.pageNum = pd.pageNum;
+          scheduleSave(proj);
+          render();
+        } catch (err) {}
+      }
+      if (ctx.autoAi && (fl.blueprint.pageCount || 1) <= 1) runFloorBlueprintRecognition(proj, fl, 'gemini');
+      else openAfterUploadRecognizeModal(proj, fl);
+    }
+  }
 };
 
 function attachMediaRecord(proj, ctx, rec) {
@@ -883,7 +1929,17 @@ function attachMediaRecord(proj, ctx, rec) {
     const fl = proj.floors.find(x => x.id === ctx.fid);
     if (!fl) return;
     if (ctx.asUnderlay) {
-      fl.blueprint = { url: rec.url, name: rec.name, isPdf: rec.isPdf, storagePath: rec.storagePath, opacity: 0.48, pxPerM: fl.blueprint && fl.blueprint.pxPerM ? fl.blueprint.pxPerM : 45 };
+      fl.blueprint = {
+        url: rec.url,
+        name: rec.name,
+        isPdf: rec.isPdf,
+        storagePath: rec.storagePath,
+        opacity: 0.48,
+        pxPerM: fl.blueprint && fl.blueprint.pxPerM ? fl.blueprint.pxPerM : 45,
+        pageNum: 1,
+        pageCount: 1,
+        isCalibrated: Boolean(fl.blueprint && fl.blueprint.isCalibrated)
+      };
     } else {
       fl.photos.push(rec);
     }
@@ -913,6 +1969,7 @@ async function removeMedia(proj, list, recId) {
 function galleryHtml(list, scope, ids) {
   const items = list.map(m => `<div class="gal-it" data-preview-id="${esc(m.id)}" data-scope="${esc(scope)}">
     ${m.isPdf ? `<div class="gal-pdf">${ico('pdf')}<span>PDF</span></div>` : `<img src="${esc(m.url)}" alt="${esc(m.name)}" loading="lazy">`}
+    ${scope === 'building' ? `<button type="button" class="gal-act" data-assign-bp="${esc(m.id)}" title="Поставить на план этажа">На план</button>` : ''}
     <span class="gal-tag">${esc(m.name || (m.isPdf ? 'Чертёж PDF' : 'Фото'))}</span>
     <button type="button" class="gal-del" data-del-media="${esc(m.id)}" data-mscope="${esc(scope)}" title="Удалить">×</button>
   </div>`).join('');
@@ -976,10 +2033,15 @@ function mountBlueprint(opts) {
       minY = Math.min(...floor.rooms.map(r => r.yM));
       maxX = Math.max(...floor.rooms.map(r => r.xM + (r.lengthM || 4)));
       maxY = Math.max(...floor.rooms.map(r => r.yM + (r.widthM || 3.5)));
+    } else if (underlayImg && floor.blueprint) {
+      const pxPerM = Number(floor.blueprint.pxPerM) || 45;
+      minX = 0; minY = 0;
+      maxX = Math.max(4, underlayImg.width / pxPerM);
+      maxY = Math.max(4, underlayImg.height / pxPerM);
     }
     const spanX = Math.max(3, maxX - minX), spanY = Math.max(3, maxY - minY);
     const pad = 42;
-    cam.scale = Math.max(14, Math.min(85, Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY)));
+    cam.scale = Math.max(10, Math.min(85, Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY)));
     cam.ox = (w - spanX * cam.scale) / 2 - minX * cam.scale;
     cam.oy = (h - spanY * cam.scale) / 2 - minY * cam.scale;
   }
@@ -989,10 +2051,23 @@ function mountBlueprint(opts) {
   if (!focusRoom && floor.blueprint && floor.blueprint.url) {
     (async () => {
       try {
-        const src = floor.blueprint.isPdf ? await renderPdfFirstPageToDataUrl(floor.blueprint.url) : floor.blueprint.url;
+        let src = floor.blueprint.url;
+        if (floor.blueprint.isPdf) {
+          const pd = await renderPdfPageData(floor.blueprint.url, floor.blueprint.pageNum || 1);
+          src = pd.dataUrl;
+          floor.blueprint.pageCount = pd.pageCount;
+        }
         const im = new Image();
-        im.crossOrigin = 'anonymous';
-        im.onload = () => { underlayImg = im; draw(); };
+        if (!floor.blueprint.isPdf) im.crossOrigin = 'anonymous';
+        im.onload = () => {
+          underlayImg = im;
+          if (!floor.rooms.length) fitView();
+          draw();
+        };
+        im.onerror = () => {
+          const warn = $('#bpUnderlayErr');
+          if (warn) warn.hidden = false;
+        };
         im.src = src;
       } catch (e) {}
     })();
@@ -1189,6 +2264,48 @@ function mountBlueprint(opts) {
       ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(p.sx, p.sy, 6, 0, Math.PI * 2); ctx.fill();
     }
 
+    // 8. Manual drawRoom rectangle preview
+    if (drag && drag.kind === 'drawRoom') {
+      const x1 = Math.min(drag.x1, drag.x2), y1 = Math.min(drag.y1, drag.y2);
+      const rwM = Math.abs(drag.x2 - drag.x1), rhM = Math.abs(drag.y2 - drag.y1);
+      const p = w2s(x1, y1), rpw = m2px(rwM), rph = m2px(rhM);
+      ctx.save();
+      ctx.fillStyle = 'rgba(37,99,235,0.16)';
+      ctx.strokeStyle = C.blue;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.fillRect(p.sx, p.sy, rpw, rph);
+      ctx.strokeRect(p.sx, p.sy, rpw, rph);
+      ctx.fillStyle = C.blue;
+      ctx.font = '700 11.5px Inter, sans-serif';
+      ctx.fillText(`${r2(rwM)} × ${r2(rhM)} м · ${r2(rwM * rhM)} м²`, p.sx + 6, Math.max(16, p.sy - 6));
+      ctx.restore();
+    }
+
+    // 9. AI / CV candidate preview boxes
+    if (!focusRoom && underlayImg && floor.blueprint && Array.isArray(bpPreviewBoxes)) {
+      const pxPerM = Number(floor.blueprint.pxPerM) || 45;
+      bpPreviewBoxes.forEach((it, idx) => {
+        if (!it.keep) return;
+        const rx = ((it.xmin / 1000) * underlayImg.width) / pxPerM;
+        const ry = ((it.ymin / 1000) * underlayImg.height) / pxPerM;
+        const rw = (((it.xmax - it.xmin) / 1000) * underlayImg.width) / pxPerM;
+        const rh = (((it.ymax - it.ymin) / 1000) * underlayImg.height) / pxPerM;
+        const p = w2s(rx, ry);
+        ctx.save();
+        ctx.fillStyle = 'rgba(124,58,237,0.16)';
+        ctx.strokeStyle = C.purp;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 3]);
+        ctx.fillRect(p.sx, p.sy, m2px(rw), m2px(rh));
+        ctx.strokeRect(p.sx, p.sy, m2px(rw), m2px(rh));
+        ctx.fillStyle = C.purp;
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.fillText(`${idx + 1}. ${it.name}`, p.sx + 5, p.sy + 14);
+        ctx.restore();
+      });
+    }
+
     renderPopup();
   }
 
@@ -1372,6 +2489,14 @@ function mountBlueprint(opts) {
       return;
     }
 
+    if (bpTool === 'drawRoom' && !focusRoom) {
+      const sxM = snap(xM, 0.1), syM = snap(yM, 0.1);
+      drag = { kind: 'drawRoom', x1: sxM, y1: syM, x2: sxM, y2: syM };
+      canvas.setPointerCapture(e.pointerId);
+      draw();
+      return;
+    }
+
     // Default tool: 'select'
     const hitPt = findPointAt(xM, yM);
     if (hitPt) {
@@ -1412,6 +2537,10 @@ function mountBlueprint(opts) {
       drag.room.xM = snap(xM - drag.offX);
       drag.room.yM = snap(yM - drag.offY);
       draw();
+    } else if (drag.kind === 'drawRoom') {
+      drag.x2 = snap(xM, 0.1);
+      drag.y2 = snap(yM, 0.1);
+      draw();
     } else if (drag.kind === 'pt') {
       if (Math.hypot(sx - drag.startSx, sy - drag.startSy) > 4) drag.moved = true;
       const rx0 = focusRoom ? 0 : drag.room.xM, ry0 = focusRoom ? 0 : drag.room.yM;
@@ -1422,6 +2551,20 @@ function mountBlueprint(opts) {
   });
 
   canvas.addEventListener('pointerup', () => {
+    if (drag && drag.kind === 'drawRoom') {
+      const rx = Math.max(0.05, r2(Math.min(drag.x1, drag.x2)));
+      const ry = Math.max(0.05, r2(Math.min(drag.y1, drag.y2)));
+      const rl = r2(Math.abs(drag.x2 - drag.x1));
+      const rw = r2(Math.abs(drag.y2 - drag.y1));
+      drag = null;
+      draw();
+      if (rl >= 0.4 && rw >= 0.4) {
+        bpTool = 'select';
+        document.querySelectorAll('.bp-tool').forEach(b => b.classList.toggle('on', b.dataset.bpt === 'select'));
+        openAddRoomsModal(proj, floor, { xM: rx, yM: ry, lengthM: rl, widthM: rw });
+      }
+      return;
+    }
     if (drag && (drag.kind === 'room' || drag.kind === 'pt') && drag.moved) {
       scheduleSave(proj);
     }
@@ -1482,6 +2625,7 @@ function openCalibrateModal(dUnits, floor, proj, done) {
     const realM = Number(e.target.meters.value);
     if (realM > 0 && floor.blueprint) {
       floor.blueprint.pxPerM = r2((floor.blueprint.pxPerM || 45) * (dUnits / realM));
+      floor.blueprint.isCalibrated = true;
       scheduleSave(proj, true);
       toast('Масштаб откалиброван');
     }
@@ -1607,11 +2751,11 @@ function openAddFloorsModal(proj) {
   };
 }
 
-function openAddRoomsModal(proj, floor) {
+function openAddRoomsModal(proj, floor, preset = null) {
   const ov = document.createElement('div');
   ov.className = 'ov';
   ov.innerHTML = `<form class="sheet">
-    <h3><span>Добавить помещение</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <h3><span>${preset ? 'Новое помещение по чертежу' : 'Добавить помещение'}</span><button type="button" class="btn sm" data-x>×</button></h3>
     <label class="lbl">Тип помещения</label>
     <div class="icon-grid" id="rmTypeGrid">
       ${ROOM_TYPES.map((t, i) => `<button type="button" class="ic-opt${i === 0 ? ' on' : ''}" data-rt="${t.id}">${ico(t.id)}<span>${esc(t.label)}</span></button>`).join('')}
@@ -1620,11 +2764,11 @@ function openAddRoomsModal(proj, floor) {
     <div id="rmCustomWrap" hidden><label class="lbl">Свой тип</label><input type="text" name="typeCustom" placeholder="Напр., Гараж, Кухня"></div>
     <div class="fgrid2">
       <div><label class="lbl">Название</label><input type="text" name="name" placeholder="Напр., Зал или Кабинет 1"></div>
-      <div><label class="lbl">Количество штук</label><input type="number" name="qty" min="1" max="25" value="1"></div>
+      <div><label class="lbl">Количество штук</label><input type="number" name="qty" min="1" max="${preset ? 1 : 25}" value="1" ${preset ? 'readonly' : ''}></div>
     </div>
     <div class="fgrid3">
-      <div><label class="lbl">Длина, м</label><input type="number" name="lengthM" min="0.5" step="0.05" value="4.5" required></div>
-      <div><label class="lbl">Ширина, м</label><input type="number" name="widthM" min="0.5" step="0.05" value="3.5" required></div>
+      <div><label class="lbl">Длина, м</label><input type="number" name="lengthM" min="0.4" step="0.05" value="${preset ? preset.lengthM : 4.5}" required></div>
+      <div><label class="lbl">Ширина, м</label><input type="number" name="widthM" min="0.4" step="0.05" value="${preset ? preset.widthM : 3.5}" required></div>
       <div><label class="lbl">Высота, м</label><input type="number" name="heightM" min="1.5" step="0.05" value="${floor.heightM || 3.0}" required></div>
     </div>
     <div class="row"><button type="submit" class="btn p">Добавить</button><button type="button" class="btn" data-x2>Отмена</button></div>
@@ -1643,7 +2787,7 @@ function openAddRoomsModal(proj, floor) {
     e.preventDefault();
     const f = new FormData(e.target);
     const type = f.get('type');
-    const qty = Math.max(1, Math.min(25, Number(f.get('qty')) || 1));
+    const qty = preset ? 1 : Math.max(1, Math.min(25, Number(f.get('qty')) || 1));
     const baseLabel = (type === 'other' && f.get('typeCustom')) ? String(f.get('typeCustom')).trim() : (ROOM_TYPES.find(t => t.id === type)?.label || 'Комната');
     const customName = String(f.get('name') || '').trim();
     const firstNew = [];
@@ -1654,19 +2798,24 @@ function openAddRoomsModal(proj, floor) {
         name: customName ? (qty > 1 ? `${customName} ${i + 1}` : customName) : `${baseLabel} ${idx}`,
         type, typeCustom: String(f.get('typeCustom') || '').trim(),
         lengthM: r2(f.get('lengthM')), widthM: r2(f.get('widthM')), heightM: r2(f.get('heightM')),
-        xM: 0, yM: 0, isServerRoom: type === 'server',
+        xM: preset ? preset.xM : 0, yM: preset ? preset.yM : 0, isServerRoom: type === 'server',
         photos: [], points: []
       };
-      // Position cleanly next to existing rooms
-      const rightEdge = floor.rooms.length ? Math.max(...floor.rooms.map(r => r.xM + r.lengthM)) + 0.4 : 0.5;
-      nr.xM = rightEdge > 18 ? 0.5 : r2(rightEdge);
-      nr.yM = rightEdge > 18 && floor.rooms.length ? r2(Math.max(...floor.rooms.map(r => r.yM + r.widthM)) + 0.5) : 0.5;
+      if (!preset) {
+        // Position cleanly next to existing rooms
+        const rightEdge = floor.rooms.length ? Math.max(...floor.rooms.map(r => r.xM + r.lengthM)) + 0.4 : 0.5;
+        nr.xM = rightEdge > 18 ? 0.5 : r2(rightEdge);
+        nr.yM = rightEdge > 18 && floor.rooms.length ? r2(Math.max(...floor.rooms.map(r => r.yM + r.widthM)) + 0.5) : 0.5;
+      }
+      if (nr.isServerRoom && !proj.serverPoint) {
+        proj.serverPoint = { floorId: floor.id, roomId: nr.id, xM: r2(nr.xM + nr.lengthM / 2), yM: r2(nr.yM + nr.widthM / 2) };
+      }
       floor.rooms.push(nr);
       firstNew.push(nr);
     }
     ov.remove();
     scheduleSave(proj, true);
-    if (qty === 1 && firstNew[0]) go({ lvl: 'room', pid: proj.id, fid: floor.id, rid: firstNew[0].id });
+    if (qty === 1 && firstNew[0] && !preset) go({ lvl: 'room', pid: proj.id, fid: floor.id, rid: firstNew[0].id });
     else render();
   };
 }
@@ -1985,13 +3134,20 @@ function renderFloorPage(proj, floor) {
     <div class="card bp-card">
       <div class="card-hd" style="margin-bottom:8px">
         <h2>${ico('ruler')}<span>Интерактивный чертёж этажа</span></h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn sm bp-tool ai" id="bpAiDetectBtn">${ico('sparkles')}<span>AI Распознать</span></button>
           <button type="button" class="btn sm" id="bpUploadOverlay">${ico('pdf')}<span>Подложка PDF/Фото</span></button>
+          ${floor.blueprint && floor.blueprint.isPdf && (floor.blueprint.pageCount || 1) > 1 ? `<div class="bp-page-bar">
+            <button type="button" id="bpPdfPrev" ${(floor.blueprint.pageNum || 1) <= 1 ? 'disabled' : ''}>‹</button>
+            <span>Стр. ${floor.blueprint.pageNum || 1}/${floor.blueprint.pageCount}</span>
+            <button type="button" id="bpPdfNext" ${(floor.blueprint.pageNum || 1) >= floor.blueprint.pageCount ? 'disabled' : ''}>›</button>
+          </div>` : ''}
           ${floor.blueprint ? `<button type="button" class="btn sm" data-bpt="calibrate">${ico('ruler')}<span>Масштаб</span></button><button type="button" class="btn sm d" id="bpDelOverlay">Убрать</button>` : ''}
         </div>
       </div>
       <div class="bp-tools">
         <button type="button" class="bp-tool${bpTool === 'select' ? ' on' : ''}" data-bpt="select">👆 Выбор / Двигать</button>
+        <button type="button" class="bp-tool${bpTool === 'drawRoom' ? ' on' : ''}" data-bpt="drawRoom">${ico('rect')}<span>Обвести комнату</span></button>
         <button type="button" class="bp-tool${bpTool === 'point' ? ' on' : ''}" data-bpt="point">📍 Поставить точку</button>
         <select id="bpPtPurpose" style="width:auto;padding:5px 28px 5px 9px;font-size:12.5px">
           ${POINT_PURPOSES.map(p => `<option value="${p.id}"${bpPointPurpose === p.id ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}
@@ -2005,6 +3161,7 @@ function renderFloorPage(proj, floor) {
         <span>${srv ? `Точка сбора: <b style="color:var(--ok)">${esc(srv.floor.name)}${srv.room ? ' → ' + esc(srv.room.name) : ''}</b>` : '<b style="color:var(--warn)">Нажмите «🖥️ Серверная» и кликните точку сбора кабеля на плане</b>'}</span>
         ${floor.blueprint ? `<label style="display:inline-flex;align-items:center;gap:6px">Прозрачность подложки <input type="range" id="bpAlpha" min="0.1" max="0.9" step="0.05" value="${floor.blueprint.opacity ?? 0.45}" style="width:90px;padding:0;border:0"></label>` : ''}
       </div>
+      <div id="bpUnderlayErr" hidden style="font-size:12px;color:var(--accent);margin-bottom:6px">Не удалось загрузить картинку подложки (если это фото из Firebase Storage — проверьте CORS).</div>
       <div class="bp-stage" id="bpStage">
         <canvas class="bp-canvas" id="bpCanvas"></canvas>
         <div class="bp-zoom">
@@ -2238,7 +3395,7 @@ function render() {
   if (!authReady) { $('#app').innerHTML = '<div class="empty">Загрузка…</div>'; return; }
   if (!user) {
     $('#pgTitle').textContent = 'Вход в /project';
-    $('#topAddBtn').hidden = true; $('#crumbs').hidden = true; $('#syncStat').hidden = true;
+    $('#topAddBtn').hidden = true; $('#aiCfgBtn').hidden = true; $('#crumbs').hidden = true; $('#syncStat').hidden = true;
     $('#app').innerHTML = authHtml();
     $('#loginForm').onsubmit = async e => {
       e.preventDefault();
@@ -2250,6 +3407,7 @@ function render() {
   }
 
   $('#syncStat').hidden = false;
+  $('#aiCfgBtn').hidden = false;
   if (!loadReady) { $('#app').innerHTML = '<div class="empty">Загрузка проектов…</div>'; return; }
 
   const proj = nav.pid ? projects.find(p => p.id === nav.pid) : null;
@@ -2323,9 +3481,14 @@ function wireEvents(ctx) {
     removeMedia(proj, getList(b.dataset.mscope), b.dataset.delMedia);
   });
   document.querySelectorAll('[data-preview-id]').forEach(el => el.onclick = e => {
-    if (e.target.closest('[data-del-media]')) return;
+    if (e.target.closest('[data-del-media],[data-assign-bp]')) return;
     const item = getList(el.dataset.scope).find(m => m.id === el.dataset.previewId);
     if (item) openMediaModal(item);
+  });
+  document.querySelectorAll('[data-assign-bp]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const item = proj.photos.find(m => m.id === b.dataset.assignBp);
+    if (item) openAssignBlueprintModal(proj, item);
   });
 
   if (lvl === 'building') {
@@ -2338,14 +3501,21 @@ function wireEvents(ctx) {
   if (lvl === 'floor') {
     mountBlueprint({ proj, floor });
     $('#addRoomBtn').onclick = () => openAddRoomsModal(proj, floor);
+    $('#bpAiDetectBtn').onclick = () => {
+      if (floor.blueprint && floor.blueprint.url) runFloorBlueprintRecognition(proj, floor, 'gemini');
+      else triggerUpload({ scope: 'floor', asUnderlay: true, autoAi: true, pid: proj.id, fid: floor.id });
+    };
     $('#bpUploadOverlay').onclick = () => triggerUpload({ scope: 'floor', asUnderlay: true, pid: proj.id, fid: floor.id });
-    if ($('#bpDelOverlay')) $('#bpDelOverlay').onclick = () => { floor.blueprint = null; scheduleSave(proj, true); render(); };
+    if ($('#bpPdfPrev')) $('#bpPdfPrev').onclick = () => { if (floor.blueprint && (floor.blueprint.pageNum || 1) > 1) { floor.blueprint.pageNum--; scheduleSave(proj); render(); } };
+    if ($('#bpPdfNext')) $('#bpPdfNext').onclick = () => { if (floor.blueprint && (floor.blueprint.pageNum || 1) < (floor.blueprint.pageCount || 1)) { floor.blueprint.pageNum = (floor.blueprint.pageNum || 1) + 1; scheduleSave(proj); render(); } };
+    if ($('#bpDelOverlay')) $('#bpDelOverlay').onclick = () => { floor.blueprint = null; bpPreviewBoxes = null; scheduleSave(proj, true); render(); };
     if ($('#bpAlpha')) $('#bpAlpha').oninput = e => { if (floor.blueprint) { floor.blueprint.opacity = Number(e.target.value); canvasState.inst?.draw(); scheduleSave(proj); } };
     document.querySelectorAll('[data-bpt]').forEach(b => b.onclick = () => {
       bpTool = b.dataset.bpt;
       document.querySelectorAll('[data-bpt]').forEach(x => x.classList.toggle('on', x === b));
       if (bpTool === 'calibrate') toast('Кликните 2 точки известной стены на подложке');
       if (bpTool === 'point') toast('Кликните по помещению на плане для добавления точки');
+      if (bpTool === 'drawRoom') toast('Протяните прямоугольник по стенам комнаты на чертеже');
     });
     $('#bpPtPurpose').onchange = e => { bpPointPurpose = e.target.value; };
     $('#bpRotRoom').onclick = () => canvasState.inst?.rotateSelectedRoom();
@@ -2487,6 +3657,7 @@ onAuthStateChanged(auth, u => {
   unsubs = [];
   user = u; authReady = true; loadReady = false;
   if (!u) { projects = []; clients = []; render(); return; }
+  loadAiConfigFromCloud();
 
   unsubs.push(onSnapshot(collection(db, 'projects'), snap => {
     projects = snap.docs.map(d => normProject(Object.assign({ id: d.id }, d.data())));
