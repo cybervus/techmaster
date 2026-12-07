@@ -341,9 +341,10 @@ import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from 'https://www.
 import { firebaseConfig, appCheckSiteKey } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
+let appCheckInst = null;
 try {
   if (appCheckSiteKey) {
-    initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
+    appCheckInst = initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
   }
 } catch (e) {}
 const auth = getAuth(app);
@@ -918,17 +919,39 @@ async function saveAiConfig(nextCfg) {
 }
 
 async function ensureAppCheckIfNeeded() {
-  if (appCheckInitKey) return;
+  if (appCheckInst) return appCheckInst;
   const key = String(aiConfig.appCheckSiteKey || appCheckSiteKey || '').trim();
-  if (!key) return;
+  if (!key) throw new Error('Не задан reCAPTCHA Enterprise Site Key для Firebase App Check.');
   const mod = await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js');
   try {
-    mod.initializeAppCheck(app, {
+    appCheckInst = mod.initializeAppCheck(app, {
       provider: new mod.ReCaptchaEnterpriseProvider(key),
       isTokenAutoRefreshEnabled: true
     });
   } catch (e) {}
   appCheckInitKey = key;
+  return appCheckInst;
+}
+
+async function getFirebaseAiModel(modelName, modelOpts = {}) {
+  await ensureAppCheckIfNeeded();
+  const ai = getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
+  return getGenerativeModel(ai, Object.assign({ model: modelName }, modelOpts));
+}
+
+function describeGeminiAiError(err) {
+  const raw = String((err && (err.message || err.code)) || err || 'Неизвестная ошибка');
+  const code = String((err && err.code) || '');
+  const status = Number(err && err.customData && err.customData.httpStatus) || 0;
+  const isAppCheckFail = /app.?check|appcheck|recaptcha|initial-throttle|throttled|401|unauthenticated/i.test(`${code} ${raw}`);
+  const isPermFail = /permission|not enabled|ailogic|403|forbidden|api_not|disabled/i.test(`${code} ${raw}`) || status === 403;
+  let hint = '';
+  if (isAppCheckFail || status === 403 || status === 400) {
+    hint = 'Firebase App Check / reCAPTCHA Enterprise отклонил токен (обычно 403 на exchangeRecaptchaEnterpriseToken). Убедитесь, что в Google Cloud Console → Fraud Defense (проект techmaster-it-solutions) создан score-based ключ Website (без чекбокса) с доменом app.techmaster.az, и этот же Site Key вписан в Firebase Console → App Check → Apps. Либо переключитесь ниже / в Настройках AI на прямой ключ Google AI Studio.';
+  } else if (isPermFail) {
+    hint = 'Если используете Firebase AI Logic, проверьте Firebase Console → Build → AI Logic → Get started, либо выберите в Настройках AI прямой ключ Google AI Studio.';
+  }
+  return { raw, isConfigError: isAppCheckFail || isPermFail || status === 400, hint };
 }
 
 function parseJsonSafe(raw) {
@@ -1094,10 +1117,7 @@ async function recognizeBlueprintWithGemini(payload, floor) {
     return parseJsonSafe(interaction.output_text);
   }
 
-  await ensureAppCheckIfNeeded();
-  const ai = getAI(app, { backend: new GoogleAIBackend() });
-  const model = getGenerativeModel(ai, {
-    model: modelName,
+  const model = await getFirebaseAiModel(modelName, {
     generationConfig: {
       responseMimeType: 'application/json',
       responseSchema: buildFirebaseDetectSchema(),
@@ -1353,7 +1373,7 @@ async function runFloorBlueprintRecognition(proj, floor, mode = 'gemini') {
       openAiSettingsModal();
       return;
     }
-    openAiErrorModal(proj, floor, msg);
+    openAiErrorModal(proj, floor, err);
   }
 }
 
@@ -1377,16 +1397,16 @@ function openRecognitionFallbackModal(proj, floor, text) {
   ov.querySelector('#fbDraw').onclick = () => { ov.remove(); bpTool = 'drawRoom'; render(); toast('Обведите комнату на чертеже одним движением'); };
 }
 
-function openAiErrorModal(proj, floor, errMsg) {
-  const isAiLogicOff = /permission|not enabled|ailogic|app-check|appcheck|403|forbidden|api_not|disabled/i.test(errMsg);
+function openAiErrorModal(proj, floor, err) {
+  const info = describeGeminiAiError(err);
   const ov = document.createElement('div');
   ov.className = 'ov';
   ov.innerHTML = `<div class="sheet" style="max-width:520px">
     <h3><span>Не удалось вызвать Gemini Vision</span><button type="button" class="btn sm" data-x>×</button></h3>
-    <div style="font-size:13px;color:var(--accent);background:var(--soft);padding:9px 11px;border-radius:10px;margin-bottom:8px;word-break:break-word">${esc(errMsg)}</div>
+    <div style="font-size:13px;color:var(--accent);background:var(--soft);padding:9px 11px;border-radius:10px;margin-bottom:8px;word-break:break-word">${esc(info.raw)}</div>
     <div style="font-size:13px;color:var(--muted);line-height:1.5">
-      ${isAiLogicOff
-        ? 'Если используете <b>Firebase AI Logic</b>, нужно 1 раз включить <b>Build → AI Logic → Get started</b> (Gemini Developer API) в Firebase Console — либо в <b>Настройках AI</b> указать ваш прямой ключ Google AI Studio.'
+      ${info.hint
+        ? esc(info.hint)
         : 'Вы можете открыть настройки AI (сменить модель/способ подключения) или прямо сейчас запустить локальное распознавание в браузере.'}
     </div>
     <div class="row">
@@ -1769,16 +1789,18 @@ function openAiSettingsModal() {
         stEl.style.color = 'var(--ok)';
         stEl.textContent = `Подключено (${aiConfig.model}): ${String(ix.output_text || 'OK').slice(0, 40)}`;
       } else {
-        await ensureAppCheckIfNeeded();
-        const ai = getAI(app, { backend: new GoogleAIBackend() });
-        const model = getGenerativeModel(ai, { model: aiConfig.model });
+        if (aiConfig.appCheckSiteKey && appCheckInitKey && aiConfig.appCheckSiteKey !== appCheckInitKey) {
+          throw new Error(`Сейчас активен ключ App Check ${appCheckInitKey.slice(0, 12)}… из firebase-config.js. Чтобы использовать другой ключ, обновите firebase-config.js и перезагрузите страницу.`);
+        }
+        const model = await getFirebaseAiModel(aiConfig.model);
         const r = await model.generateContent('Reply with OK');
         stEl.style.color = 'var(--ok)';
         stEl.textContent = `Firebase AI Logic работает (${aiConfig.model}): ${String(r.response.text() || 'OK').slice(0, 40)}`;
       }
     } catch (e) {
+      const info = describeGeminiAiError(e);
       stEl.style.color = 'var(--accent)';
-      stEl.textContent = `Ошибка: ${e && (e.message || e.code) || e}`;
+      stEl.innerHTML = `<div>Ошибка: ${esc(info.raw)}</div>${info.hint ? `<div style="margin-top:5px;color:var(--muted);line-height:1.45">${esc(info.hint)}</div>` : ''}`;
     }
   };
 
