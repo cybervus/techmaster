@@ -469,8 +469,9 @@ label.fld{display:block;font-size:13px;font-weight:600;color:var(--muted);margin
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js';
 import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js';
-import { firebaseConfig } from './firebase-config.js';
+import { firebaseConfig, appCheckSiteKey } from './firebase-config.js';
 import {
   MASTER_PHONE, MASTER_PHONE_DISPLAY, OP_CODES,
   SHOP_CATS, CAT_IDS, OBJECT_TYPES, normalizeShopCat,
@@ -482,6 +483,11 @@ import {
 } from './tm-procedure.js';
 
 const app = initializeApp(firebaseConfig);
+try {
+  if (appCheckSiteKey) {
+    initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
+  }
+} catch (e) {}
 const db = getFirestore(app);
 
 const $ = s => document.querySelector(s);

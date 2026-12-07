@@ -8,3 +8,5 @@ export const firebaseConfig = {
   appId: "1:814836213033:web:6593d6752405980b7c4338",
   measurementId: "G-XNF5Y4FJD8"
 };
+
+export const appCheckSiteKey = "6LfN3kAuAAAAAAAGCrbQVRhBNXeMSpVruNTiLOJ0";
