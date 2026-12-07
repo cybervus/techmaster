@@ -383,6 +383,7 @@ textarea{min-height:84px;resize:vertical}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js';
 import {
   initializeFirestore,
   getFirestore,
@@ -401,12 +402,17 @@ import {
   arrayUnion,
   increment
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js';
+import { firebaseConfig, appCheckSiteKey } from './firebase-config.js';
 import { PROC_STAGES } from './tm-procedure.js';
 const PROC_STAGE_IDS = new Set(PROC_STAGES.map(s => s.id));
 const stageLabelRu = id => { const st = PROC_STAGES.find(s => s.id === id); return st ? st.ru : 'Заявка'; };
 
 const app = initializeApp(firebaseConfig);
+try {
+  if (appCheckSiteKey) {
+    initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
+  }
+} catch (e) {}
 const auth = getAuth(app);
 let db;
 try {

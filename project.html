@@ -335,11 +335,17 @@ pre.rules-code{background:var(--bg);border:1px solid var(--line);border-radius:1
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, doc, getDoc, getDocsFromServer, setDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js';
 import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
 import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
-import { firebaseConfig } from './firebase-config.js';
+import { firebaseConfig, appCheckSiteKey } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
+try {
+  if (appCheckSiteKey) {
+    initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
+  }
+} catch (e) {}
 const auth = getAuth(app);
 const storage = getStorage(app);
 let db;
@@ -468,7 +474,7 @@ let aiConfig = (() => {
   const def = { provider: 'firebase_ai', model: 'gemini-4-hydrogen', geminiApiKey: '', appCheckSiteKey: '', saveCloud: true, updated: 0 };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(AI_CFG_LS_KEY) || '{}')); } catch (e) { return def; }
 })();
-let appCheckInitKey = '';
+let appCheckInitKey = appCheckSiteKey || '';
 if ($('#aiCfgBtn')) { $('#aiCfgBtn').innerHTML = ico('sparkles'); $('#aiCfgBtn').onclick = () => openAiSettingsModal(); }
 const initQs = new URLSearchParams(location.search);
 const initClientId = initQs.get('clientId') || '';
@@ -589,7 +595,7 @@ function normFloor(f, idx = 0) {
 function normProject(p) {
   return {
     id: String(p && p.id || uid()),
-    name: String(p && p.name || 'Новый объект').trim(),
+    name: String(p && p.name || '').trim() || 'Новый объект',
     workType: (p && (p.workType === 'outdoor' || p.workType === 'mixed')) ? p.workType : 'indoor',
     clientId: String(p && p.clientId || '').trim(),
     clientName: String(p && p.clientName || '').trim(),
@@ -784,7 +790,7 @@ function scheduleSave(proj, immediate = false) {
       const code = e && e.code || '';
       if (code === 'permission-denied') {
         permErr = true;
-        showRulesHelp('Нет прав записи в коллекцию projects Firestore.');
+        showRulesHelp('Нет прав записи в коллекцию projects Firestore.', e);
       } else toast('Не удалось сохранить в Firestore');
     }
   };
@@ -912,13 +918,16 @@ async function saveAiConfig(nextCfg) {
 }
 
 async function ensureAppCheckIfNeeded() {
-  const key = String(aiConfig.appCheckSiteKey || '').trim();
-  if (!key || appCheckInitKey === key) return;
+  if (appCheckInitKey) return;
+  const key = String(aiConfig.appCheckSiteKey || appCheckSiteKey || '').trim();
+  if (!key) return;
   const mod = await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js');
-  mod.initializeAppCheck(app, {
-    provider: new mod.ReCaptchaEnterpriseProvider(key),
-    isTokenAutoRefreshEnabled: true
-  });
+  try {
+    mod.initializeAppCheck(app, {
+      provider: new mod.ReCaptchaEnterpriseProvider(key),
+      isTokenAutoRefreshEnabled: true
+    });
+  } catch (e) {}
   appCheckInitKey = key;
 }
 
@@ -1704,7 +1713,7 @@ function openAiSettingsModal() {
     </div>
     <div id="aiAppChkWrap" ${aiConfig.provider === 'firebase_ai' ? '' : 'hidden'}>
       <label class="lbl">Firebase App Check Site Key (опционально)</label>
-      <input type="text" name="appCheckSiteKey" value="${esc(aiConfig.appCheckSiteKey || '')}" placeholder="reCAPTCHA Enterprise Site Key (если включён App Check)">
+      <input type="text" name="appCheckSiteKey" value="${esc(aiConfig.appCheckSiteKey || '')}" placeholder="По умолчанию из firebase-config.js (${esc(appCheckSiteKey || 'не задан')})">
     </div>
     <label class="lbl">Модель Gemini</label>
     <select name="model">
@@ -1822,10 +1831,14 @@ function openAssignBlueprintModal(proj, mediaRec) {
   };
 }
 
-function showRulesHelp(reason) {
+function showRulesHelp(reason, errObj = null) {
+  if (document.querySelector('#rulesHelpOv')) return;
   const ov = document.createElement('div');
   ov.className = 'ov';
-  const rulesText = `// Storage Rules (Firebase Console -> Storage -> Rules):
+  ov.id = 'rulesHelpOv';
+  const isStorage = /storage/i.test(String(reason || ''));
+  const rulesText = isStorage
+    ? `// Storage Rules (Firebase Console -> Storage -> Rules):
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
@@ -1842,10 +1855,23 @@ service firebase.storage {
       allow read, write: if false;
     }
   }
+}`
+    : `// Firestore Rules (Firebase Console -> Firestore Database -> Rules):
+match /projects/{projectId} {
+  allow read, write: if request.auth != null && request.auth.uid == 'hkIvxZ31qHX1Xg2lSLmXm0Y4com1';
+}
+match /app_settings/{settingId} {
+  allow read, write: if request.auth != null && request.auth.uid == 'hkIvxZ31qHX1Xg2lSLmXm0Y4com1';
 }`;
+  const uidInfo = user ? `UID: ${user.uid}` : 'UID: не авторизован';
+  const errDetail = errObj && errObj.message ? `${errObj.code || ''} — ${errObj.message}` : '';
   ov.innerHTML = `<div class="sheet">
     <h3><span>Настройка доступа Firebase</span><button type="button" class="btn sm" data-x>×</button></h3>
-    <div style="font-size:13.5px;color:var(--muted);margin-bottom:8px">${esc(reason)} Добавьте эти правила в Firebase Console для проекта <b>techmaster-it-solutions</b>:</div>
+    <div style="font-size:13.5px;color:var(--muted);margin-bottom:8px">${esc(reason)}</div>
+    ${!isStorage ? `<div style="font-size:12.5px;background:var(--warn-bg);color:var(--text);padding:9px 11px;border-radius:10px;margin-bottom:8px;line-height:1.45">
+      <b>Важно:</b> если правила Firestore уже опубликованы, проверьте <b>Firebase Console → Build → App Check → APIs → Cloud Firestore</b>. Если там включён статус <b>Enforced</b>, а сайт не отправляет App Check токен — Firestore блокирует все запросы (включая каталог магазина) с ошибкой <code>permission-denied</code>. Переключите статус на <b>Unenforced</b> или подключите reCAPTCHA к сайту.
+    </div>` : ''}
+    <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">${esc(uidInfo)}${errDetail ? ` · ${esc(errDetail)}` : ''}</div>
     <pre class="rules-code">${esc(rulesText)}</pre>
     <div class="row">
       <button type="button" class="btn p" id="copyRules">Скопировать правила</button>
@@ -1906,7 +1932,7 @@ $('#filePick').onchange = async e => {
     } catch (err) {
       const code = err && err.code || '';
       if (code.includes('unauthorized') || code.includes('unauthenticated') || code.includes('retry-limit')) {
-        showRulesHelp('Firebase Storage не разрешил загрузку файла (нужно включить Storage и опубликовать Storage Rules).');
+        showRulesHelp('Firebase Storage не разрешил загрузку файла (проверьте Storage Rules и CORS).', err);
       } else {
         toast(`Ошибка загрузки ${file.name}: ${code || 'проверьте сеть'}`);
       }
@@ -2986,9 +3012,12 @@ function openEditProjectModal(proj) {
     const ob = cl && Array.isArray(cl.objects) ? cl.objects.find(o => o.id === f.get('objId')) : null;
     proj.name = String(f.get('name') || '').trim() || proj.name;
     proj.workType = f.get('workType');
-    proj.floorHeightM = Number(f.get('floorHeightM')) || 3.2;
-    proj.defaultReserveM = Number(f.get('defaultReserveM')) ?? 1.5;
-    proj.serverMountHeightM = Number(f.get('serverMountHeightM')) ?? 1.5;
+    const fh = Number(f.get('floorHeightM'));
+    const dr = Number(f.get('defaultReserveM'));
+    const sm = Number(f.get('serverMountHeightM'));
+    proj.floorHeightM = Number.isFinite(fh) && fh > 0 ? fh : 3.2;
+    proj.defaultReserveM = Number.isFinite(dr) && dr >= 0 ? dr : 1.5;
+    proj.serverMountHeightM = Number.isFinite(sm) && sm >= 0 ? sm : 1.5;
     proj.clientId = cl ? cl.id : ''; proj.clientName = cl ? cl.name : '';
     proj.objId = ob ? ob.id : ''; proj.objName = ob ? ob.name : '';
     proj.address = String(f.get('address') || '').trim();
@@ -3698,7 +3727,7 @@ onAuthStateChanged(auth, u => {
     loadReady = true; permErr = true;
     setSync('err', 'Нет доступа');
     render();
-    showRulesHelp('Нет прав чтения коллекции projects в Firestore.');
+    showRulesHelp('Нет прав чтения коллекции projects в Firestore.', err);
   }));
 
   unsubs.push(onSnapshot(collection(db, 'clients'), snap => {
@@ -3717,7 +3746,7 @@ onAuthStateChanged(auth, u => {
       if (epoch !== projAuthEpoch) return;
       if (err && err.code === 'permission-denied') {
         loadReady = true; permErr = true; setSync('err', 'Нет доступа'); render();
-        showRulesHelp('Нет прав чтения коллекции projects в Firestore.');
+        showRulesHelp('Нет прав чтения коллекции projects в Firestore.', err);
       }
     }
   }, 3500);
