@@ -1853,7 +1853,7 @@ function openAssignBlueprintModal(proj, mediaRec) {
   };
 }
 
-function showRulesHelp(reason, errObj = null) {
+function showRulesHelp(reason, errObj = null, diagNote = '') {
   if (document.querySelector('#rulesHelpOv')) return;
   const ov = document.createElement('div');
   ov.className = 'ov';
@@ -1887,12 +1887,17 @@ match /app_settings/{settingId} {
 }`;
   const uidInfo = user ? `UID: ${user.uid}` : 'UID: не авторизован';
   const errDetail = errObj && errObj.message ? `${errObj.code || ''} — ${errObj.message}` : '';
+  const appCheckWarn = diagNote
+    ? esc(diagNote) + '<br>Откройте <b>Google Cloud Console → Fraud Defense</b> (проверьте score-based ключ для <code>app.techmaster.az</code> в проекте <code>techmaster-it-solutions</code>) или временно переключите <b>Cloud Storage</b> в <b>Firebase Console → App Check → APIs</b> на <b>Unenforced</b>.'
+    : isStorage
+      ? (user && /unauthenticated|unauthorized-app/i.test(String(errObj && errObj.code || ''))
+        ? '<b>Важно (вы уже вошли в аккаунт):</b> ошибка <code>storage/unauthenticated</code> при активном UID обычно возникает, если в <b>Firebase Console → App Check → APIs → Cloud Storage</b> включён статус <b>Enforced</b>, а токен reCAPTCHA Enterprise отклоняется (HTTP 401 SDK маскирует под <code>unauthenticated</code>). Проверьте App Check / Fraud Defense или опубликуйте правила Storage ниже.'
+        : '')
+      : '<b>Важно:</b> если правила Firestore уже опубликованы, проверьте <b>Firebase Console → Build → App Check → APIs → Cloud Firestore</b>. Если там включён статус <b>Enforced</b>, а сайт не отправляет App Check токен — Firestore блокирует все запросы (включая каталог магазина) с ошибкой <code>permission-denied</code>. Переключите статус на <b>Unenforced</b> или подключите reCAPTCHA к сайту.';
   ov.innerHTML = `<div class="sheet">
     <h3><span>Настройка доступа Firebase</span><button type="button" class="btn sm" data-x>×</button></h3>
     <div style="font-size:13.5px;color:var(--muted);margin-bottom:8px">${esc(reason)}</div>
-    ${!isStorage ? `<div style="font-size:12.5px;background:var(--warn-bg);color:var(--text);padding:9px 11px;border-radius:10px;margin-bottom:8px;line-height:1.45">
-      <b>Важно:</b> если правила Firestore уже опубликованы, проверьте <b>Firebase Console → Build → App Check → APIs → Cloud Firestore</b>. Если там включён статус <b>Enforced</b>, а сайт не отправляет App Check токен — Firestore блокирует все запросы (включая каталог магазина) с ошибкой <code>permission-denied</code>. Переключите статус на <b>Unenforced</b> или подключите reCAPTCHA к сайту.
-    </div>` : ''}
+    ${appCheckWarn ? `<div style="font-size:12.5px;background:var(--warn-bg);color:var(--text);padding:9px 11px;border-radius:10px;margin-bottom:8px;line-height:1.45">${appCheckWarn}</div>` : ''}
     <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">${esc(uidInfo)}${errDetail ? ` · ${esc(errDetail)}` : ''}</div>
     <pre class="rules-code">${esc(rulesText)}</pre>
     <div class="row">
@@ -1917,6 +1922,20 @@ function triggerUpload(ctx) {
   inp.click();
 }
 
+function uploadSingleStorageFile(storageRef, file, progFill) {
+  const task = uploadBytesResumable(storageRef, file);
+  return new Promise((res, rej) => {
+    task.on('state_changed',
+      snap => {
+        const p = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
+        if (progFill) progFill.style.width = `${p}%`;
+      },
+      rej,
+      res
+    );
+  });
+}
+
 $('#filePick').onchange = async e => {
   const files = [...(e.target.files || [])];
   const ctx = pendingUploadCtx;
@@ -1935,17 +1954,16 @@ $('#filePick').onchange = async e => {
     const path = `projects/${proj.id}/${ctx.scope}/${uid()}_${safeName}`;
     try {
       const storageRef = sRef(storage, path);
-      const task = uploadBytesResumable(storageRef, file);
-      await new Promise((res, rej) => {
-        task.on('state_changed',
-          snap => {
-            const p = snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
-            if (progFill) progFill.style.width = `${p}%`;
-          },
-          rej,
-          res
-        );
-      });
+      try {
+        await uploadSingleStorageFile(storageRef, file, progFill);
+      } catch (firstErr) {
+        if (user && String(firstErr && firstErr.code || '').includes('unauthenticated')) {
+          await user.getIdToken(true).catch(() => {});
+          await uploadSingleStorageFile(storageRef, file, progFill);
+        } else {
+          throw firstErr;
+        }
+      }
       const url = await getDownloadURL(storageRef);
       const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
       const rec = { id: uid(), name: file.name, url, storagePath: path, mime: file.type || '', isPdf, tag: ctx.tag || 'photo', created: Date.now() };
@@ -1954,7 +1972,23 @@ $('#filePick').onchange = async e => {
     } catch (err) {
       const code = err && err.code || '';
       if (code.includes('unauthorized') || code.includes('unauthenticated') || code.includes('retry-limit')) {
-        showRulesHelp('Firebase Storage не разрешил загрузку файла (проверьте Storage Rules и CORS).', err);
+        let diagNote = '';
+        if (appCheckInst && (code.includes('unauthenticated') || code.includes('unauthorized-app'))) {
+          try {
+            const { getToken } = await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js');
+            await getToken(appCheckInst, false);
+          } catch (acErr) {
+            const info = describeGeminiAiError(acErr);
+            diagNote = `Firebase App Check не прошёл проверку (${info.raw}). Из-за этого Cloud Storage возвращает HTTP 401 («Firebase App Check token is invalid»), который Web SDK отображает как storage/unauthenticated.`;
+          }
+        }
+        showRulesHelp(
+          diagNote
+            ? 'Firebase Storage отклонил загрузку из-за ошибки Firebase App Check.'
+            : 'Firebase Storage не разрешил загрузку файла (проверьте Storage Rules и CORS).',
+          err,
+          diagNote
+        );
       } else {
         toast(`Ошибка загрузки ${file.name}: ${code || 'проверьте сеть'}`);
       }
