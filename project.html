@@ -297,6 +297,17 @@ label.lbl{display:block;font-size:12px;font-weight:600;color:var(--muted);margin
   box-shadow:var(--sh-lg);max-width:calc(100vw - 28px);text-align:center;animation:lvlIn .18s ease-out;
 }
 pre.rules-code{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;overflow-x:auto;white-space:pre-wrap}
+.m3d{display:flex;flex-direction:column;gap:8px;padding:10px;flex:1;min-height:0}
+.m3d.closing{position:absolute;left:-9999px;width:800px;height:600px;visibility:hidden}
+body.lvl-m3d{max-width:none;padding-left:0;padding-right:0;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.m3d-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.m3d-msg{font-size:13px;color:var(--muted);display:inline-flex;gap:8px;align-items:center}.m3d-msg.err{color:var(--accent)}
+.m3d-host{flex:1;min-height:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.m3d-frame{width:100%;height:100%;border:0;display:block}
+.lvl-m3d #app{display:none}
+.lvl-m3d header{margin-left:0;margin-right:0;padding-left:14px;padding-right:14px}
+.m3d-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.m3d-row .bad{color:var(--accent)}
+.m3d-note{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:9px}
 </style>
 </head>
 <body>
@@ -334,11 +345,12 @@ pre.rules-code{background:var(--bg);border:1px solid var(--line);border-radius:1
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, doc, getDoc, getDocsFromServer, setDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, collection, doc, getDoc, getDocsFromServer, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js';
 import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
 import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
 import { firebaseConfig, appCheckSiteKey } from './firebase-config.js';
+import { TM3D_COLLECTION, normOutline, outlineHas, outlinePath, outlineLabel, transposeOutline, levelDiff, planImport, modelStore, open3D } from './project-3d.js';
 
 const app = initializeApp(firebaseConfig);
 let appCheckInst = null;
@@ -387,6 +399,7 @@ const POINT_PURPOSES = [
   { id: 'ap',     label: 'Точка доступа',   code: 'AP',  defCable: 'utp_cat6', defH: 2.9 },
   { id: 'outlet', label: 'Розетка LAN/220', code: 'RJ',  defCable: 'utp_cat6', defH: 0.35 },
   { id: 'audio',  label: 'Аудио колонка',   code: 'SPK', defCable: 'acoustic', defH: 2.8 },
+  { id: 'intercom', label: 'Домофон',       code: 'DMF', defCable: 'utp_cat6', defH: 1.4 },
   { id: 'server', label: 'Точка сбора',     code: 'SRV', defCable: 'utp_cat6', defH: 1.5 },
   { id: 'other',  label: 'Другое',          code: 'PT',  defCable: 'utp_cat6', defH: 2.2 }
 ];
@@ -419,6 +432,8 @@ function ico(name) {
     case 'server':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><circle cx="7" cy="7" r=".8" fill="currentColor"/><circle cx="7" cy="17" r=".8" fill="currentColor"/></svg>';
     case 'camera':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18"/><path d="M4.5 5v2.5A1.5 1.5 0 0 0 6 9h12a1.5 1.5 0 0 0 1.5-1.5V5"/><path d="M5.5 9a6.5 9.5 0 0 0 13 0"/><circle cx="12" cy="13.5" r="2.5"/><circle cx="12" cy="13.5" r=".6" fill="currentColor"/></svg>';
     case 'motion':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+    case 'intercom': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2"/><circle cx="12" cy="7.5" r="2"/><path d="M9.5 13h5"/><path d="M9.5 16.5h.01"/><path d="M12 16.5h.01"/><path d="M14.5 16.5h.01"/></svg>';
+    case 'cube':     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75"/><path d="M12 12v9.5"/></svg>';
     case 'ap':       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1.1" fill="currentColor"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/></svg>';
     case 'outlet':   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 10v2"/><path d="M15 10v2"/><path d="M10 15h4"/></svg>';
     case 'audio':    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="3.8"/><circle cx="12" cy="6.5" r=".9" fill="currentColor"/></svg>';
@@ -492,6 +507,7 @@ function parseHash() {
     if (parts[i] === 'f' && parts[i + 1]) { n.fid = parts[i + 1]; n.lvl = 'floor'; }
     if (parts[i] === 'r' && parts[i + 1]) { n.rid = parts[i + 1]; n.lvl = 'room'; }
     if (parts[i] === 'p' && parts[i + 1]) { n.ptid = parts[i + 1]; n.lvl = 'point'; }
+    if (parts[i] === 'm' && parts[i + 1] === '3d' && n.pid) n.lvl = 'm3d';
   }
   if (n.lvl === 'list' && qs.get('pid')) { n.pid = qs.get('pid'); n.lvl = 'building'; }
   nav = n;
@@ -502,6 +518,7 @@ function go(next, replace = false) {
   if (next.fid) h += `/f/${next.fid}`;
   if (next.rid) h += `/r/${next.rid}`;
   if (next.ptid) h += `/p/${next.ptid}`;
+  if (next.lvl === 'm3d') h += '/m/3d';
   bpSelectedPtId = '';
   if (replace) history.replaceState(null, '', h);
   else location.hash = h;
@@ -513,6 +530,7 @@ window.addEventListener('hashchange', () => { parseHash(); bpSelectedPtId = ''; 
 
 /* ---------------- Data Normalization & Calculations ---------------- */
 function roomArea(r) {
+  if (Number(r && r.areaM2) > 0) return r2(r.areaM2); // точная площадь помещения сложной формы (из 3D)
   const l = Number(r && r.lengthM) || 0, w = Number(r && r.widthM) || 0;
   return r2(l * w);
 }
@@ -553,6 +571,7 @@ function normFloor(f, idx = 0) {
     id: String(f && f.id || uid()),
     name: String(f && f.name || `${idx + 1} этаж`).trim(),
     level: Number.isFinite(Number(f && f.level)) ? Number(f.level) : (idx + 1),
+    ...(f && f.src3d ? { src3d: String(f.src3d), name3d: String(f.name3d || '') } : {}),
     heightM: Number(f && f.heightM) > 0 ? r2(f.heightM) : 3.0,
     risers: Array.isArray(f && f.risers) ? f.risers : [],
     blueprint: f && f.blueprint ? f.blueprint : null,
@@ -568,6 +587,9 @@ function normFloor(f, idx = 0) {
       xM: Number.isFinite(Number(r.xM)) ? r2(r.xM) : 0,
       yM: Number.isFinite(Number(r.yM)) ? r2(r.yM) : 0,
       isServerRoom: Boolean(r.isServerRoom),
+      ...(r.src3d ? { src3d: String(r.src3d), name3d: String(r.name3d || '') } : {}),
+      ...(normOutline(r.outline) ? { outline: normOutline(r.outline) } : {}),
+      ...(Number(r.areaM2) > 0 ? { areaM2: r2(r.areaM2) } : {}),
       photos: Array.isArray(r.photos) ? r.photos : [],
       points: Array.isArray(r.points) ? r.points.map(pt => ({
         id: String(pt.id || uid()),
@@ -587,6 +609,7 @@ function normFloor(f, idx = 0) {
         ortho: pt.ortho !== false,
         status: POINT_STATUSES.some(s => s.id === pt.status) ? pt.status : 'planned',
         note: String(pt.note || '').trim(),
+        ...(pt.src3d ? { src3d: String(pt.src3d), s3: pt.s3 || null } : {}),
         photos: Array.isArray(pt.photos) ? pt.photos : []
       })) : []
     })) : []
@@ -609,6 +632,7 @@ function normProject(p) {
     serverMountHeightM: Number.isFinite(Number(p && p.serverMountHeightM)) ? r2(p.serverMountHeightM) : 1.5,
     serverPoint: p && p.serverPoint ? p.serverPoint : null,
     photos: Array.isArray(p && p.photos) ? p.photos : [],
+    ...(p && p.m3d ? { m3d: p.m3d } : {}),
     floors: Array.isArray(p && p.floors) ? p.floors.map((f, i) => normFloor(f, i)) : [],
     created: Number(p && p.created) || Date.now(),
     updated: Number(p && p.updated) || Date.now()
@@ -687,7 +711,7 @@ function calcPointCableBreakdown(proj, floor, room, pt) {
     const polyPt = [{ xM: px, yM: py }, ...(Array.isArray(pt.route) ? pt.route : []), { xM: riserPt.xM, yM: riserPt.yM }];
     const polySrv = [{ xM: riserSrv.xM, yM: riserSrv.yM }, { xM: srv.xM, yM: srv.yM }];
     horizM = pathLen2D(polyPt, pt.ortho !== false) + pathLen2D(polySrv, true);
-    const flDiff = Math.abs((Number(floor.level) || 1) - (Number(srv.floor.level) || 1));
+    const flDiff = levelDiff(proj.floors, floor.level, srv.floor.level);
     vertM += flDiff * (Number(proj.floorHeightM) || 3.2);
   }
 
@@ -802,6 +826,7 @@ function scheduleSave(proj, immediate = false) {
 async function deleteProject(proj) {
   try {
     await deleteDoc(doc(db, 'projects', proj.id));
+    models3d.remove(proj.id).catch(() => {});
     toast('Проект удалён');
     go({ lvl: 'list' });
   } catch (e) {
@@ -1884,6 +1909,9 @@ match /projects/{projectId} {
 }
 match /app_settings/{settingId} {
   allow read, write: if request.auth != null && request.auth.uid == 'hkIvxZ31qHX1Xg2lSLmXm0Y4com1';
+}
+match /project_models/{modelId} {
+  allow read, write: if request.auth != null && request.auth.uid == 'hkIvxZ31qHX1Xg2lSLmXm0Y4com1';
 }`;
   const uidInfo = user ? `UID: ${user.uid}` : 'UID: не авторизован';
   const errDetail = errObj && errObj.message ? `${errObj.code || ''} — ${errObj.message}` : '';
@@ -2203,9 +2231,8 @@ function mountBlueprint(opts) {
 
   function findRoomAt(wx, wy) {
     if (focusRoom) return focusRoom;
-    for (let i = floor.rooms.length - 1; i >= 0; i--) {
-      const r = floor.rooms[i];
-      if (wx >= r.xM && wx <= r.xM + r.lengthM && wy >= r.yM && wy <= r.yM + r.widthM) return r;
+    for (const r of [...floor.rooms].reverse().sort((a, b) => (a.outline || b.outline) ? a.lengthM * a.widthM - b.lengthM * b.widthM : 0)) { // внутри террасы может стоять дом: берём меньшее
+      if (r.outline ? outlineHas(r, wx, wy) : (wx >= r.xM && wx <= r.xM + r.lengthM && wy >= r.yM && wy <= r.yM + r.widthM)) return r;
     }
     return null;
   }
@@ -2261,16 +2288,27 @@ function mountBlueprint(opts) {
     }
 
     // 3. Rooms rectangles with labels and area
-    const rooms = focusRoom ? [focusRoom] : floor.rooms;
+    const rooms = focusRoom ? [focusRoom] : [...floor.rooms].sort((a, b) => (a.outline || b.outline) ? b.lengthM * b.widthM - a.lengthM * a.widthM : 0);
     for (const r of rooms) {
       const rx = focusRoom ? 0 : r.xM, ry = focusRoom ? 0 : r.yM;
       const p = w2s(rx, ry);
       const rw = m2px(r.lengthM || 4), rh = m2px(r.widthM || 3.5);
       const isSel = r.id === bpSelectedRoomId;
       ctx.fillStyle = r.isServerRoom || r.type === 'server' ? 'rgba(0,168,107,0.10)' : (isSel ? 'rgba(229,37,32,0.08)' : (underlayImg ? 'rgba(255,255,255,0.22)' : C.card));
-      ctx.fillRect(p.sx, p.sy, rw, rh);
+      if (r.outline) { outlinePath(ctx, r, p.sx, p.sy, cam.scale); ctx.fill(); }
+      else ctx.fillRect(p.sx, p.sy, rw, rh);
       ctx.lineWidth = isSel ? 2.4 : 1.6;
       ctx.strokeStyle = isSel ? C.accent : (r.isServerRoom || r.type === 'server' ? C.ok : C.muted);
+      if (r.outline) {
+        ctx.stroke();
+        const lb = outlineLabel(r), lw = m2px(lb.w) - 8;
+        if (lw > 30 && rh > 16) {
+          ctx.fillStyle = C.text; ctx.font = '600 11.5px Inter, sans-serif';
+          ctx.fillText(r.name, p.sx + m2px(lb.x) + 5, p.sy + m2px(lb.y), lw);
+          if (rh > 30) { ctx.fillStyle = C.muted; ctx.font = '500 10.5px Inter, sans-serif'; ctx.fillText(`${roomArea(r)} м²`, p.sx + m2px(lb.x) + 5, p.sy + m2px(lb.y) + 13, lw); }
+        }
+        continue;
+      }
       ctx.strokeRect(p.sx, p.sy, rw, rh);
 
       if (rw > 42 && rh > 28) {
@@ -2694,7 +2732,7 @@ function mountBlueprint(opts) {
       if (!bpSelectedRoomId) { toast('Выберите комнату на плане'); return; }
       const rm = floor.rooms.find(r => r.id === bpSelectedRoomId);
       if (!rm) return;
-      const oldL = rm.lengthM; rm.lengthM = rm.widthM; rm.widthM = oldL;
+      const oldL = rm.lengthM; rm.lengthM = rm.widthM; rm.widthM = oldL; transposeOutline(rm);
       for (const pt of rm.points) { const ox = pt.rx; pt.rx = Math.min(rm.lengthM - 0.1, pt.ry); pt.ry = Math.min(rm.widthM - 0.1, ox); }
       scheduleSave(proj, true);
       draw();
@@ -3174,6 +3212,7 @@ function renderBuildingPage(proj) {
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn sm p" id="open3dBtn">${ico('cube')}<span>3D-модель</span></button>
         <button type="button" class="btn sm" id="cableSumBtn">${ico('cable')}<span>Смета кабеля</span></button>
         <button type="button" class="btn sm" id="editProjBtn">${ico('tech')}<span>Параметры</span></button>
       </div>
@@ -3518,7 +3557,7 @@ function render() {
   if (lvl === 'point' && !pt) lvl = room ? 'room' : (floor ? 'floor' : (proj ? 'building' : 'list'));
   if (lvl === 'room' && !room) lvl = floor ? 'floor' : (proj ? 'building' : 'list');
   if (lvl === 'floor' && !floor) lvl = proj ? 'building' : 'list';
-  if (lvl === 'building' && !proj) lvl = 'list';
+  if ((lvl === 'building' || lvl === 'm3d') && !proj) lvl = 'list';
 
   // Breadcrumbs
   const crumbs = [{ lbl: 'Проекты', go: { lvl: 'list' } }];
@@ -3526,6 +3565,8 @@ function render() {
   if (floor) crumbs.push({ lbl: floor.name, go: { lvl: 'floor', pid: proj.id, fid: floor.id } });
   if (room) crumbs.push({ lbl: room.name, go: { lvl: 'room', pid: proj.id, fid: floor.id, rid: room.id } });
   if (pt) crumbs.push({ lbl: pt.code || pt.name, go: { lvl: 'point', pid: proj.id, fid: floor.id, rid: room.id, ptid: pt.id } });
+
+  if (lvl === 'm3d') crumbs.push({ lbl: '3D-модель', go: { lvl: 'm3d', pid: proj.id } });
 
   const cEl = $('#crumbs');
   cEl.hidden = lvl === 'list';
@@ -3547,8 +3588,13 @@ function render() {
   else if (lvl === 'room') { $('#pgTitle').textContent = room.name; topAdd.textContent = '+ Точка'; topAdd.onclick = () => openAddPointModal(proj, floor, room); }
   else if (lvl === 'point') { $('#pgTitle').textContent = `${pt.code || 'Точка'} · ${room.name}`; topAdd.textContent = '← К комнате'; topAdd.onclick = () => go({ lvl: 'room', pid: proj.id, fid: floor.id, rid: room.id }); }
 
+  else if (lvl === 'm3d') { $('#pgTitle').textContent = `${proj.name} · 3D`; topAdd.hidden = true; }
+
   // Page HTML
   const appEl = $('#app');
+  document.body.classList.toggle('lvl-m3d', lvl === 'm3d');
+  if (lvl === 'm3d') { mount3D(proj); return; } // окно 3D не пересоздаётся при обновлении данных
+  close3D();
   if (lvl === 'list') appEl.innerHTML = renderListPage();
   else if (lvl === 'building') appEl.innerHTML = renderBuildingPage(proj);
   else if (lvl === 'floor') appEl.innerHTML = renderFloorPage(proj, floor);
@@ -3593,6 +3639,7 @@ function wireEvents(ctx) {
   if (lvl === 'building') {
     $('#addFloorsBtn').onclick = () => openAddFloorsModal(proj);
     $('#editProjBtn').onclick = () => openEditProjectModal(proj);
+    $('#open3dBtn').onclick = () => go({ lvl: 'm3d', pid: proj.id });
     $('#cableSumBtn').onclick = () => openCableSummaryModal(proj);
     document.querySelectorAll('[data-open-floor]').forEach(c => c.onclick = () => go({ lvl: 'floor', pid: proj.id, fid: c.dataset.openFloor }));
   }
@@ -3669,6 +3716,7 @@ function wireEvents(ctx) {
     $('#rmType').onchange = e => { room.type = e.target.value; $('#rmTypeCustW').hidden = room.type !== 'other'; scheduleSave(proj); };
     $('#rmTypeCust').oninput = e => { room.typeCustom = e.target.value; scheduleSave(proj); };
     const updDims = () => {
+      if (r2($('#rmLen').value) !== room.lengthM || r2($('#rmWid').value) !== room.widthM) { delete room.outline; delete room.areaM2; } // размеры заданы вручную
       room.lengthM = Math.max(0.5, r2($('#rmLen').value));
       room.widthM = Math.max(0.5, r2($('#rmWid').value));
       room.heightM = Math.max(1.5, r2($('#rmHei').value));
@@ -3744,6 +3792,109 @@ function wireEvents(ctx) {
       scheduleSave(proj, true); go({ lvl: 'room', pid: proj.id, fid: floor.id, rid: room.id });
     };
   }
+}
+
+/* ---------------- 3D-модель объекта ---------------- */
+const models3d = modelStore({ doc, getDoc, setDoc, deleteDoc, runTransaction }, db);
+let win3d = null, closing3d = Promise.resolve();
+// уходя со страницы 3D, окно сначала дописывает последние правки и только потом убирается
+function close3D() {
+  if (!win3d) return;
+  const w = win3d, root = w.root; win3d = null; root.classList.add('closing');
+  const prev = closing3d;
+  closing3d = (async () => { await prev; try { await w.flush(); } catch (e) { console.warn(e); } w.close(); root.remove(); })();
+}
+addEventListener('beforeunload', e => { if (win3d && win3d.dirty) e.preventDefault(); });
+function mount3D(proj) {
+  if (win3d && win3d.pid === proj.id) return;
+  close3D();
+  $('#app').innerHTML = '';
+  const root = document.createElement('section'); root.className = 'm3d';
+  root.innerHTML = `<div class="m3d-bar">
+      <button type="button" class="btn sm" id="m3dBack">← К объекту</button>
+      <button type="button" class="btn sm p" id="m3dSync" disabled>${ico('pin')}<span>Перенести в проект</span></button>
+      <button type="button" class="btn sm" id="m3dFile" disabled>${ico('cube')}<span>Загрузить файл 3D</span></button>
+      <span class="m3d-msg" id="m3dMsg"></span>
+    </div>
+    <div class="m3d-host" id="m3dHost"></div>
+    <input type="file" id="m3dPick" accept=".json,application/json" hidden>`;
+  $('#app').after(root);
+  const q = s => root.querySelector(s);
+  const pid = proj.id, cur = () => projects.find(p => p.id === pid);
+  const w = win3d = open3D({
+    host: q('#m3dHost'), pid, name: proj.name, store: models3d, after: closing3d,
+    onState: (state, label, err) => {
+      if (win3d && win3d !== w) return;
+      setSync(state, label);
+      const m = q('#m3dMsg'); if (!m) return;
+      m.innerHTML = ''; m.classList.toggle('err', state === 'err');
+      if (state !== 'err') return;
+      m.textContent = label + ' ';
+      if (err && err.code === 'permission-denied') showRulesHelp(`Нет доступа к коллекции ${TM3D_COLLECTION} в Firestore: добавьте правило для 3D-моделей.`, err);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm';
+      const blocked = win3d && win3d.blocked; b.textContent = blocked ? 'Загрузить заново' : 'Повторить';
+      b.onclick = () => blocked ? win3d.reload() : win3d.retry(); m.appendChild(b);
+      if (err && err.code === 'too-large') m.firstChild.textContent = 'Модель слишком большая для сохранения ';
+    },
+    onReady: a => { const s = q('#m3dSync'), f = q('#m3dFile'); if (s) s.disabled = !a.canSync(); if (f) { f.disabled = false; f.querySelector('span').textContent = a.count() ? 'Заменить файлом' : 'Загрузить файл 3D'; } }
+  });
+  w.root = root;
+  q('#m3dBack').onclick = () => go({ lvl: 'building', pid });
+  q('#m3dFile').onclick = () => {
+    if (!w.count()) return q('#m3dPick').click();
+    confirm3D('Заменить 3D-модель?', 'Текущая модель будет заменена моделью из файла. Копию текущей геометрии сохраню. Точки, статусы и фото проекта не изменятся.', 'Выбрать файл', () => q('#m3dPick').click());
+  };
+  q('#m3dPick').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { await w.importFile(f); toast('3D-модель загружена'); } catch (x) { console.warn(x); toast(x.message || 'Не удалось загрузить файл'); }
+  };
+  q('#m3dSync').onclick = async () => {
+    const b = q('#m3dSync'); b.disabled = true;
+    try {
+      const data = await w.exportData(); if (!data) { toast('В модели пока нет этажей'); return; }
+      const p = cur(); if (!p) return;
+      openSync3DModal(p, planImport(p, data, { uid, purposes: POINT_PURPOSES }), data);
+    } catch (x) { console.warn(x); toast(x.message || 'Не удалось прочитать модель'); }
+    finally { b.disabled = false; }
+  };
+}
+function confirm3D(title, text, okLabel, onOk) {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet"><h3><span>${esc(title)}</span><button type="button" class="btn sm" data-x>×</button></h3><div style="font-size:14px;line-height:1.5">${esc(text)}</div><div class="row"><button type="button" class="btn p" data-ok>${esc(okLabel)}</button><button type="button" class="btn" data-x>Отмена</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); };
+  ov.querySelector('[data-ok]').onclick = () => { ov.remove(); onOk(); };
+}
+function openSync3DModal(proj, plan, data) {
+  const s = plan.sum, row = (l, v, cls = '') => v ? `<div class="m3d-row"><span>${l}</span><b class="${cls}">${v}</b></div>` : '';
+  const kinds = POINT_PURPOSES.filter(p => s.byKind[p.id]).map(p => `${p.label}: ${s.byKind[p.id]}`).join(' · ');
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'sync3dOv';
+  ov.innerHTML = `<div class="sheet">
+    <h3><span>Перенести из 3D в проект</span><button type="button" class="btn sm" data-x>×</button></h3>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">В модели ${data.floors.length} эт. ${esc(kinds ? '· ' + kinds : '')}</div>
+    ${row('Новые этажи', s.floorsNew)}${row('Новые помещения', s.roomsNew)}${row('Обновятся помещения', s.roomsUpd)}${row('Новые точки', s.pointsNew)}${row('Сдвинутся точки', s.pointsMoved)}${row('Точки без изменений', s.pointsSame)}
+    ${row('Удалятся пустые помещения', s.roomsDel, 'bad')}${row('Удалятся точки, которых нет в 3D', s.pointsDel, 'bad')}
+    ${row('Останутся точки с работой или фото, хотя в 3D их нет', s.pointsKept)}${row('Останутся помещения с точками или фото, хотя в 3D их нет', s.roomsKept)}
+    ${s.keptNames.length ? `<div style="font-size:12px;color:var(--muted)">${esc(s.keptNames.slice(0, 12).join(', '))}${s.keptNames.length > 12 ? '…' : ''}</div>` : ''}
+    ${s.manualRooms ? `<div class="m3d-note">На этих этажах есть помещения, созданные вручную (${s.manualRooms}). Они останутся и могут наложиться на помещения из 3D.</div>` : ''}
+    ${s.roomless ? `<div class="m3d-note">Не перенесётся оборудование на этажах без помещений: ${s.roomless}.</div>` : ''}
+    <div class="m3d-note">Статусы, фото, заметки, тип и длина кабеля не изменятся. Перед переносом сохраню копию проекта.</div>
+    <div class="row"><button type="button" class="btn p" id="sync3dOk">Перенести</button><button type="button" class="btn" data-x>Отмена</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); };
+  ov.querySelector('#sync3dOk').onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Сохраняю копию…';
+    const live = projects.find(p => p.id === proj.id);
+    try { await models3d.backup(proj.id, 'project', live); }
+    catch (x) { console.warn(x); b.disabled = false; b.textContent = 'Перенести'; toast('Копия не сохранилась, перенос не начат'); return; }
+    // проект мог обновиться, пока было открыто окно: считаем заново от свежих данных
+    const fresh = planImport(projects.find(p => p.id === proj.id) || live, data, { uid, purposes: POINT_PURPOSES }).proj;
+    const next = normProject(fresh), i = projects.findIndex(p => p.id === proj.id);
+    if (i >= 0) projects[i] = next;
+    ov.remove(); await scheduleSave(next, true);
+    toast('Перенесено в проект'); go({ lvl: 'building', pid: next.id });
+  };
 }
 
 /* ---------------- Firebase Subscriptions ---------------- */
