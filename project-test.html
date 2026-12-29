@@ -571,7 +571,7 @@ function normFloor(f, idx = 0) {
     id: String(f && f.id || uid()),
     name: String(f && f.name || `${idx + 1} этаж`).trim(),
     level: Number.isFinite(Number(f && f.level)) ? Number(f.level) : (idx + 1),
-    ...(f && f.src3d ? { src3d: String(f.src3d), name3d: String(f.name3d || '') } : {}),
+    ...(f && f.src3d ? { src3d: String(f.src3d), name3d: String(f.name3d || ''), o3: f.o3 || null } : {}),
     heightM: Number(f && f.heightM) > 0 ? r2(f.heightM) : 3.0,
     risers: Array.isArray(f && f.risers) ? f.risers : [],
     blueprint: f && f.blueprint ? f.blueprint : null,
@@ -632,7 +632,6 @@ function normProject(p) {
     serverMountHeightM: Number.isFinite(Number(p && p.serverMountHeightM)) ? r2(p.serverMountHeightM) : 1.5,
     serverPoint: p && p.serverPoint ? p.serverPoint : null,
     photos: Array.isArray(p && p.photos) ? p.photos : [],
-    ...(p && p.m3d ? { m3d: p.m3d } : {}),
     floors: Array.isArray(p && p.floors) ? p.floors.map((f, i) => normFloor(f, i)) : [],
     created: Number(p && p.created) || Date.now(),
     updated: Number(p && p.updated) || Date.now()

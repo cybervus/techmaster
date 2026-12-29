@@ -84,16 +84,18 @@ const near = (a, b) => Math.abs(num(a) - num(b)) < .011;
 /** Возвращает копию проекта с перенесёнными данными и сводку. Исходный объект не меняется.
  *  Статусы, фото, заметки, тип кабеля, длины и ручные переименования сохраняются. */
 export function planImport(source, data, { uid, purposes, cable }) {
-  const proj = JSON.parse(JSON.stringify(source)), first = !proj.m3d;
+  const proj = JSON.parse(JSON.stringify(source)), org = (proj.floors.find(f => f.src3d && f.o3) || {}).o3, first = !org;
   const sum = { floorsNew: 0, roomsNew: 0, roomsUpd: 0, roomsDel: 0, roomsKept: 0, pointsNew: 0, pointsMoved: 0, pointsSame: 0, pointsDel: 0, pointsKept: 0, byKind: {}, manualRooms: 0, keptNames: [], roomless: 0 };
-  // общий сдвиг начала координат запоминаем, чтобы повторный перенос попадал туда же
+  // общий сдвиг начала координат запоминаем на этажах, чтобы повторный перенос попадал туда же
+  // (в корень проекта новое поле добавлять нельзя: правила Firestore пропускают только известные поля)
+  let o3 = org;
   if (first) {
     let x = Infinity, y = Infinity;
     for (const f of data.floors) for (const r of f.rooms) { x = Math.min(x, r.box[0]); y = Math.min(y, r.box[1]); }
-    proj.m3d = { ox: Number.isFinite(x) ? r2(1 - x) : 0, oy: Number.isFinite(y) ? r2(1 - y) : 0 };
+    o3 = { x: Number.isFinite(x) ? r2(1 - x) : 0, y: Number.isFinite(y) ? r2(1 - y) : 0 };
     if (data.storey > 0) proj.floorHeightM = r2(data.storey);
   }
-  const { ox, oy } = proj.m3d;
+  const { x: ox, y: oy } = o3;
   const codes = new Set(), taken = new Map();
   for (const f of proj.floors) for (const r of f.rooms) for (const pt of r.points) { codes.add(pt.code); if (pt.src3d) taken.set(pt.src3d, { pt, room: r }); }
   const seenPts = new Set();
@@ -107,7 +109,7 @@ export function planImport(source, data, { uid, purposes, cable }) {
     if (!fl) { fl = { id: uid(), name: f3.name, level, heightM: f3.height, risers: [], blueprint: null, photos: [], rooms: [] }; proj.floors.push(fl); sum.floorsNew++; }
     else if (!fl.src3d && /^\s*-?\d+\s*(-?\S{0,3}\s*)?(этаж|mərtəbə)\s*$/i.test(fl.name)) fl.name = f3.name;
     else if (fl.name3d && fl.name === fl.name3d) fl.name = f3.name;
-    fl.name3d = f3.name; fl.src3d = f3.id; fl.level = level; fl.heightM = f3.height;
+    fl.name3d = f3.name; fl.src3d = f3.id; fl.o3 = { x: ox, y: oy }; fl.level = level; fl.heightM = f3.height;
     const seenRooms = new Set();
     for (const r3 of f3.rooms) {
       const src = `${f3.id}:${r3.id}`;
@@ -172,7 +174,6 @@ export function planImport(source, data, { uid, purposes, cable }) {
     });
   }
   proj.floors.sort((a, b) => num(a.level) - num(b.level));
-  proj.m3d.synced = Date.now();
   return { proj, sum };
 }
 
